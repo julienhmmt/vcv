@@ -3,11 +3,11 @@
   import { MediaQuery } from 'svelte/reactivity'
   import { toast } from 'svelte-sonner'
   import ShieldCheck from '@lucide/svelte/icons/shield-check'
-  import Moon from '@lucide/svelte/icons/moon'
   import RefreshCw from '@lucide/svelte/icons/refresh-cw'
   import Rows2 from '@lucide/svelte/icons/rows-2'
   import Rows3 from '@lucide/svelte/icons/rows-3'
-  import Sun from '@lucide/svelte/icons/sun'
+  import ArrowUp from '@lucide/svelte/icons/arrow-up'
+  import ArrowDown from '@lucide/svelte/icons/arrow-down'
   import { Toaster } from '$lib/components/ui/sonner'
   import * as Select from '$lib/components/ui/select'
   import CertDetailModal from '$lib/components/CertDetailModal.svelte'
@@ -26,10 +26,11 @@
   import { createCertsStore } from '$lib/stores/certs.svelte'
   import { createConfigStore } from '$lib/stores/config.svelte'
   import { createStatusStore } from '$lib/stores/status.svelte'
+  import HeaderSettings from '$lib/components/HeaderSettings.svelte'
   import { createThemeStore } from '$lib/stores/theme.svelte'
   import { createDensityStore } from '$lib/stores/density.svelte'
   import { createSavedViewsStore, type ViewSnapshot } from '$lib/stores/saved-views.svelte'
-  import { createI18nStore, setI18nContext, LANGUAGES } from '$lib/stores/i18n.svelte'
+  import { createI18nStore, setI18nContext } from '$lib/stores/i18n.svelte'
   import { parseCertID } from '$lib/utils/cert-status'
   import { api, type CertsQuery } from '$lib/api'
   import {
@@ -71,7 +72,6 @@
     expired: { label: i18n.t('statusLabelExpired', 'Expired'), desc: i18n.t('statusDescExpired', 'Past expiry') },
     revoked: { label: i18n.t('statusLabelRevoked', 'Revoked'), desc: i18n.t('statusDescRevoked', 'Revoked by CA') },
   })
-  const langName = $derived(LANGUAGES.find((l) => l.code === i18n.lang)?.name ?? i18n.lang.toUpperCase())
 
   let search = $state('')
   /** Debounced search used by the filter pipeline (input stays snappy). */
@@ -561,47 +561,16 @@
         {#if lastUpdatedText}
           <span class="vcv-last-updated" aria-live="polite">{lastUpdatedText}</span>
         {/if}
-        <div class="vcv-auto-refresh">
-          <span id="vcv-auto-refresh-label" class="vcv-auto-refresh-label">{i18n.t('autoRefreshLabel', 'Auto-refresh')}</span>
-          <Select.Root
-            type="single"
-            value={String(autoRefreshSec)}
-            onValueChange={(value) => value && (autoRefreshSec = Number(value))}
-          >
-            <Select.Trigger class="vcv-select vcv-auto-refresh-select h-9" aria-labelledby="vcv-auto-refresh-label">
-              {autoRefreshOptionLabel(autoRefreshSec)}
-            </Select.Trigger>
-            <Select.Content>
-              {#each AUTO_REFRESH_OPTIONS as seconds (seconds)}
-                <Select.Item value={String(seconds)}>{autoRefreshOptionLabel(seconds)}</Select.Item>
-              {/each}
-            </Select.Content>
-          </Select.Root>
-        </div>
-        <button
-          class="vcv-button vcv-button-icon vcv-theme-toggle"
-          type="button"
-          title={i18n.t('buttonToggleTheme', 'Toggle dark mode')}
-          aria-label={i18n.t('buttonToggleTheme', 'Toggle dark mode')}
-          onclick={theme.toggle}
-        >
-          {#if theme.theme === 'dark'}
-            <Sun class="h-4 w-4" />
-          {:else}
-            <Moon class="h-4 w-4" />
-          {/if}
-        </button>
-        <Select.Root type="single" value={i18n.lang} onValueChange={(value) => value && void i18n.setLang(value)}>
-          <Select.Trigger class="vcv-select vcv-lang-select h-9" aria-label={i18n.t('labelLanguage', 'Language')}>
-            <span class="vcv-lang-icon" aria-hidden="true">🌐</span>
-            <span class="vcv-lang-name">{langName}</span>
-          </Select.Trigger>
-          <Select.Content>
-            {#each LANGUAGES as language (language.code)}
-              <Select.Item value={language.code}>{language.name}</Select.Item>
-            {/each}
-          </Select.Content>
-        </Select.Root>
+        <HeaderSettings
+          {autoRefreshSec}
+          autoRefreshOptions={AUTO_REFRESH_OPTIONS}
+          autoRefreshLabel={autoRefreshOptionLabel}
+          onAutoRefreshChange={(seconds) => (autoRefreshSec = seconds)}
+          dark={theme.theme === 'dark'}
+          onToggleTheme={theme.toggle}
+          lang={i18n.lang}
+          onLangChange={(code) => void i18n.setLang(code)}
+        />
       </div>
     </div>
 
@@ -692,6 +661,7 @@
         <button
           type="button"
           class="vcv-button vcv-button-secondary h-9"
+          title={i18n.t('savedViewsTooltip', 'Save and reuse filter combinations')}
           onclick={() => (viewsOpen = true)}
         >
           {i18n.t('savedViewsButton', 'Views')}
@@ -706,6 +676,7 @@
         >
           {#if density.compact}<Rows2 class="h-4 w-4" />{:else}<Rows3 class="h-4 w-4" />{/if}
         </button>
+        {#if isMobile.current}
         <div class="vcv-sort-control">
           <span id="vcv-sort-label" class="vcv-sort-control-label">{i18n.t('sortLabel', 'Sort')}</span>
           <Select.Root
@@ -730,9 +701,10 @@
             title={i18n.t('sortDirectionToggle', 'Toggle sort direction')}
             onclick={toggleSortDir}
           >
-            {sortDir === 'asc' ? '↑' : '↓'}
+            {#if sortDir === 'asc'}<ArrowUp class="h-4 w-4" aria-hidden="true" />{:else}<ArrowDown class="h-4 w-4" aria-hidden="true" />{/if}
           </button>
         </div>
+        {/if}
         {#key exportNonce}
           <Select.Root type="single" onValueChange={onExportSelect}>
             <Select.Trigger
@@ -808,15 +780,12 @@
 
   <footer class="vcv-footer" aria-label={i18n.t('footerLabel', 'Site information')}>
     <div class="vcv-footer-row">
-      {#if status.status}
-        <span class="vcv-footer-version">v{status.status.version}</span>
-      {/if}
       <nav class="vcv-footer-links">
-        <a class="vcv-footer-link" href="https://github.com/julienhmmt/vcv" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="vcv-footer-link" href="https://github.com/julienhmmt/vcv" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> {i18n.t('opensInNewTab', '(opens in a new tab)')}</span></a>
         <span class="vcv-footer-sep" aria-hidden="true"></span>
-        <a class="vcv-footer-link" href="https://github.com/julienhmmt/vcv/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">{i18n.t('footerLicense', 'License')}</a>
+        <a class="vcv-footer-link" href="https://github.com/julienhmmt/vcv/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">{i18n.t('footerLicense', 'License')}<span class="sr-only"> {i18n.t('opensInNewTab', '(opens in a new tab)')}</span></a>
         <span class="vcv-footer-sep" aria-hidden="true"></span>
-        <a class="vcv-footer-link" href="https://j.hommet.net/vcv" target="_blank" rel="noopener noreferrer">{i18n.t('footerMoreInfo', 'More info')}</a>
+        <a class="vcv-footer-link" href="https://j.hommet.net/vcv" target="_blank" rel="noopener noreferrer">{i18n.t('footerMoreInfo', 'More info')}<span class="sr-only"> {i18n.t('opensInNewTab', '(opens in a new tab)')}</span></a>
       </nav>
     </div>
   </footer>

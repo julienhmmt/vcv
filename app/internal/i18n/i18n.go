@@ -228,6 +228,10 @@ type Messages struct {
 	AdminInvalidateCache             string `json:"adminInvalidateCache"`
 	AdminThresholdsTitle             string `json:"adminThresholdsTitle"`
 	AdminSaving                      string `json:"adminSaving"`
+	HeaderSettings                   string `json:"headerSettings"`
+	ShortcutsLine                    string `json:"shortcutsLine"`
+	SavedViewsTooltip                string `json:"savedViewsTooltip"`
+	OpensInNewTab                    string `json:"opensInNewTab"`
 	AdminSessionExpired              string `json:"adminSessionExpired"`
 	AdminErrThresholdRange           string `json:"adminErrThresholdRange"`
 	AdminErrWebhookURL               string `json:"adminErrWebhookURL"`
@@ -511,6 +515,10 @@ var englishMessages = Messages{
 	AdminInvalidateCache:             "Invalidate cache",
 	AdminThresholdsTitle:             "Expiration thresholds (days)",
 	AdminSaving:                      "Saving…",
+	HeaderSettings:                   "Display and refresh settings",
+	ShortcutsLine:                    "/ focuses search · Ctrl/⌘ K opens commands",
+	SavedViewsTooltip:                "Save and reuse filter combinations",
+	OpensInNewTab:                    "(opens in a new tab)",
 	AdminSessionExpired:              "Your session expired. Sign in again.",
 	AdminErrThresholdRange:           "Enter a whole number of days, 0 or more.",
 	AdminErrWebhookURL:               "Enter a full http(s) URL.",
@@ -770,6 +778,10 @@ var frenchMessages = Messages{
 	AdminInvalidateCache:             "Vider le cache",
 	AdminThresholdsTitle:             "Seuils d'expiration (jours)",
 	AdminSaving:                      "Enregistrement…",
+	HeaderSettings:                   "Affichage et actualisation",
+	ShortcutsLine:                    "/ active la recherche · Ctrl/⌘ K ouvre les commandes",
+	SavedViewsTooltip:                "Enregistrer et réutiliser des combinaisons de filtres",
+	OpensInNewTab:                    "(s'ouvre dans un nouvel onglet)",
 	AdminSessionExpired:              "Votre session a expiré. Reconnectez-vous.",
 	AdminErrThresholdRange:           "Saisissez un nombre entier de jours, 0 ou plus.",
 	AdminErrWebhookURL:               "Saisissez une URL http(s) complète.",
@@ -1029,6 +1041,10 @@ var spanishMessages = Messages{
 	AdminInvalidateCache:             "Vaciar caché",
 	AdminThresholdsTitle:             "Umbrales de expiración (días)",
 	AdminSaving:                      "Guardando…",
+	HeaderSettings:                   "Pantalla y actualización",
+	ShortcutsLine:                    "/ enfoca la búsqueda · Ctrl/⌘ K abre los comandos",
+	SavedViewsTooltip:                "Guardar y reutilizar combinaciones de filtros",
+	OpensInNewTab:                    "(se abre en una pestaña nueva)",
 	AdminSessionExpired:              "Tu sesión expiró. Inicia sesión de nuevo.",
 	AdminErrThresholdRange:           "Introduce un número entero de días, 0 o más.",
 	AdminErrWebhookURL:               "Introduce una URL http(s) completa.",
@@ -1288,6 +1304,10 @@ var germanMessages = Messages{
 	AdminInvalidateCache:             "Cache leeren",
 	AdminThresholdsTitle:             "Ablaufschwellen (Tage)",
 	AdminSaving:                      "Speichern…",
+	HeaderSettings:                   "Anzeige und Aktualisierung",
+	ShortcutsLine:                    "/ fokussiert die Suche · Strg/⌘ K öffnet Befehle",
+	SavedViewsTooltip:                "Filterkombinationen speichern und wiederverwenden",
+	OpensInNewTab:                    "(öffnet in neuem Tab)",
 	AdminSessionExpired:              "Ihre Sitzung ist abgelaufen. Bitte erneut anmelden.",
 	AdminErrThresholdRange:           "Geben Sie eine ganze Zahl an Tagen ein, 0 oder mehr.",
 	AdminErrWebhookURL:               "Geben Sie eine vollständige http(s)-URL ein.",
@@ -1547,6 +1567,10 @@ var italianMessages = Messages{
 	AdminInvalidateCache:             "Svuota cache",
 	AdminThresholdsTitle:             "Soglie di scadenza (giorni)",
 	AdminSaving:                      "Salvataggio…",
+	HeaderSettings:                   "Visualizzazione e aggiornamento",
+	ShortcutsLine:                    "/ attiva la ricerca · Ctrl/⌘ K apre i comandi",
+	SavedViewsTooltip:                "Salva e riutilizza combinazioni di filtri",
+	OpensInNewTab:                    "(si apre in una nuova scheda)",
 	AdminSessionExpired:              "La sessione è scaduta. Accedi di nuovo.",
 	AdminErrThresholdRange:           "Inserisci un numero intero di giorni, 0 o più.",
 	AdminErrWebhookURL:               "Inserisci un URL http(s) completo.",

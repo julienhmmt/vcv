@@ -33,60 +33,55 @@
 }
 
 .vcv-vault-error-banner {
-  margin: 12px 24px 0;
-  padding: 12px 16px;
-  border-radius: 4px;
-  border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent);
-  background: color-mix(in srgb, var(--destructive) 8%, var(--background));
-  color: var(--foreground);
-  font-size: 14px;
+  margin: 0.75rem 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--vcv-radius-md);
+  border: 1px solid var(--vcv-color-warning-strong);
+  background: var(--vcv-color-warning-surface);
+  color: var(--vcv-color-text);
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
 .vcv-vault-error-banner strong {
-  margin-right: 6px;
-  color: var(--destructive);
+  margin-right: 0.375rem;
+  color: var(--vcv-status-warning-text);
 }
 
 .vcv-vault-error-banner details {
-  margin-top: 6px;
+  margin-top: 0.375rem;
 }
 
 .vcv-vault-error-banner summary {
   cursor: pointer;
-  color: var(--muted-foreground);
-  font-size: 13px;
+  color: var(--vcv-color-muted);
+  font-size: 0.8125rem;
 }
 
 .vcv-vault-error-banner ul {
-  margin: 8px 0 0;
-  padding-left: 20px;
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
 }
 
 .vcv-error-banner {
-  margin: 12px 24px 0;
-  padding: 10px 14px;
-  border-radius: 4px;
-  font-size: 14px;
+  margin: 0.75rem 1.5rem 0;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--vcv-radius-md);
+  font-size: 0.875rem;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .vcv-error-banner-error {
-  border: 1px solid color-mix(in srgb, var(--destructive) 40%, transparent);
-  background: color-mix(in srgb, var(--destructive) 10%, var(--background));
-  color: var(--destructive);
+  border: 1px solid var(--vcv-color-danger-border);
+  background: var(--vcv-color-danger-surface);
+  color: var(--vcv-color-danger-text);
 }
 
 .vcv-error-banner-warning {
-  border: 1px solid
-    color-mix(in srgb, var(--vcv-color-warning-strong) 40%, transparent);
-  background: color-mix(
-    in srgb,
-    var(--vcv-color-warning-strong) 10%,
-    var(--background)
-  );
+  border: 1px solid var(--vcv-color-warning-strong);
+  background: var(--vcv-color-warning-surface);
   color: var(--vcv-status-warning-text);
 }
 
@@ -104,10 +99,10 @@
   background: transparent;
   border: 0;
   color: inherit;
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
-  padding: 0 4px;
+  padding: 0.25rem 0.5rem;
 }
 
 .vcv-error-banner-close:hover {

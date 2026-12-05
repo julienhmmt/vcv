@@ -52,7 +52,7 @@
         value={search}
         oninput={(event) => onSearchInput((event.target as HTMLInputElement).value)}
       />
-      <kbd class="vcv-search-shortcut" aria-label={i18n.t('searchShortcutHint', 'Press / to focus search')}>/</kbd>
+      <kbd class="vcv-search-shortcut" title={i18n.t('shortcutsLine', '/ focuses search · Ctrl/⌘ K opens commands')} aria-label={i18n.t('searchShortcutHint', 'Press / to focus search')}>/</kbd>
     </div>
   </div>
 </div>

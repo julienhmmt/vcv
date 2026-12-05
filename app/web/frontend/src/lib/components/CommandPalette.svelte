@@ -91,6 +91,7 @@
   description={i18n.t('commandPaletteHint', 'Jump to a certificate or run a command')}
 >
   <Command.Input bind:value={query} placeholder={i18n.t('commandPalettePlaceholder', 'Search certificates or commands…')} />
+  <p class="vcv-palette-shortcuts">{i18n.t('shortcutsLine', '/ focuses search · Ctrl/⌘ K opens commands')}</p>
   <Command.List>
     <Command.Empty>{i18n.t('commandPaletteEmpty', 'No results found.')}</Command.Empty>
 

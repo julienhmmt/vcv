@@ -29,14 +29,6 @@
   padding: 0.875rem 0 1.25rem;
 }
 
-.vcv-footer-version {
-  font-size: 0.75rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-  color: var(--vcv-color-muted);
-}
-
 .vcv-footer-links {
   display: flex;
   align-items: center;

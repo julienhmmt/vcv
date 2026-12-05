@@ -47,63 +47,40 @@
   white-space: nowrap;
 }
 
-/* Subtle indicator on the left using box-shadow instead of border to avoid layout shift */
-.vcv-row-valid {
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-primary);
-}
-
 .vcv-row-warning {
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-warning);
   background: color-mix(in srgb, var(--vcv-color-warning) 4%, transparent);
 }
 
 .vcv-row-critical {
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-danger);
   background: color-mix(in srgb, var(--vcv-color-danger) 4%, transparent);
 }
 
 .vcv-row-expired {
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-expired);
   background: color-mix(in srgb, var(--vcv-color-expired) 5%, transparent);
 }
 
-.vcv-row-revoked {
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-revoked);
-}
-
-.vcv-row-expired.vcv-row-revoked {
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-revoked);
-}
-
-/* Maintain indicator on hover */
 .vcv-row-valid:hover {
   background: color-mix(in srgb, var(--vcv-color-primary) 12%, transparent);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-primary);
 }
 
 .vcv-row-warning:hover {
   background: color-mix(in srgb, var(--vcv-color-warning) 20%, transparent);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-warning);
 }
 
 .vcv-row-critical:hover {
   background: color-mix(in srgb, var(--vcv-color-danger) 20%, transparent);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-danger);
 }
 
 .vcv-row-expired:hover {
   background: color-mix(in srgb, var(--vcv-color-expired) 14%, transparent);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-expired);
 }
 
 .vcv-row-revoked:hover {
   background: color-mix(in srgb, var(--vcv-color-revoked) 16%, transparent);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-revoked);
 }
 
 .vcv-row-expired.vcv-row-revoked:hover {
   background: color-mix(in srgb, var(--vcv-color-revoked) 16%, transparent);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-revoked);
 }
 
 /* Badges */

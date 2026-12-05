@@ -25,13 +25,6 @@
   color: var(--vcv-color-muted);
 }
 
-.vcv-lang-select {
-  width: auto;
-  min-width: 0;
-  gap: 0.4rem;
-  padding: 0 0.625rem;
-}
-
 .vcv-table-footer {
   display: flex;
   align-items: center;
@@ -68,16 +61,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.vcv-auto-refresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--vcv-color-muted);
-  white-space: nowrap;
 }
 
 .vcv-last-updated {
@@ -160,4 +143,44 @@
   .vcv-page-count {
     order: -1;
   }
+}
+
+/* Header settings popover (auto-refresh, language, theme) */
+.vcv-settings-menu {
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 15rem;
+  padding: 0.875rem;
+  background: var(--vcv-color-surface-elevated);
+  border: 1px solid var(--vcv-color-border);
+  border-radius: var(--vcv-radius-lg);
+  box-shadow: var(--vcv-shadow-card-hover);
+}
+
+.vcv-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vcv-settings-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--vcv-color-text);
+}
+
+.vcv-settings-select {
+  width: auto;
+  min-width: 7rem;
+}
+
+.vcv-palette-shortcuts {
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--vcv-color-muted);
+  border-bottom: 1px solid var(--vcv-color-border);
 }

@@ -66,27 +66,22 @@
 
 [data-theme="dark"] .vcv-table tbody tr.vcv-row-valid {
   background: transparent;
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-primary);
 }
 
 [data-theme="dark"] .vcv-table tbody tr.vcv-row-warning {
   background: rgb(245 158 11 / 6%);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-warning);
 }
 
 [data-theme="dark"] .vcv-table tbody tr.vcv-row-critical {
   background: rgb(220 38 38 / 6%);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-danger);
 }
 
 [data-theme="dark"] .vcv-table tbody tr.vcv-row-expired {
   background: rgb(251 113 133 / 6%);
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-expired);
 }
 
 [data-theme="dark"] .vcv-table tbody tr.vcv-row-revoked {
   background: transparent;
-  box-shadow: inset 3px 0 0 0 var(--vcv-color-revoked);
 }
 
 [data-theme="dark"] .vcv-table tbody tr.vcv-row-valid:hover,

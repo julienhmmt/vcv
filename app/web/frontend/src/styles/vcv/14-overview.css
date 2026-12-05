@@ -465,19 +465,6 @@
   width: 4.25rem;
 }
 
-/* Header auto-refresh cluster */
-.vcv-auto-refresh {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.vcv-auto-refresh-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--vcv-color-muted);
-}
-
 .vcv-last-updated {
   font-size: 0.75rem;
   color: var(--vcv-color-muted);
@@ -485,11 +472,7 @@
 }
 
 @media (720px >= width) {
-  .vcv-auto-refresh-label {
-    display: none;
-  }
-
-  .vcv-last-updated {
+    .vcv-last-updated {
     display: none;
   }
 }
