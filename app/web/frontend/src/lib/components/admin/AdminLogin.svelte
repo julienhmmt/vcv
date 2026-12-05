@@ -107,7 +107,7 @@
 
   .admin-login-path {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--vcv-color-muted);
     letter-spacing: 0.04em;
   }

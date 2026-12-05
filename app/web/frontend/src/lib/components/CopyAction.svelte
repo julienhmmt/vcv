@@ -11,14 +11,17 @@
     value: string
     /** Visible hint of what is copied: the name keeps the Copy glyph, the serial number gets #. */
     kind: 'name' | 'serial'
+    /** Certificate the action belongs to; appended to the accessible name so rows are distinguishable. */
+    subject?: string
   }
 
-  const { value, kind }: Props = $props()
+  const { value, kind, subject = '' }: Props = $props()
   const i18n = getI18n()
 
   const label = $derived(
     kind === 'name' ? i18n.t('labelCopyCommonName', 'Copy common name') : i18n.t('labelCopySerial', 'Copy serial number'),
   )
+  const accessibleName = $derived(subject ? `${label}: ${subject}` : label)
   let done = $state(false)
   let timer: ReturnType<typeof setTimeout> | null = null
 
@@ -40,7 +43,7 @@
   })
 </script>
 
-<button type="button" class="vcv-icon-action" class:vcv-icon-action-done={done} aria-label={label} title={label} onclick={copy}>
+<button type="button" class="vcv-icon-action" class:vcv-icon-action-done={done} aria-label={accessibleName} title={label} onclick={copy}>
   {#if done}
     <Check class="h-3.5 w-3.5" aria-hidden="true" />
   {:else if kind === 'serial'}

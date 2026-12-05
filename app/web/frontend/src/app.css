@@ -149,7 +149,7 @@
 }
 
 .vcv-detail-label {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--vcv-color-muted);
@@ -164,7 +164,7 @@
 }
 
 .vcv-detail-section-title {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin: 0 0 6px;
@@ -198,7 +198,7 @@
   background: var(--vcv-color-surface-muted);
   padding: 12px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: pre;
 }
@@ -227,7 +227,7 @@
 }
 
 .vcv-vault-status-pill.vcv-status-state-ok {
-  color: var(--vcv-color-primary);
+  color: var(--vcv-status-valid-text);
 }
 
 .vcv-vault-status-pill.vcv-status-state-error {
@@ -255,7 +255,7 @@
 }
 
 .vcv-days-valid {
-  color: var(--vcv-color-primary);
+  color: var(--vcv-status-valid-text);
 }
 
 /* Active filter tags — plain text breadcrumb style */
@@ -273,7 +273,7 @@
   content: "·";
   margin: 0 0.35rem;
   color: var(--vcv-color-muted);
-  font-size: 11px;
+  font-size: 12px;
   pointer-events: none;
 }
 
@@ -302,7 +302,7 @@
 
 /* Status-colored tags */
 .vcv-filter-tag-valid {
-  color: var(--vcv-color-primary);
+  color: var(--vcv-status-valid-text);
 }
 
 .vcv-filter-tag-warning {
@@ -427,7 +427,7 @@
 }
 
 .vcv-hover-card-error {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--vcv-color-danger);
   overflow-wrap: break-word;
 }

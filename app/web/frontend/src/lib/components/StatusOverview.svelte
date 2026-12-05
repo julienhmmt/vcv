@@ -18,9 +18,11 @@
     statusFilters: StatusKey[]
     regionLabel: string
     onSelect: (key: StatusKey) => void
+    /** True when the counts could not be loaded; shows a dash instead of a misleading 0. */
+    unavailable?: boolean
   }
 
-  const { counts, meta, statusFilters, regionLabel, onSelect }: Props = $props()
+  const { counts, meta, statusFilters, regionLabel, onSelect, unavailable = false }: Props = $props()
 
   // Ascending severity. Revoked is an orthogonal state and sits last.
   const ORDER: StatusKey[] = ['valid', 'warning', 'critical', 'expired', 'revoked']
@@ -43,7 +45,7 @@
           <Icon class="vcv-stat-icon h-3 w-3" aria-hidden="true" />
           {meta[key].label}
         </span>
-        <span class="vcv-stat-count">{counts[key]}</span>
+        <span class="vcv-stat-count">{unavailable ? '–' : counts[key]}</span>
         {#if WITH_DESC.includes(key)}
           <span class="vcv-stat-desc">{meta[key].desc}</span>
         {/if}

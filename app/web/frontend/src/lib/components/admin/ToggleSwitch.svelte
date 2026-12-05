@@ -35,7 +35,9 @@
 
   .tgl-input {
     position: absolute;
-    inset: 0;
+    inset: -0.25rem -0.125rem;
+    width: calc(100% + 0.25rem);
+    height: calc(100% + 0.5rem);
     margin: 0;
     opacity: 0;
     cursor: pointer;

@@ -318,6 +318,7 @@
           count: c.critical,
           threshold: thresholds.critical,
         }),
+        { duration: 5000 },
       )
     } else {
       toast(
@@ -325,6 +326,7 @@
           count: c.warning,
           threshold: thresholds.warning,
         }),
+        { duration: 5000 },
       )
     }
     lastNotifiedTier = tier
@@ -385,8 +387,9 @@
     { key: 'pki', label: i18n.t('labelPki', 'PKI') },
   ])
   const sortKeyLabel = $derived(SORT_OPTIONS.find((o) => o.key === sortKey)?.label ?? sortKey)
+  const loadFailedEmpty = $derived(Boolean(certs.error) && certs.certificates.length === 0 && certs.inventory.length === 0)
   const resultCountText = $derived(
-    i18n.t('dashboardResultCount', '{count} certificates', { count: certs.total }),
+    loadFailedEmpty ? '' : i18n.t('dashboardResultCount', '{count} certificates', { count: certs.total }),
   )
 
   function setSortKey(key: SortKey): void {
@@ -481,6 +484,8 @@
     return `${seconds / 60}m`
   }
 
+  // A failed request with nothing to show: the table, counts and result text say so instead of reading as an empty inventory.
+
   const refreshing = $derived(certs.loading && !initialLoad && certs.certificates.length > 0)
 
   const lastUpdatedText = $derived(
@@ -514,9 +519,9 @@
       if (statusSeeded && was !== undefined && was !== vault.connected) {
         const name = vault.display_name || vault.id
         if (vault.connected) {
-          toast.success(`${i18n.t('vaultConnectionRestored', 'Vault connection restored')} — ${name}`)
+          toast.success(`${i18n.t('vaultConnectionRestored', 'Vault connection restored')}: ${name}`)
         } else {
-          toast.error(`${i18n.t('vaultConnectionLost', 'Vault connection lost')} — ${name}`)
+          toast.error(`${i18n.t('vaultConnectionLost', 'Vault connection lost')}: ${name}`)
         }
       }
       prevConnected.set(vault.id, vault.connected)
@@ -615,7 +620,7 @@
     />
   </header>
 
-  {#if certs.error && certs.error !== dismissedFetchError}
+  {#if certs.error && !loadFailedEmpty && certs.error !== dismissedFetchError}
     <ErrorBanner message={certs.error} onDismiss={() => (dismissedFetchError = certs.error)} />
   {/if}
 
@@ -639,6 +644,7 @@
       counts={{ valid: counts.valid, warning: counts.warning, critical: counts.critical, expired: counts.expired, revoked: counts.revoked }}
       meta={statusMeta}
       {statusFilters}
+      unavailable={loadFailedEmpty}
       regionLabel={i18n.t('dashboardOverviewLabel', 'Certificate status overview')}
       onSelect={toggleStatus}
     />
@@ -734,6 +740,8 @@
         {noVaultsConfigured}
         {noMountsConfigured}
         {refreshing}
+        loadError={loadFailedEmpty ? certs.error : null}
+        onRetry={() => void manualRefresh()}
         {statusMeta}
         {thresholds}
         onSelect={selectCert}
@@ -750,6 +758,8 @@
         {noVaultsConfigured}
         {noMountsConfigured}
         {refreshing}
+        loadError={loadFailedEmpty ? certs.error : null}
+        onRetry={() => void manualRefresh()}
         compact={density.compact}
         {statusMeta}
         {thresholds}

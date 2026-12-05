@@ -391,11 +391,12 @@
       <!-- Section: CORS -->
       <section class="adm-section" id="cors">
         <div class="adm-section-head">
-          <h2 class="adm-section-title"><Globe class="h-3.5 w-3.5" aria-hidden="true" />{i18n.t('adminCORSOrigins', 'CORS origins')}</h2>
+          <h2 class="adm-section-title" id="adm-cors-title"><Globe class="h-3.5 w-3.5" aria-hidden="true" />{i18n.t('adminCORSOrigins', 'CORS origins')}</h2>
           <p class="adm-section-hint">{i18n.t('adminCORSOriginsHint', 'Comma-separated list of allowed origins.')}</p>
         </div>
         <div class="adm-field">
           <Input
+            aria-labelledby="adm-cors-title"
             value={corsText}
             placeholder="https://app.example.com, https://other.example.com"
             oninput={(event) => updateCors((event.target as HTMLInputElement).value)}
@@ -408,11 +409,12 @@
       <!-- Section: Notifications -->
       <section class="adm-section" id="notifications">
         <div class="adm-section-head">
-          <h2 class="adm-section-title"><Bell class="h-3.5 w-3.5" aria-hidden="true" />{i18n.t('adminWebhookURL', 'Webhook URL')}</h2>
+          <h2 class="adm-section-title" id="adm-webhook-title"><Bell class="h-3.5 w-3.5" aria-hidden="true" />{i18n.t('adminWebhookURL', 'Webhook URL')}</h2>
           <p class="adm-section-hint">{i18n.t('adminWebhookURLHint', 'POSTed a JSON alert when a certificate crosses the warning or critical threshold. Leave blank to disable.')}</p>
         </div>
         <div class="adm-field">
           <Input
+            aria-labelledby="adm-webhook-title"
             value={webhookInput}
             placeholder={i18n.t('adminWebhookURLPlaceholder', 'Enter a new webhook URL to replace the stored one')}
             aria-invalid={issues.webhookURL}

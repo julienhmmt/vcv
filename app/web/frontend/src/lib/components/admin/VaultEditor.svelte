@@ -340,7 +340,7 @@
   }
 
   .ve-summary-addr {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     color: var(--vcv-color-muted);
     white-space: nowrap;
@@ -430,7 +430,7 @@
   }
 
   .ve-remove-btn {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--vcv-color-danger);
     background: none;
     border: 1px solid transparent;

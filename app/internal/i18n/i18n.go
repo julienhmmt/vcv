@@ -121,6 +121,7 @@ type Messages struct {
 	TechnicalDetails            string `json:"technicalDetails"`
 	ButtonBackToCertificate     string `json:"buttonBackToCertificate"`
 	ButtonRetry                 string `json:"buttonRetry"`
+	TableLoadFailed             string `json:"tableLoadFailed"`
 	LabelSource                 string `json:"labelSource"`
 	SortLabel                   string `json:"sortLabel"`
 	SortDirectionToggle         string `json:"sortDirectionToggle"`
@@ -414,6 +415,7 @@ var englishMessages = Messages{
 	TechnicalDetails:               "Technical details",
 	ButtonBackToCertificate:        "Back to certificate",
 	ButtonRetry:                    "Retry",
+	TableLoadFailed:                "Couldn't load certificates.",
 	LabelSource:                    "Source",
 	SortLabel:                      "Sort",
 	SortDirectionToggle:            "Toggle sort direction",
@@ -677,6 +679,7 @@ var frenchMessages = Messages{
 	TechnicalDetails:               "Détails techniques",
 	ButtonBackToCertificate:        "Retour au certificat",
 	ButtonRetry:                    "Réessayer",
+	TableLoadFailed:                "Impossible de charger les certificats.",
 	LabelSource:                    "Source",
 	SortLabel:                      "Trier",
 	SortDirectionToggle:            "Inverser le sens du tri",
@@ -940,6 +943,7 @@ var spanishMessages = Messages{
 	TechnicalDetails:               "Detalles técnicos",
 	ButtonBackToCertificate:        "Volver al certificado",
 	ButtonRetry:                    "Reintentar",
+	TableLoadFailed:                "No se pudieron cargar los certificados.",
 	LabelSource:                    "Origen",
 	SortLabel:                      "Ordenar",
 	SortDirectionToggle:            "Invertir el sentido de orden",
@@ -1203,6 +1207,7 @@ var germanMessages = Messages{
 	TechnicalDetails:               "Technische Details",
 	ButtonBackToCertificate:        "Zurück zum Zertifikat",
 	ButtonRetry:                    "Erneut versuchen",
+	TableLoadFailed:                "Zertifikate konnten nicht geladen werden.",
 	LabelSource:                    "Quelle",
 	SortLabel:                      "Sortieren",
 	SortDirectionToggle:            "Sortierrichtung umschalten",
@@ -1466,6 +1471,7 @@ var italianMessages = Messages{
 	TechnicalDetails:               "Dettagli tecnici",
 	ButtonBackToCertificate:        "Torna al certificato",
 	ButtonRetry:                    "Riprova",
+	TableLoadFailed:                "Impossibile caricare i certificati.",
 	LabelSource:                    "Origine",
 	SortLabel:                      "Ordina",
 	SortDirectionToggle:            "Inverti la direzione di ordinamento",

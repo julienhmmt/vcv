@@ -27,6 +27,9 @@
     onSort: (key: SortKey) => void
     onSelect: (cert: Certificate) => void
     onClearFilters: () => void
+    /** Set when the list request failed and there is nothing to show; replaces the empty state. */
+    loadError?: string | null
+    onRetry?: () => void
   }
 
   const {
@@ -47,6 +50,8 @@
     onSort,
     onSelect,
     onClearFilters,
+    loadError = null,
+    onRetry,
   }: Props = $props()
 
   const i18n = getI18n()
@@ -181,8 +186,8 @@
             {cert.commonName || '—'}
           </button>
           <span class="vcv-row-quick-actions">
-            <CopyAction kind="name" value={cert.commonName} />
-            <CopyAction kind="serial" value={cert.serialNumber} />
+            <CopyAction kind="name" value={cert.commonName} subject={cert.commonName} />
+            <CopyAction kind="serial" value={cert.serialNumber} subject={cert.commonName} />
           </span>
         </div>
         <div class="vcv-cert-meta-row">
@@ -273,6 +278,14 @@
             <td colspan="2" class="vcv-empty-row">
               {#if loading}
                 {i18n.t('labelLoading', 'Loading…')}
+              {:else if loadError}
+                <div class="vcv-empty-state vcv-empty-error" role="alert">
+                  <p class="vcv-empty-title">{i18n.t('tableLoadFailed', "Couldn't load certificates.")}</p>
+                  <p class="vcv-empty-hint">{loadError}</p>
+                  {#if onRetry}
+                    <button type="button" class="vcv-button vcv-button-primary" onclick={onRetry}>{i18n.t('buttonRetry', 'Retry')}</button>
+                  {/if}
+                </div>
               {:else if hasActiveFilters}
                 <div class="vcv-empty-state">
                   <p class="vcv-empty-title">{i18n.t('tableNoMatch', 'No certificates match the current filters.')}</p>

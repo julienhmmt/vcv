@@ -241,7 +241,6 @@ body {
   min-height: 100vh;
   color: var(--vcv-color-text);
   font-family:
-    inter,
     system-ui,
     -apple-system,
     sans-serif;

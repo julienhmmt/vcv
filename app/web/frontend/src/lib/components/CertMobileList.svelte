@@ -19,6 +19,8 @@
     thresholds: ExpirationThresholds
     onSelect: (cert: Certificate) => void
     onClearFilters: () => void
+    loadError?: string | null
+    onRetry?: () => void
   }
 
   const {
@@ -35,6 +37,8 @@
     thresholds,
     onSelect,
     onClearFilters,
+    loadError = null,
+    onRetry,
   }: Props = $props()
 
   const i18n = getI18n()
@@ -52,6 +56,14 @@
     <div class="vcv-certs-mobile-empty">
       {#if loading}
         {i18n.t('labelLoading', 'Loading…')}
+      {:else if loadError}
+        <div role="alert">
+          <p class="vcv-empty-title">{i18n.t('tableLoadFailed', "Couldn't load certificates.")}</p>
+          <p class="vcv-empty-hint">{loadError}</p>
+          {#if onRetry}
+            <button type="button" class="vcv-button vcv-button-primary" onclick={onRetry}>{i18n.t('buttonRetry', 'Retry')}</button>
+          {/if}
+        </div>
       {:else if hasActiveFilters}
         <p class="vcv-empty-title">{i18n.t('tableNoMatch', 'No certificates match the current filters.')}</p>
         <button type="button" class="vcv-button vcv-button-small vcv-button-ghost vcv-button-pill" onclick={onClearFilters}>

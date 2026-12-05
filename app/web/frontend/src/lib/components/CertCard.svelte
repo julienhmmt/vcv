@@ -47,8 +47,8 @@
           {cert.commonName || '—'}
         </button>
         <span class="vcv-row-quick-actions">
-          <CopyAction kind="name" value={cert.commonName} />
-          <CopyAction kind="serial" value={cert.serialNumber} />
+          <CopyAction kind="name" value={cert.commonName} subject={cert.commonName} />
+          <CopyAction kind="serial" value={cert.serialNumber} subject={cert.commonName} />
         </span>
       </div>
       <span class="vcv-cert-meta-item vcv-cert-type">{typeLabel}</span>

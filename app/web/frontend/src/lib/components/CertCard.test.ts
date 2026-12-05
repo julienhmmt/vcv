@@ -59,7 +59,7 @@ describe('CertCard', () => {
       props: { cert, showVaultMount: false, status: 'valid', statusLabel: 'Valid', onSelect },
     })
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Copy serial number' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Copy serial number: web.example.com' }))
 
     expect(copyToClipboard).toHaveBeenCalledWith('aa:bb')
     expect(onSelect).not.toHaveBeenCalled()

@@ -87,7 +87,7 @@
 
 .vcv-th-sort-active,
 .vcv-th-sort-active .vcv-th-sort-icon {
-  color: var(--vcv-color-primary);
+  color: var(--vcv-status-valid-text);
   opacity: 1;
 }
 
@@ -279,7 +279,7 @@ col.vcv-col-status {
 }
 
 .vcv-sort[data-active="true"] {
-  color: var(--vcv-color-primary);
+  color: var(--vcv-status-valid-text);
 }
 
 .vcv-sort[data-active="true"][data-direction="asc"]
@@ -557,4 +557,8 @@ col.vcv-col-status {
 
 .vcv-icon-action-done {
   color: var(--vcv-status-valid-text);
+}
+
+.vcv-empty-error .vcv-empty-title {
+  color: var(--vcv-status-critical-text);
 }

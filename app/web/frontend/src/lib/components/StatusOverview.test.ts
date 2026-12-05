@@ -62,4 +62,13 @@ describe('StatusOverview', () => {
     // The word "certs" (the old donut center label) must not appear.
     expect(screen.queryByText('certs')).toBeNull()
   })
+
+  it('shows dashes instead of zero counts when the data is unavailable', () => {
+    render(StatusOverview, {
+      props: { counts, meta, statusFilters: [], regionLabel: 'Certificate status overview', onSelect: vi.fn(), unavailable: true },
+    })
+
+    expect(screen.queryByText('85')).not.toBeInTheDocument()
+    expect(screen.getAllByText('–')).toHaveLength(5)
+  })
 })

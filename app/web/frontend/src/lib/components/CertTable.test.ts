@@ -133,7 +133,7 @@ describe('CertTable', () => {
     copyToClipboard.mockResolvedValue(true)
     render(CertTable, { props: { ...baseProps, onSelect } })
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Copy common name' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Copy common name: web.example.com' }))
 
     expect(copyToClipboard).toHaveBeenCalledWith('web.example.com')
     expect(onSelect).not.toHaveBeenCalled()
@@ -185,4 +185,13 @@ describe('CertTable', () => {
     expect(big.container.querySelector('.vcv-table-wrapper')?.classList.contains('vcv-table-scroll')).toBe(true)
   })
 
+  it('shows a retryable error instead of the empty state when the load failed', async () => {
+    const onRetry = vi.fn()
+    render(CertTable, { props: { ...baseProps, certs: [], loadError: 'HTTP 500', onRetry } })
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load certificates.")
+    expect(screen.getByText('HTTP 500')).toBeInTheDocument()
+    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
 })
