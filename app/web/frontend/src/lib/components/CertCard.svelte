@@ -1,8 +1,6 @@
 <script lang="ts">
-  import { toast } from 'svelte-sonner'
-  import Copy from '@lucide/svelte/icons/copy'
+  import CopyAction from '$lib/components/CopyAction.svelte'
   import { getI18n } from '$lib/stores/i18n.svelte'
-  import { copyToClipboard } from '$lib/utils/clipboard'
   import { parseCertID, statusBadgeClass, rowClassForStatus } from '$lib/utils/cert-status'
   import { formatDate, formatTime } from '$lib/utils/cert-filter'
   import { certDisplayName, certExpiryLabel } from '$lib/utils/cert-label'
@@ -31,14 +29,6 @@
   const parts = $derived(parseCertID(cert.id))
   const expiry = $derived(certExpiryLabel(cert, i18n.t))
 
-  async function copyValue(value: string): Promise<void> {
-    if (!value) return
-    if (!(await copyToClipboard(value))) {
-      toast.error(i18n.t('copyFailed', 'Copy failed: clipboard unavailable'))
-      return
-    }
-    toast.success(i18n.t('labelCopied', 'Copied!'))
-  }
 </script>
 
 <div class="vcv-cert-card {rowClassForStatus(s)} vcv-row-clickable">
@@ -57,28 +47,8 @@
           {cert.commonName || '—'}
         </button>
         <span class="vcv-row-quick-actions">
-          <button
-            type="button"
-            class="vcv-icon-action"
-            aria-label={i18n.t('labelCopyCommonName', 'Copy common name')}
-            onclick={(event) => {
-              event.stopPropagation()
-              void copyValue(cert.commonName)
-            }}
-          >
-            <Copy class="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            class="vcv-icon-action"
-            aria-label={i18n.t('labelCopySerial', 'Copy serial number')}
-            onclick={(event) => {
-              event.stopPropagation()
-              void copyValue(cert.serialNumber)
-            }}
-          >
-            <Copy class="h-3.5 w-3.5" />
-          </button>
+          <CopyAction kind="name" value={cert.commonName} />
+          <CopyAction kind="serial" value={cert.serialNumber} />
         </span>
       </div>
       <span class="vcv-cert-meta-item vcv-cert-type">{typeLabel}</span>

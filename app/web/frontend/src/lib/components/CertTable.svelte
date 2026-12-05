@@ -1,8 +1,6 @@
 <script lang="ts">
   import { get } from 'svelte/store'
-  import { toast } from 'svelte-sonner'
-  import Copy from '@lucide/svelte/icons/copy'
-  import { copyToClipboard } from '$lib/utils/clipboard'
+  import CopyAction from '$lib/components/CopyAction.svelte'
   import { createVirtualizer } from '@tanstack/svelte-virtual'
   import { Skeleton } from '$lib/components/ui/skeleton'
   import { getI18n } from '$lib/stores/i18n.svelte'
@@ -143,14 +141,6 @@
     return i18n.t('sortByColumn', 'Sort by {column}', { column })
   }
 
-  async function copyValue(value: string): Promise<void> {
-    if (!value) return
-    if (!(await copyToClipboard(value))) {
-      toast.error(i18n.t('copyFailed', 'Copy failed: clipboard unavailable'))
-      return
-    }
-    toast.success(i18n.t('labelCopied', 'Copied!'))
-  }
 
   /** Arrow keys move between row name buttons; spacer rows have none, so focus stops there. */
   function onNameKeydown(event: KeyboardEvent): void {
@@ -191,30 +181,8 @@
             {cert.commonName || '—'}
           </button>
           <span class="vcv-row-quick-actions">
-            <button
-              type="button"
-              class="vcv-icon-action"
-              aria-label={i18n.t('labelCopyCommonName', 'Copy common name')}
-              title={i18n.t('labelCopyCommonName', 'Copy common name')}
-              onclick={(event) => {
-                event.stopPropagation()
-                void copyValue(cert.commonName)
-              }}
-            >
-              <Copy class="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              class="vcv-icon-action"
-              aria-label={i18n.t('labelCopySerial', 'Copy serial number')}
-              title={i18n.t('labelCopySerial', 'Copy serial number')}
-              onclick={(event) => {
-                event.stopPropagation()
-                void copyValue(cert.serialNumber)
-              }}
-            >
-              <Copy class="h-3.5 w-3.5" />
-            </button>
+            <CopyAction kind="name" value={cert.commonName} />
+            <CopyAction kind="serial" value={cert.serialNumber} />
           </span>
         </div>
         <div class="vcv-cert-meta-row">
