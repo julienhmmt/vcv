@@ -199,7 +199,7 @@ services:
 
   # 53003: Traefik (file provider). 53004: same, Host rewritten to app:52000.
   proxy-traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     container_name: vcv-proxy-traefik
     restart: unless-stopped
     command:
@@ -249,7 +249,7 @@ services:
   # advanced_config can override, so a non-standard port never matches the
   # browser's CSRF origin.
   proxy-npm:
-    image: jc21/nginx-proxy-manager:2.16.0
+    image: jc21/nginx-proxy-manager:2.17.1
     container_name: vcv-proxy-npm
     restart: unless-stopped
     ports:
