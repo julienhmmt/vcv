@@ -228,6 +228,12 @@ type Messages struct {
 	AdminInvalidateCache             string `json:"adminInvalidateCache"`
 	AdminThresholdsTitle             string `json:"adminThresholdsTitle"`
 	AdminSaving                      string `json:"adminSaving"`
+	AdminThresholdOrder              string `json:"adminThresholdOrder"`
+	AdminRoutedWebhookN              string `json:"adminRoutedWebhookN"`
+	AdminVaultRemoved                string `json:"adminVaultRemoved"`
+	AdminUndo                        string `json:"adminUndo"`
+	AdminUnsavedChanges              string `json:"adminUnsavedChanges"`
+	AdminDiscard                     string `json:"adminDiscard"`
 	AdminVaultUnknown                string `json:"adminVaultUnknown"`
 	NavAdmin                         string `json:"navAdmin"`
 	ToastRefreshing                  string `json:"toastRefreshing"`
@@ -262,9 +268,6 @@ type Messages struct {
 	AdminRoutedWebhookURLPlaceholder string `json:"adminRoutedWebhookURLPlaceholder"`
 	AdminAddWebhook                  string `json:"adminAddWebhook"`
 	AdminRemoveWebhook               string `json:"adminRemoveWebhook"`
-	AdminRemoveVaultConfirm          string `json:"adminRemoveVaultConfirm"`
-	AdminCancel                      string `json:"adminCancel"`
-	AdminVaultRemoveConfirm          string `json:"adminVaultRemoveConfirm"`
 	AdminErrLogin                    string `json:"adminErrLogin"`
 	AdminErrLoadSettings             string `json:"adminErrLoadSettings"`
 	AdminErrSaveSettings             string `json:"adminErrSaveSettings"`
@@ -500,6 +503,12 @@ var englishMessages = Messages{
 	AdminInvalidateCache:             "Invalidate cache",
 	AdminThresholdsTitle:             "Expiration thresholds (days)",
 	AdminSaving:                      "Saving…",
+	AdminThresholdOrder:              "Critical must be lower than warning.",
+	AdminRoutedWebhookN:              "Routed webhook {n}",
+	AdminVaultRemoved:                "Removed {name}.",
+	AdminUndo:                        "Undo",
+	AdminUnsavedChanges:              "Unsaved changes",
+	AdminDiscard:                     "Discard",
 	AdminVaultUnknown:                "Unknown",
 	NavAdmin:                         "Admin",
 	ToastRefreshing:                  "Refreshing…",
@@ -534,9 +543,6 @@ var englishMessages = Messages{
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
 	AdminAddWebhook:                  "+ Add webhook",
 	AdminRemoveWebhook:               "Remove",
-	AdminRemoveVaultConfirm:          "Remove vault {name}? It is deleted when you save.",
-	AdminCancel:                      "Cancel",
-	AdminVaultRemoveConfirm:          "Remove",
 	AdminErrLogin:                    "Login failed",
 	AdminErrLoadSettings:             "Failed to load settings",
 	AdminErrSaveSettings:             "Failed to save settings",
@@ -748,6 +754,12 @@ var frenchMessages = Messages{
 	AdminInvalidateCache:             "Vider le cache",
 	AdminThresholdsTitle:             "Seuils d'expiration (jours)",
 	AdminSaving:                      "Enregistrement…",
+	AdminThresholdOrder:              "Le seuil critique doit être inférieur au seuil d'avertissement.",
+	AdminRoutedWebhookN:              "Webhook routé {n}",
+	AdminVaultRemoved:                "{name} supprimé.",
+	AdminUndo:                        "Annuler",
+	AdminUnsavedChanges:              "Modifications non enregistrées",
+	AdminDiscard:                     "Abandonner",
 	AdminVaultUnknown:                "Inconnu",
 	NavAdmin:                         "Administration",
 	ToastRefreshing:                  "Actualisation…",
@@ -782,9 +794,6 @@ var frenchMessages = Messages{
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
 	AdminAddWebhook:                  "+ Ajouter un webhook",
 	AdminRemoveWebhook:               "Supprimer",
-	AdminRemoveVaultConfirm:          "Supprimer le coffre {name} ? Il sera supprimé lors de l'enregistrement.",
-	AdminCancel:                      "Annuler",
-	AdminVaultRemoveConfirm:          "Supprimer",
 	AdminErrLogin:                    "Échec de la connexion",
 	AdminErrLoadSettings:             "Échec du chargement des paramètres",
 	AdminErrSaveSettings:             "Échec de l'enregistrement des paramètres",
@@ -996,6 +1005,12 @@ var spanishMessages = Messages{
 	AdminInvalidateCache:             "Vaciar caché",
 	AdminThresholdsTitle:             "Umbrales de expiración (días)",
 	AdminSaving:                      "Guardando…",
+	AdminThresholdOrder:              "El umbral crítico debe ser menor que el de advertencia.",
+	AdminRoutedWebhookN:              "Webhook enrutado {n}",
+	AdminVaultRemoved:                "{name} eliminado.",
+	AdminUndo:                        "Deshacer",
+	AdminUnsavedChanges:              "Cambios sin guardar",
+	AdminDiscard:                     "Descartar",
 	AdminVaultUnknown:                "Desconocido",
 	NavAdmin:                         "Administración",
 	ToastRefreshing:                  "Actualizando…",
@@ -1030,9 +1045,6 @@ var spanishMessages = Messages{
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
 	AdminAddWebhook:                  "+ Añadir webhook",
 	AdminRemoveWebhook:               "Eliminar",
-	AdminRemoveVaultConfirm:          "¿Eliminar el vault {name}? Se borrará al guardar.",
-	AdminCancel:                      "Cancelar",
-	AdminVaultRemoveConfirm:          "Eliminar",
 	AdminErrLogin:                    "Error al iniciar sesión",
 	AdminErrLoadSettings:             "Error al cargar la configuración",
 	AdminErrSaveSettings:             "Error al guardar la configuración",
@@ -1244,6 +1256,12 @@ var germanMessages = Messages{
 	AdminInvalidateCache:             "Cache leeren",
 	AdminThresholdsTitle:             "Ablaufschwellen (Tage)",
 	AdminSaving:                      "Speichern…",
+	AdminThresholdOrder:              "Der kritische Schwellenwert muss unter dem Warnwert liegen.",
+	AdminRoutedWebhookN:              "Geroutetes Webhook {n}",
+	AdminVaultRemoved:                "{name} entfernt.",
+	AdminUndo:                        "Rückgängig",
+	AdminUnsavedChanges:              "Ungespeicherte Änderungen",
+	AdminDiscard:                     "Verwerfen",
 	AdminVaultUnknown:                "Unbekannt",
 	NavAdmin:                         "Verwaltung",
 	ToastRefreshing:                  "Aktualisierung…",
@@ -1278,9 +1296,6 @@ var germanMessages = Messages{
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
 	AdminAddWebhook:                  "+ Webhook hinzufügen",
 	AdminRemoveWebhook:               "Entfernen",
-	AdminRemoveVaultConfirm:          "Vault {name} entfernen? Er wird beim Speichern gelöscht.",
-	AdminCancel:                      "Abbrechen",
-	AdminVaultRemoveConfirm:          "Entfernen",
 	AdminErrLogin:                    "Anmeldung fehlgeschlagen",
 	AdminErrLoadSettings:             "Einstellungen konnten nicht geladen werden",
 	AdminErrSaveSettings:             "Einstellungen konnten nicht gespeichert werden",
@@ -1492,6 +1507,12 @@ var italianMessages = Messages{
 	AdminInvalidateCache:             "Svuota cache",
 	AdminThresholdsTitle:             "Soglie di scadenza (giorni)",
 	AdminSaving:                      "Salvataggio…",
+	AdminThresholdOrder:              "La soglia critica deve essere inferiore a quella di avviso.",
+	AdminRoutedWebhookN:              "Webhook instradato {n}",
+	AdminVaultRemoved:                "{name} rimosso.",
+	AdminUndo:                        "Annulla",
+	AdminUnsavedChanges:              "Modifiche non salvate",
+	AdminDiscard:                     "Scarta",
 	AdminVaultUnknown:                "Sconosciuto",
 	NavAdmin:                         "Amministrazione",
 	ToastRefreshing:                  "Aggiornamento…",
@@ -1526,9 +1547,6 @@ var italianMessages = Messages{
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
 	AdminAddWebhook:                  "+ Aggiungi webhook",
 	AdminRemoveWebhook:               "Rimuovi",
-	AdminRemoveVaultConfirm:          "Rimuovere il vault {name}? Verrà eliminato al salvataggio.",
-	AdminCancel:                      "Annulla",
-	AdminVaultRemoveConfirm:          "Rimuovi",
 	AdminErrLogin:                    "Accesso non riuscito",
 	AdminErrLoadSettings:             "Impossibile caricare le impostazioni",
 	AdminErrSaveSettings:             "Impossibile salvare le impostazioni",

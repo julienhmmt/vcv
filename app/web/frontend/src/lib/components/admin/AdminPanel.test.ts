@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, within, waitFor } from '@testing-library/svelte'
+import { render, screen, fireEvent, within } from '@testing-library/svelte'
 import type { SettingsFile, VaultInstance } from '$lib/types'
 
 vi.mock('$lib/stores/i18n.svelte', () => ({
@@ -171,32 +171,78 @@ describe('AdminPanel unsaved edits survive vault add and remove', () => {
     expect(screen.getByDisplayValue('14')).toBeInTheDocument()
   })
 
-  it('Cancel in the remove confirmation keeps the vault', async () => {
-    render(AdminPanel, { props: baseProps({ vaults: [vault('prod', 'Prod')] }) })
+  it('Remove drops the vault at once, Undo restores it in place', async () => {
+    render(AdminPanel, { props: baseProps({ vaults: [vault('prod', 'Prod'), vault('edge', 'Edge')] }) })
 
     await fireEvent.click(screen.getByRole('button', { name: 'Remove vault: Prod' }))
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('Remove vault Prod? It is deleted when you save.')).toBeInTheDocument()
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByText('Prod')).not.toBeInTheDocument()
+    expect(screen.getByText('Removed Prod.')).toBeInTheDocument()
 
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(screen.getByText('Prod')).toBeInTheDocument()
+    expect(screen.queryByText('Removed Prod.')).not.toBeInTheDocument()
   })
 
-  it('Remove after confirm drops the vault from the form and Save sends the reduced list', async () => {
+  it('Save sends the reduced list after a removal', async () => {
     const onSave = vi.fn()
     render(AdminPanel, { props: { ...baseProps({ vaults: [vault('prod', 'Prod'), vault('edge', 'Edge')] }), onSave } })
 
     await fireEvent.click(screen.getByRole('button', { name: 'Remove vault: Prod' }))
-    const dialog = await screen.findByRole('dialog')
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }))
-
-    await waitFor(() => expect(screen.queryByText('Prod')).not.toBeInTheDocument())
     expect(screen.getByText('Edge')).toBeInTheDocument()
 
     const form = screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one').closest('form')
     await fireEvent.submit(form as HTMLFormElement)
     const saved = onSave.mock.calls[0][0] as SettingsFile
     expect(saved.vaults.map((v) => v.id)).toEqual(['edge'])
+  })
+})
+
+describe('AdminPanel save bar', () => {
+  it('disables Save and Discard until something changes, then shows the unsaved state', async () => {
+    render(AdminPanel, { props: baseProps() })
+    const save = screen.getByRole('button', { name: 'Save settings' }) as HTMLButtonElement
+    const discard = screen.getByRole('button', { name: 'Discard' }) as HTMLButtonElement
+    expect(save.disabled).toBe(true)
+    expect(discard.disabled).toBe(true)
+    expect(screen.queryByText('Unsaved changes')).toBeNull()
+
+    await fireEvent.input(screen.getByDisplayValue('30'), { target: { value: '20' } })
+    expect(save.disabled).toBe(false)
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument()
+
+    await fireEvent.click(discard)
+    expect((screen.getByDisplayValue('30') as HTMLInputElement).value).toBe('30')
+    expect(save.disabled).toBe(true)
+  })
+
+  it('blocks saving when critical is not lower than warning', async () => {
+    const onSave = vi.fn()
+    render(AdminPanel, { props: { ...baseProps(), onSave } })
+
+    await fireEvent.input(screen.getByDisplayValue('7'), { target: { value: '45' } })
+    expect(screen.getAllByText('Critical must be lower than warning.').length).toBeGreaterThan(0)
+    expect((screen.getByRole('button', { name: 'Save settings' }) as HTMLButtonElement).disabled).toBe(true)
+
+    const form = screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one').closest('form')
+    await fireEvent.submit(form as HTMLFormElement)
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('saves on Ctrl+S only when there are edits', async () => {
+    const onSave = vi.fn()
+    render(AdminPanel, { props: { ...baseProps(), onSave } })
+
+    await fireEvent.keyDown(window, { key: 's', ctrlKey: true })
+    expect(onSave).not.toHaveBeenCalled()
+
+    await fireEvent.input(screen.getByDisplayValue('30'), { target: { value: '20' } })
+    await fireEvent.keyDown(window, { key: 's', ctrlKey: true })
+    expect(onSave).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows save feedback inside the action bar', () => {
+    render(AdminPanel, { props: { ...baseProps(), successMessage: 'Settings saved', error: 'Boom' } })
+    expect(screen.getByText('Settings saved')).toBeInTheDocument()
+    expect(screen.getByText('Boom')).toBeInTheDocument()
   })
 })

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import ShieldCheck from '@lucide/svelte/icons/shield-check'
   import BookOpen from '@lucide/svelte/icons/book-open'
   import RefreshCw from '@lucide/svelte/icons/refresh-cw'
@@ -15,7 +15,6 @@
   import VaultEditor from './VaultEditor.svelte'
   import AdminDocsModal from './AdminDocsModal.svelte'
   import ToggleSwitch from './ToggleSwitch.svelte'
-  import ErrorBanner from '$lib/components/ErrorBanner.svelte'
   import { getI18n } from '$lib/stores/i18n.svelte'
   import type { AdminVaultStatus, SettingsFile, VaultInstance, WebhookTarget } from '$lib/types'
 
@@ -82,14 +81,30 @@
   }
   let webhookRows = $state<WebhookRow[]>(untrack(() => (settings.notifications?.webhooks ?? []).map(toRow)))
 
+  // Serialized copy of `working` as last loaded or saved; any difference means unsaved edits.
+  let baseline = untrack(() => JSON.stringify(working))
+  const dirty = $derived(JSON.stringify(working) !== baseline)
+  // A vault removed since the last load; the inline Undo notice restores it.
+  let removedVault = $state<{ vault: VaultInstance; index: number } | null>(null)
+
+  function loadFrom(source: SettingsFile): void {
+    working = $state.snapshot(source)
+    webhookInput = source.notifications?.webhook_url ?? ''
+    webhookRows = (source.notifications?.webhooks ?? []).map(toRow)
+    removedVault = null
+    baseline = JSON.stringify(working)
+  }
+
   $effect(() => {
     if (settings !== lastSyncedRef) {
       lastSyncedRef = settings
-      working = $state.snapshot(settings)
-      webhookInput = settings.notifications?.webhook_url ?? ''
-      webhookRows = (settings.notifications?.webhooks ?? []).map(toRow)
+      loadFrom(settings)
     }
   })
+
+  function discard(): void {
+    loadFrom(settings)
+  }
 
   const statusById = $derived.by(() => {
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local to this derivation, rebuilt on each run
@@ -111,7 +126,16 @@
   }
 
   function removeVault(index: number): void {
+    removedVault = { vault: working.vaults[index], index }
     working = { ...working, vaults: working.vaults.filter((_, i) => i !== index) }
+  }
+
+  function undoRemoveVault(): void {
+    if (!removedVault) return
+    const vaults = [...working.vaults]
+    vaults.splice(Math.min(removedVault.index, vaults.length), 0, removedVault.vault)
+    working = { ...working, vaults }
+    removedVault = null
   }
 
   const corsText = $derived((working.cors.allowed_origins ?? []).join(', '))
@@ -166,9 +190,21 @@
     working = { ...working, metrics: { ...working.metrics, [field]: value } }
   }
 
+  const thresholds = $derived(working.certificates.expiration_thresholds)
+  // Critical must trigger before warning, otherwise the warning tier can never show.
+  const thresholdError = $derived(thresholds.critical >= thresholds.warning)
+  const canSave = $derived(!loading && !thresholdError)
+
   function submit(event: SubmitEvent): void {
     event.preventDefault()
-    onSave(working)
+    if (canSave) onSave(working)
+  }
+
+  function onWindowKeydown(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+      event.preventDefault()
+      if (dirty && canSave) onSave(working)
+    }
   }
 
   let docsOpen = $state(false)
@@ -176,6 +212,22 @@
   function openDocs(): void {
     docsOpen = true
   }
+
+  let activeSection = $state('thresholds')
+
+  onMount(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.adm-section'))
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting)
+        if (visible.length > 0) activeSection = visible[0].target.id
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    )
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  })
 
   const navItems = $derived([
     { id: 'thresholds', label: i18n.t('adminNavThresholds', 'Thresholds'), icon: Clock },
@@ -185,6 +237,8 @@
     { id: 'vaults', label: i18n.t('adminNavVaults', 'Vaults'), icon: Server },
   ])
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 <div class="adm-layout">
   <!-- Top bar -->
@@ -207,6 +261,7 @@
         <button type="button" class="vcv-button vcv-button-icon" title={i18n.t('adminInvalidateCache', 'Flush cache')} aria-label={i18n.t('adminInvalidateCache', 'Flush cache')} onclick={onInvalidateCache}>
           <RefreshCw class="h-4 w-4" />
         </button>
+        <span class="adm-actions-sep" aria-hidden="true"></span>
         <button type="button" class="vcv-button vcv-button-icon" title={i18n.t('adminLogout', 'Sign out')} aria-label={i18n.t('adminLogout', 'Sign out')} onclick={onLogout}>
           <LogOut class="h-4 w-4" />
         </button>
@@ -214,24 +269,13 @@
     </div>
   </header>
 
-  <!-- Feedback bar -->
-  {#if error}
-    <ErrorBanner message={error} variant="error" />
-  {/if}
-  {#if successMessage}
-    <ErrorBanner message={successMessage} variant="success" />
-  {/if}
-  {#if restartRequired}
-    <ErrorBanner message={i18n.t('adminRestartRequired', 'Restart vcv to apply these changes')} variant="warning" />
-  {/if}
-
   <!-- Body: nav + content -->
   <div class="adm-body">
     <!-- Sticky left nav -->
     <aside class="adm-sidenav">
       {#each navItems as item (item.id)}
         {@const Icon = item.icon}
-        <a href="#{item.id}" class="adm-sidenav-item">
+        <a href="#{item.id}" class="adm-sidenav-item" aria-current={activeSection === item.id ? 'location' : undefined}>
           <Icon class="h-3.5 w-3.5" aria-hidden="true" />
           {item.label}
         </a>
@@ -254,6 +298,8 @@
               type="number"
               min="1"
               max="3650"
+              aria-invalid={thresholdError}
+              aria-describedby={thresholdError ? 'adm-threshold-error' : undefined}
               value={working.certificates.expiration_thresholds.critical}
               oninput={(event) => updateThreshold('critical', Number((event.target as HTMLInputElement).value))}
             />
@@ -269,6 +315,11 @@
             />
           </div>
         </div>
+        {#if thresholdError}
+          <p id="adm-threshold-error" class="adm-field-error" role="alert">
+            {i18n.t('adminThresholdOrder', 'Critical must be lower than warning.')}
+          </p>
+        {/if}
       </section>
 
       <hr class="adm-divider" />
@@ -299,7 +350,7 @@
             />
             <div class="adm-toggle-body">
               <span class="adm-toggle-label">{i18n.t('adminMetricsEnhanced', 'Enhanced metrics')}</span>
-              <span class="adm-toggle-desc">Additional gauges and histograms beyond the base set.</span>
+              <span class="adm-toggle-desc">{i18n.t('adminMetricsEnhancedDesc', 'Additional gauges and histograms beyond the base set.')}</span>
             </div>
           </label>
         </div>
@@ -345,7 +396,7 @@
               <Input
                 value={row.url}
                 placeholder={i18n.t('adminRoutedWebhookURLPlaceholder', 'https://hooks.example.com/...')}
-                aria-label={i18n.t('adminRoutedWebhooks', 'Routed webhooks')}
+                aria-label={i18n.t('adminRoutedWebhookN', 'Routed webhook {n}', { n: String(index + 1) })}
                 oninput={(event) => updateWebhookRow(index, { url: (event.target as HTMLInputElement).value })}
               />
               <label class="adm-check">
@@ -405,12 +456,40 @@
         </div>
       </section>
 
-      <!-- Footer actions -->
-      <div class="adm-form-footer">
-        <p class="adm-footer-note">{i18n.t('adminRestartNote', '')}</p>
-        <Button type="submit" disabled={loading}>
-          {loading ? i18n.t('adminSaving', 'Saving…') : i18n.t('adminSaveSettings', 'Save settings')}
-        </Button>
+      <p class="adm-footer-note">{i18n.t('adminRestartNote', '')}</p>
+
+      <!-- Sticky action bar: edits, feedback and Save stay in view together -->
+      <div class="adm-actionbar">
+        <ul class="adm-status" aria-live="polite">
+          {#if error}
+            <li class="adm-status-item adm-status-item--error" role="alert">{error}</li>
+          {/if}
+          {#if thresholdError}
+            <li class="adm-status-item adm-status-item--error">{i18n.t('adminThresholdOrder', 'Critical must be lower than warning.')}</li>
+          {/if}
+          {#if removedVault}
+            <li class="adm-status-item">
+              {i18n.t('adminVaultRemoved', 'Removed {name}.', { name: removedVault.vault.display_name || removedVault.vault.id })}
+              <button type="button" class="adm-undo" onclick={undoRemoveVault}>{i18n.t('adminUndo', 'Undo')}</button>
+            </li>
+          {/if}
+          {#if dirty}
+            <li class="adm-status-item adm-status-item--dirty">{i18n.t('adminUnsavedChanges', 'Unsaved changes')}</li>
+          {:else if successMessage}
+            <li class="adm-status-item adm-status-item--success">{successMessage}</li>
+          {/if}
+          {#if restartRequired}
+            <li class="adm-status-item adm-status-item--warning">{i18n.t('adminRestartRequired', 'Restart vcv to apply these changes')}</li>
+          {/if}
+        </ul>
+        <div class="adm-actionbar-buttons">
+          <Button type="button" variant="ghost" disabled={!dirty || loading} onclick={discard}>
+            {i18n.t('adminDiscard', 'Discard')}
+          </Button>
+          <Button type="submit" disabled={!canSave || !dirty}>
+            {loading ? i18n.t('adminSaving', 'Saving…') : i18n.t('adminSaveSettings', 'Save settings')}
+          </Button>
+        </div>
       </div>
 
     </form>
@@ -422,6 +501,7 @@
 <style>
   /* Layout */
   .adm-layout {
+    --adm-topbar-h: 3.75rem;
     display: flex;
     flex-direction: column;
     min-height: 100svh;
@@ -442,6 +522,14 @@
   .adm-topbar-bar {
     padding: 0.625rem 1.5rem;
     max-width: none;
+    min-height: var(--adm-topbar-h);
+  }
+
+  .adm-actions-sep {
+    width: 1px;
+    height: 1.25rem;
+    margin: 0 0.25rem;
+    background: var(--vcv-color-border-strong);
   }
 
   .adm-action-link {
@@ -477,8 +565,8 @@
     flex-direction: column;
     gap: 0.125rem;
     position: sticky;
-    top: 3rem;
-    height: calc(100svh - 3rem);
+    top: var(--adm-topbar-h);
+    height: calc(100svh - var(--adm-topbar-h));
     overflow-y: auto;
     border-right: 1px solid var(--vcv-color-border);
     background: var(--vcv-color-surface);
@@ -499,12 +587,17 @@
     background: var(--vcv-color-bg-hover);
   }
 
+  .adm-sidenav-item[aria-current='location'] {
+    color: var(--vcv-color-text-strong);
+    background: var(--vcv-color-bg-hover);
+    font-weight: 600;
+  }
+
   /* Content */
   .adm-content {
     flex: 1;
     padding: 2.5rem 2.5rem 4rem;
     max-width: 48rem;
-    overflow-y: auto;
   }
 
   /* Section */
@@ -512,7 +605,7 @@
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    scroll-margin-top: 4rem;
+    scroll-margin-top: calc(var(--adm-topbar-h) + 1rem);
   }
 
   .adm-section-head {
@@ -532,19 +625,19 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.875rem;
+    font-size: 1.125rem;
     font-weight: 600;
     color: var(--vcv-color-text-strong);
     margin: 0;
   }
 
   .adm-section-title :global(svg) {
-    color: var(--vcv-color-primary);
+    color: var(--vcv-color-muted);
     flex-shrink: 0;
   }
 
   .adm-section-hint {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--vcv-color-muted);
     margin: 0;
   }
@@ -669,7 +762,7 @@
   }
 
   .adm-toggle-desc {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--vcv-color-muted);
   }
 
@@ -691,20 +784,87 @@
   }
 
   /* Footer */
-  .adm-form-footer {
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--vcv-color-border);
+  .adm-footer-note {
+    font-size: 0.75rem;
+    color: var(--vcv-color-muted);
+    margin: 2rem 0 0;
+  }
+
+  .adm-field-error {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--vcv-status-critical-text);
+    margin: 0;
+  }
+
+  /* Sticky action bar */
+  .adm-actionbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 15;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    margin: 1.5rem -2.5rem -4rem;
+    padding: 0.75rem 2.5rem;
+    background: var(--vcv-color-surface);
+    border-top: 1px solid var(--vcv-color-border);
   }
 
-  .adm-footer-note {
-    font-size: 0.72rem;
-    color: var(--vcv-color-muted);
+  .adm-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    list-style: none;
     margin: 0;
+    padding: 0;
+    min-height: 1.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .adm-status-item {
+    color: var(--vcv-color-muted);
+  }
+
+  .adm-status-item--error {
+    color: var(--vcv-status-critical-text);
+    font-weight: 500;
+  }
+
+  .adm-status-item--warning {
+    color: var(--vcv-status-warning-text);
+    font-weight: 500;
+  }
+
+  .adm-status-item--success {
+    color: var(--vcv-status-valid-text);
+    font-weight: 500;
+  }
+
+  .adm-status-item--dirty {
+    color: var(--vcv-color-text-strong);
+    font-weight: 500;
+  }
+
+  .adm-undo {
+    margin-left: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: none;
+    border: 0;
+    border-radius: var(--vcv-radius-sm);
+    color: var(--vcv-status-valid-text);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .adm-actionbar-buttons {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.5rem;
   }
 
   /* Responsive: turn the sidenav into a horizontal scroll bar below md */
@@ -714,8 +874,9 @@
     }
 
     .adm-sidenav {
-      position: static;
-      top: auto;
+      position: sticky;
+      top: var(--adm-topbar-h);
+      z-index: 10;
       width: auto;
       height: auto;
       flex-direction: row;
@@ -735,6 +896,12 @@
     .adm-content {
       padding: 1.5rem 1rem 3rem;
       max-width: none;
+    }
+
+    .adm-actionbar {
+      margin: 1.5rem -1rem -3rem;
+      padding: 0.75rem 1rem;
+      flex-wrap: wrap;
     }
   }
 </style>

@@ -12,6 +12,14 @@
   outline-offset: 2px;
 }
 
+/* shadcn primitives set Tailwind outline-none with a faint ring; restore a solid indicator. */
+[data-slot="input"]:focus-visible,
+[data-slot="button"]:focus-visible,
+[data-slot="select-trigger"]:focus-visible {
+  outline: 2px solid var(--vcv-color-focus-outline);
+  outline-offset: 2px;
+}
+
 .vcv-skip-link {
   position: absolute;
   left: -9999px;

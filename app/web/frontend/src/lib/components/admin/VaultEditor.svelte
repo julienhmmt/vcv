@@ -3,8 +3,8 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import { untrack } from 'svelte'
   import { getI18n } from '$lib/stores/i18n.svelte'
-  import * as Dialog from '$lib/components/ui/dialog'
-  import { Button } from '$lib/components/ui/button'
+  import { Input } from '$lib/components/ui/input'
+  import { Label } from '$lib/components/ui/label'
   import ToggleSwitch from './ToggleSwitch.svelte'
   import type { AdminVaultStatus, VaultInstance } from '$lib/types'
 
@@ -104,13 +104,6 @@
   const kind = $derived(statusKind())
   const vaultLabel = $derived(vault.display_name || vault.id || i18n.t('adminVaultNew', 'new vault'))
 
-  // Removal is a local edit until Save; ask first so a misclick costs nothing.
-  let confirmOpen = $state(false)
-
-  function confirmRemove(): void {
-    confirmOpen = false
-    onRemove()
-  }
 </script>
 
 <div class="ve-card" class:ve-card--collapsed={!expanded}>
@@ -154,7 +147,7 @@
           />
           <span>{i18n.t('adminVaultEnabled', 'Enabled')}</span>
         </label>
-        <button type="button" class="ve-remove-btn" aria-label="{i18n.t('adminVaultRemove', 'Remove vault')}: {vaultLabel}" onclick={() => (confirmOpen = true)}>
+        <button type="button" class="ve-remove-btn" aria-label="{i18n.t('adminVaultRemove', 'Remove vault')}: {vaultLabel}" onclick={onRemove}>
           {i18n.t('adminVaultRemove', 'Remove vault')}
         </button>
       </div>
@@ -162,30 +155,27 @@
       <!-- Identity fields -->
       <div class="ve-grid ve-grid--2">
         <div class="ve-field">
-          <label class="ve-label" for="ve-id-{uid}">{i18n.t('adminVaultID', 'ID')}</label>
-          <input
+          <Label class="adm-label" for="ve-id-{uid}">{i18n.t('adminVaultID', 'ID')}</Label>
+          <Input
             id="ve-id-{uid}"
-            class="ve-input"
             type="text"
             value={vault.id}
             oninput={(event) => update('id', (event.target as HTMLInputElement).value)}
           />
         </div>
         <div class="ve-field">
-          <label class="ve-label" for="ve-name-{uid}">{i18n.t('adminVaultDisplayName', 'Display name')}</label>
-          <input
+          <Label class="adm-label" for="ve-name-{uid}">{i18n.t('adminVaultDisplayName', 'Display name')}</Label>
+          <Input
             id="ve-name-{uid}"
-            class="ve-input"
             type="text"
             value={vault.display_name ?? ''}
             oninput={(event) => update('display_name', (event.target as HTMLInputElement).value)}
           />
         </div>
         <div class="ve-field ve-field--full">
-          <label class="ve-label" for="ve-addr-{uid}">{i18n.t('adminVaultAddress', 'Address')}</label>
-          <input
+          <Label class="adm-label" for="ve-addr-{uid}">{i18n.t('adminVaultAddress', 'Address')}</Label>
+          <Input
             id="ve-addr-{uid}"
-            class="ve-input"
             type="text"
             value={vault.address}
             placeholder="https://vault.example.com"
@@ -196,16 +186,13 @@
 
       <!-- Token -->
       <div class="ve-field">
-        <div class="ve-label-row">
-          <label class="ve-label" for="ve-token-{uid}">{i18n.t('adminVaultToken', 'Token')}</label>
-        </div>
-        <input
+        <Label class="adm-label" for="ve-token-{uid}">{i18n.t('adminVaultToken', 'Token')}</Label>
+        <Input
           id="ve-token-{uid}"
-          class="ve-input ve-input--mono"
+          class="font-mono text-xs"
           type="password"
           autocomplete="new-password"
           value={tokenInput}
-          placeholder={i18n.t('adminVaultTokenPlaceholder', 'Enter new token to replace; leave blank to keep current')}
           oninput={(event) => {
             tokenInput = (event.target as HTMLInputElement).value
             update('token', tokenInput)
@@ -219,10 +206,9 @@
 
       <!-- PKI Mounts -->
       <div class="ve-field">
-        <label class="ve-label" for="ve-mounts-{uid}">{i18n.t('adminVaultPKIMounts', 'PKI mounts')}</label>
-        <input
+        <Label class="adm-label" for="ve-mounts-{uid}">{i18n.t('adminVaultPKIMounts', 'PKI mounts')}</Label>
+        <Input
           id="ve-mounts-{uid}"
-          class="ve-input"
           type="text"
           value={mountsText}
           placeholder="pki, pki_int"
@@ -239,10 +225,10 @@
         </summary>
         <div class="ve-tls-body">
           <div class="ve-field">
-            <label class="ve-label" for="ve-tls-ca-b64-{uid}">{i18n.t('adminVaultTLSCABase64', 'CA cert (base64)')}</label>
-            <input
+            <Label class="adm-label" for="ve-tls-ca-b64-{uid}">{i18n.t('adminVaultTLSCABase64', 'CA cert (base64)')}</Label>
+            <Input
               id="ve-tls-ca-b64-{uid}"
-              class="ve-input ve-input--mono"
+              class="font-mono text-xs"
               type="text"
               value={vault.tls_ca_cert_base64 ?? ''}
               oninput={(event) => update('tls_ca_cert_base64', (event.target as HTMLInputElement).value)}
@@ -250,20 +236,18 @@
           </div>
           <div class="ve-grid ve-grid--2">
             <div class="ve-field">
-              <label class="ve-label" for="ve-tls-ca-{uid}">{i18n.t('adminVaultTLSCAFile', 'CA cert file path')}</label>
-              <input
+              <Label class="adm-label" for="ve-tls-ca-{uid}">{i18n.t('adminVaultTLSCAFile', 'CA cert file path')}</Label>
+              <Input
                 id="ve-tls-ca-{uid}"
-                class="ve-input"
                 type="text"
                 value={vault.tls_ca_cert ?? ''}
                 oninput={(event) => update('tls_ca_cert', (event.target as HTMLInputElement).value)}
               />
             </div>
             <div class="ve-field">
-              <label class="ve-label" for="ve-tls-capath-{uid}">{i18n.t('adminVaultTLSCAPath', 'CA directory path')}</label>
-              <input
+              <Label class="adm-label" for="ve-tls-capath-{uid}">{i18n.t('adminVaultTLSCAPath', 'CA directory path')}</Label>
+              <Input
                 id="ve-tls-capath-{uid}"
-                class="ve-input"
                 type="text"
                 value={vault.tls_ca_path ?? ''}
                 oninput={(event) => update('tls_ca_path', (event.target as HTMLInputElement).value)}
@@ -271,10 +255,9 @@
             </div>
           </div>
           <div class="ve-field">
-            <label class="ve-label" for="ve-tls-sni-{uid}">{i18n.t('adminVaultTLSServerName', 'SNI server name')}</label>
-            <input
+            <Label class="adm-label" for="ve-tls-sni-{uid}">{i18n.t('adminVaultTLSServerName', 'SNI server name')}</Label>
+            <Input
               id="ve-tls-sni-{uid}"
-              class="ve-input"
               type="text"
               value={vault.tls_server_name ?? ''}
               oninput={(event) => update('tls_server_name', (event.target as HTMLInputElement).value)}
@@ -288,30 +271,13 @@
             />
             <span>{i18n.t('adminVaultTLSInsecure', 'Skip TLS verification')}</span>
           </label>
-          <p class="ve-hint ve-hint--warn">{i18n.t('adminVaultTLSTip', 'Do not disable TLS verification in production.')}</p>
+          {#if vault.tls_insecure}
+            <p class="ve-hint ve-hint--warn" role="status">{i18n.t('adminVaultTLSTip', 'Do not disable TLS verification in production.')}</p>
+          {/if}
         </div>
       </details>
     </div>
   {/if}
-
-  <Dialog.Root open={confirmOpen} onOpenChange={(open) => (confirmOpen = open)}>
-    <Dialog.Content class="max-w-md">
-      <Dialog.Header>
-        <Dialog.Title>{i18n.t('adminVaultRemove', 'Remove vault')}</Dialog.Title>
-        <Dialog.Description>
-          {i18n.t('adminRemoveVaultConfirm', 'Remove vault {name}? It is deleted when you save.', { name: vaultLabel })}
-        </Dialog.Description>
-      </Dialog.Header>
-      <Dialog.Footer>
-        <Button type="button" variant="outline" onclick={() => (confirmOpen = false)}>
-          {i18n.t('adminCancel', 'Cancel')}
-        </Button>
-        <Button type="button" variant="destructive" onclick={confirmRemove}>
-          {i18n.t('adminVaultRemoveConfirm', 'Remove')}
-        </Button>
-      </Dialog.Footer>
-    </Dialog.Content>
-  </Dialog.Root>
 </div>
 
 <style>
@@ -487,51 +453,15 @@
     grid-column: 1 / -1;
   }
 
-  .ve-label {
-    font-size: 0.7rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--vcv-color-muted);
-  }
-
-  .ve-label-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .ve-input {
-    height: 2rem;
-    padding: 0 0.625rem;
-    font-size: 0.8125rem;
-    background: var(--vcv-color-bg);
-    border: 1px solid var(--vcv-color-border-strong);
-    border-radius: var(--vcv-radius-sm);
-    color: var(--vcv-color-text);
-    transition: border-color 0.12s;
-    width: 100%;
-  }
-
-  .ve-input:focus {
-    outline: none;
-    border-color: var(--vcv-color-primary);
-    box-shadow: 0 0 0 3px var(--vcv-color-focus-ring);
-  }
-
-  .ve-input--mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-  }
-
   .ve-hint {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--vcv-color-muted);
     margin: 0;
   }
 
   .ve-hint--warn {
-    color: var(--vcv-color-warning-strong);
+    color: var(--vcv-status-warning-text);
+    font-weight: 500;
   }
 
   /* TLS details */
