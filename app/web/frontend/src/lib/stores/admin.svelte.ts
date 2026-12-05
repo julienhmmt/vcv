@@ -41,7 +41,16 @@ export function createAdminStore(i18n: I18nStore): AdminStore {
   // Set by a settings save that changed startup-only config; cleared on the next load.
   let restartRequired = $state(false)
 
-  function applyError(err: unknown, fallback: string): void {
+  // A 401 outside the login call means the session expired; fall back to the
+  // sign-in screen with an explanation instead of failing every later action.
+  function applyError(err: unknown, fallback: string, expireOn401 = true): void {
+    if (expireOn401 && err instanceof ApiError && err.status === 401) {
+      authenticated = false
+      settings = null
+      vaultStatuses = []
+      error = i18n.t('adminSessionExpired', 'Your session expired. Sign in again.')
+      return
+    }
     error = err instanceof ApiError ? err.message : fallback
   }
 
@@ -63,7 +72,7 @@ export function createAdminStore(i18n: I18nStore): AdminStore {
       return authenticated
     } catch (err: unknown) {
       authenticated = false
-      applyError(err, i18n.t('adminErrLogin', 'Login failed'))
+      applyError(err, i18n.t('adminErrLogin', 'Login failed'), false)
       return false
     } finally {
       loading = false
@@ -136,6 +145,7 @@ export function createAdminStore(i18n: I18nStore): AdminStore {
   // Never touches `settings`, so pending admin edits survive. Nothing is
   // persisted until the admin saves.
   async function addVault(): Promise<VaultInstance | null> {
+    error = null
     try {
       const response = await api.adminAddVault()
       return response.vault
@@ -146,6 +156,8 @@ export function createAdminStore(i18n: I18nStore): AdminStore {
   }
 
   async function invalidateCache(): Promise<void> {
+    error = null
+    successMessage = null
     try {
       await api.adminInvalidateCache()
       successMessage = i18n.t('cacheInvalidated', 'Cache invalidated')

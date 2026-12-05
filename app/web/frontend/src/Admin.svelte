@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import AdminLogin from '$lib/components/admin/AdminLogin.svelte'
   import AdminPanel from '$lib/components/admin/AdminPanel.svelte'
+  import { Button } from '$lib/components/ui/button'
   import { createAdminStore } from '$lib/stores/admin.svelte'
   import { createThemeStore } from '$lib/stores/theme.svelte'
   import { createI18nStore, setI18nContext } from '$lib/stores/i18n.svelte'
@@ -39,7 +40,20 @@
     onAddVault={() => admin.addVault()}
     onInvalidateCache={() => void admin.invalidateCache()}
     onLogout={() => void admin.logout()}
+    onEdit={() => admin.clearMessages()}
   />
+{:else if admin.error}
+  <div class="adm-boot-loading adm-boot-error" role="alert">
+    <p>{admin.error}</p>
+    <div class="adm-boot-actions">
+      <Button type="button" onclick={() => void admin.loadSettings()} disabled={admin.loading}>
+        {i18n.t('buttonRetry', 'Retry')}
+      </Button>
+      <Button type="button" variant="ghost" onclick={() => void admin.logout()}>
+        {i18n.t('adminLogout', 'Sign out')}
+      </Button>
+    </div>
+  </div>
 {:else}
   <div class="adm-boot-loading">
     <span>{i18n.t('labelLoading', 'Loading…')}</span>
@@ -59,5 +73,24 @@
     font-size: 0.875rem;
     color: var(--vcv-color-muted);
     background: var(--vcv-color-bg);
+  }
+
+  .adm-boot-error {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--vcv-status-critical-text);
+  }
+
+  .adm-boot-error p {
+    max-width: 40ch;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .adm-boot-actions {
+    display: flex;
+    gap: 0.5rem;
   }
 </style>

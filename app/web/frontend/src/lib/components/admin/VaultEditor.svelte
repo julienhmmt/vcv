@@ -7,15 +7,17 @@
   import { Label } from '$lib/components/ui/label'
   import ToggleSwitch from './ToggleSwitch.svelte'
   import type { AdminVaultStatus, VaultInstance } from '$lib/types'
+  import type { VaultIssues } from '$lib/utils/admin-validation'
 
   interface Props {
     vault: VaultInstance
     status?: AdminVaultStatus
+    issues?: VaultIssues
     onChange: (next: VaultInstance) => void
     onRemove: () => void
   }
 
-  const { vault, status, onChange, onRemove }: Props = $props()
+  const { vault, status, issues, onChange, onRemove }: Props = $props()
   const i18n = getI18n()
   const uid = $props.id()
 
@@ -160,8 +162,16 @@
             id="ve-id-{uid}"
             type="text"
             value={vault.id}
+            aria-invalid={Boolean(issues?.id)}
             oninput={(event) => update('id', (event.target as HTMLInputElement).value)}
           />
+          {#if issues?.id}
+            <p class="ve-hint ve-hint--error" role="alert">
+              {issues.id === 'idDuplicate'
+                ? i18n.t('adminErrVaultIDDuplicate', 'Another vault already uses this ID.')
+                : i18n.t('adminErrVaultIDRequired', 'ID is required.')}
+            </p>
+          {/if}
         </div>
         <div class="ve-field">
           <Label class="adm-label" for="ve-name-{uid}">{i18n.t('adminVaultDisplayName', 'Display name')}</Label>
@@ -178,9 +188,13 @@
             id="ve-addr-{uid}"
             type="text"
             value={vault.address}
+            aria-invalid={Boolean(issues?.address)}
             placeholder="https://vault.example.com"
             oninput={(event) => update('address', (event.target as HTMLInputElement).value)}
           />
+          {#if issues?.address}
+            <p class="ve-hint ve-hint--error" role="alert">{i18n.t('adminErrVaultAddress', 'Enter a full http(s) address.')}</p>
+          {/if}
         </div>
       </div>
 
@@ -193,12 +207,17 @@
           type="password"
           autocomplete="new-password"
           value={tokenInput}
+          aria-invalid={Boolean(issues?.token)}
           oninput={(event) => {
             tokenInput = (event.target as HTMLInputElement).value
             update('token', tokenInput)
           }}
         />
-        <p class="ve-hint">{i18n.t('adminVaultTokenHint', 'Leave blank to keep the existing token.')}</p>
+        {#if issues?.token}
+          <p class="ve-hint ve-hint--error" role="alert">{i18n.t('adminErrVaultTokenRequired', 'A token is required for a new vault.')}</p>
+        {:else}
+          <p class="ve-hint">{i18n.t('adminVaultTokenHint', 'Leave blank to keep the existing token.')}</p>
+        {/if}
         {#if connectionChanged && !tokenInput}
           <p class="ve-hint ve-hint--warn">{i18n.t('adminTokenRequiredOnAddressChange', 'Enter the token again when you change the address or TLS settings')}</p>
         {/if}
@@ -457,6 +476,11 @@
     font-size: 0.75rem;
     color: var(--vcv-color-muted);
     margin: 0;
+  }
+
+  .ve-hint--error {
+    color: var(--vcv-status-critical-text);
+    font-weight: 500;
   }
 
   .ve-hint--warn {

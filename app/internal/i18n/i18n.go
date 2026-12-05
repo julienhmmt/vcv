@@ -228,6 +228,14 @@ type Messages struct {
 	AdminInvalidateCache             string `json:"adminInvalidateCache"`
 	AdminThresholdsTitle             string `json:"adminThresholdsTitle"`
 	AdminSaving                      string `json:"adminSaving"`
+	AdminSessionExpired              string `json:"adminSessionExpired"`
+	AdminErrThresholdRange           string `json:"adminErrThresholdRange"`
+	AdminErrWebhookURL               string `json:"adminErrWebhookURL"`
+	AdminErrVaultIDRequired          string `json:"adminErrVaultIDRequired"`
+	AdminErrVaultIDDuplicate         string `json:"adminErrVaultIDDuplicate"`
+	AdminErrVaultAddress             string `json:"adminErrVaultAddress"`
+	AdminErrVaultTokenRequired       string `json:"adminErrVaultTokenRequired"`
+	AdminFixErrors                   string `json:"adminFixErrors"`
 	AdminThresholdOrder              string `json:"adminThresholdOrder"`
 	AdminRoutedWebhookN              string `json:"adminRoutedWebhookN"`
 	AdminVaultRemoved                string `json:"adminVaultRemoved"`
@@ -503,6 +511,14 @@ var englishMessages = Messages{
 	AdminInvalidateCache:             "Invalidate cache",
 	AdminThresholdsTitle:             "Expiration thresholds (days)",
 	AdminSaving:                      "Saving…",
+	AdminSessionExpired:              "Your session expired. Sign in again.",
+	AdminErrThresholdRange:           "Enter a whole number of days, 0 or more.",
+	AdminErrWebhookURL:               "Enter a full http(s) URL.",
+	AdminErrVaultIDRequired:          "ID is required.",
+	AdminErrVaultIDDuplicate:         "Another vault already uses this ID.",
+	AdminErrVaultAddress:             "Enter a full http(s) address.",
+	AdminErrVaultTokenRequired:       "A token is required for a new vault.",
+	AdminFixErrors:                   "Fix {count} highlighted fields to save.",
 	AdminThresholdOrder:              "Critical must be lower than warning.",
 	AdminRoutedWebhookN:              "Routed webhook {n}",
 	AdminVaultRemoved:                "Removed {name}.",
@@ -754,6 +770,14 @@ var frenchMessages = Messages{
 	AdminInvalidateCache:             "Vider le cache",
 	AdminThresholdsTitle:             "Seuils d'expiration (jours)",
 	AdminSaving:                      "Enregistrement…",
+	AdminSessionExpired:              "Votre session a expiré. Reconnectez-vous.",
+	AdminErrThresholdRange:           "Saisissez un nombre entier de jours, 0 ou plus.",
+	AdminErrWebhookURL:               "Saisissez une URL http(s) complète.",
+	AdminErrVaultIDRequired:          "L'identifiant est requis.",
+	AdminErrVaultIDDuplicate:         "Un autre coffre utilise déjà cet identifiant.",
+	AdminErrVaultAddress:             "Saisissez une adresse http(s) complète.",
+	AdminErrVaultTokenRequired:       "Un jeton est requis pour un nouveau coffre.",
+	AdminFixErrors:                   "Corrigez {count} champs signalés pour enregistrer.",
 	AdminThresholdOrder:              "Le seuil critique doit être inférieur au seuil d'avertissement.",
 	AdminRoutedWebhookN:              "Webhook routé {n}",
 	AdminVaultRemoved:                "{name} supprimé.",
@@ -1005,6 +1029,14 @@ var spanishMessages = Messages{
 	AdminInvalidateCache:             "Vaciar caché",
 	AdminThresholdsTitle:             "Umbrales de expiración (días)",
 	AdminSaving:                      "Guardando…",
+	AdminSessionExpired:              "Tu sesión expiró. Inicia sesión de nuevo.",
+	AdminErrThresholdRange:           "Introduce un número entero de días, 0 o más.",
+	AdminErrWebhookURL:               "Introduce una URL http(s) completa.",
+	AdminErrVaultIDRequired:          "El ID es obligatorio.",
+	AdminErrVaultIDDuplicate:         "Otro vault ya usa este ID.",
+	AdminErrVaultAddress:             "Introduce una dirección http(s) completa.",
+	AdminErrVaultTokenRequired:       "Un vault nuevo requiere un token.",
+	AdminFixErrors:                   "Corrige {count} campos marcados para guardar.",
 	AdminThresholdOrder:              "El umbral crítico debe ser menor que el de advertencia.",
 	AdminRoutedWebhookN:              "Webhook enrutado {n}",
 	AdminVaultRemoved:                "{name} eliminado.",
@@ -1256,6 +1288,14 @@ var germanMessages = Messages{
 	AdminInvalidateCache:             "Cache leeren",
 	AdminThresholdsTitle:             "Ablaufschwellen (Tage)",
 	AdminSaving:                      "Speichern…",
+	AdminSessionExpired:              "Ihre Sitzung ist abgelaufen. Bitte erneut anmelden.",
+	AdminErrThresholdRange:           "Geben Sie eine ganze Zahl an Tagen ein, 0 oder mehr.",
+	AdminErrWebhookURL:               "Geben Sie eine vollständige http(s)-URL ein.",
+	AdminErrVaultIDRequired:          "Die ID ist erforderlich.",
+	AdminErrVaultIDDuplicate:         "Ein anderer Vault verwendet diese ID bereits.",
+	AdminErrVaultAddress:             "Geben Sie eine vollständige http(s)-Adresse ein.",
+	AdminErrVaultTokenRequired:       "Für einen neuen Vault ist ein Token erforderlich.",
+	AdminFixErrors:                   "Beheben Sie {count} markierte Felder zum Speichern.",
 	AdminThresholdOrder:              "Der kritische Schwellenwert muss unter dem Warnwert liegen.",
 	AdminRoutedWebhookN:              "Geroutetes Webhook {n}",
 	AdminVaultRemoved:                "{name} entfernt.",
@@ -1507,6 +1547,14 @@ var italianMessages = Messages{
 	AdminInvalidateCache:             "Svuota cache",
 	AdminThresholdsTitle:             "Soglie di scadenza (giorni)",
 	AdminSaving:                      "Salvataggio…",
+	AdminSessionExpired:              "La sessione è scaduta. Accedi di nuovo.",
+	AdminErrThresholdRange:           "Inserisci un numero intero di giorni, 0 o più.",
+	AdminErrWebhookURL:               "Inserisci un URL http(s) completo.",
+	AdminErrVaultIDRequired:          "L'ID è obbligatorio.",
+	AdminErrVaultIDDuplicate:         "Un altro vault usa già questo ID.",
+	AdminErrVaultAddress:             "Inserisci un indirizzo http(s) completo.",
+	AdminErrVaultTokenRequired:       "Un nuovo vault richiede un token.",
+	AdminFixErrors:                   "Correggi {count} campi evidenziati per salvare.",
 	AdminThresholdOrder:              "La soglia critica deve essere inferiore a quella di avviso.",
 	AdminRoutedWebhookN:              "Webhook instradato {n}",
 	AdminVaultRemoved:                "{name} rimosso.",

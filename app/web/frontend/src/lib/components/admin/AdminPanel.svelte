@@ -16,6 +16,7 @@
   import AdminDocsModal from './AdminDocsModal.svelte'
   import ToggleSwitch from './ToggleSwitch.svelte'
   import { getI18n } from '$lib/stores/i18n.svelte'
+  import { validateAdminSettings } from '$lib/utils/admin-validation'
   import type { AdminVaultStatus, SettingsFile, VaultInstance, WebhookTarget } from '$lib/types'
 
   interface Props {
@@ -29,6 +30,8 @@
     onAddVault: () => Promise<VaultInstance | null>
     onInvalidateCache: () => void
     onLogout: () => void
+    /** Called when the admin edits after feedback was shown, so stale messages clear. */
+    onEdit?: () => void
   }
 
   const {
@@ -42,6 +45,7 @@
     onAddVault,
     onInvalidateCache,
     onLogout,
+    onEdit,
   }: Props = $props()
 
   const i18n = getI18n()
@@ -121,8 +125,14 @@
 
   // Add and remove edit only the unsaved working copy; Save persists the list.
   async function addVault(): Promise<void> {
-    const vault = await onAddVault()
-    if (vault) working = { ...working, vaults: [...working.vaults, vault] }
+    if (addingVault) return
+    addingVault = true
+    try {
+      const vault = await onAddVault()
+      if (vault) working = { ...working, vaults: [...working.vaults, vault] }
+    } finally {
+      addingVault = false
+    }
   }
 
   function removeVault(index: number): void {
@@ -190,10 +200,26 @@
     working = { ...working, metrics: { ...working.metrics, [field]: value } }
   }
 
-  const thresholds = $derived(working.certificates.expiration_thresholds)
-  // Critical must trigger before warning, otherwise the warning tier can never show.
-  const thresholdError = $derived(thresholds.critical >= thresholds.warning)
-  const canSave = $derived(!loading && !thresholdError)
+  const issues = $derived(
+    validateAdminSettings(
+      working,
+      webhookInput,
+      webhookRows.map((row) => ({ url: row.url, originalIndex: row.originalIndex })),
+    ),
+  )
+  const canSave = $derived(!loading && issues.count === 0)
+
+  // Feedback describes the last action; drop it once the admin starts a new edit.
+  $effect(() => {
+    if (dirty) untrack(() => onEdit?.())
+  })
+
+  // Browsers show their own leave-page prompt while edits are unsaved.
+  function onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (dirty) event.preventDefault()
+  }
+
+  let addingVault = false
 
   function submit(event: SubmitEvent): void {
     event.preventDefault()
@@ -238,7 +264,7 @@
   ])
 </script>
 
-<svelte:window onkeydown={onWindowKeydown} />
+<svelte:window onkeydown={onWindowKeydown} onbeforeunload={onBeforeUnload} />
 
 <div class="adm-layout">
   <!-- Top bar -->
@@ -298,8 +324,8 @@
               type="number"
               min="1"
               max="3650"
-              aria-invalid={thresholdError}
-              aria-describedby={thresholdError ? 'adm-threshold-error' : undefined}
+              aria-invalid={issues.threshold !== null}
+              aria-describedby={issues.threshold ? 'adm-threshold-error' : undefined}
               value={working.certificates.expiration_thresholds.critical}
               oninput={(event) => updateThreshold('critical', Number((event.target as HTMLInputElement).value))}
             />
@@ -310,14 +336,18 @@
               type="number"
               min="1"
               max="3650"
+              aria-invalid={issues.threshold !== null}
+              aria-describedby={issues.threshold ? 'adm-threshold-error' : undefined}
               value={working.certificates.expiration_thresholds.warning}
               oninput={(event) => updateThreshold('warning', Number((event.target as HTMLInputElement).value))}
             />
           </div>
         </div>
-        {#if thresholdError}
+        {#if issues.threshold}
           <p id="adm-threshold-error" class="adm-field-error" role="alert">
-            {i18n.t('adminThresholdOrder', 'Critical must be lower than warning.')}
+            {issues.threshold === 'order'
+              ? i18n.t('adminThresholdOrder', 'Critical must be lower than warning.')
+              : i18n.t('adminErrThresholdRange', 'Enter a whole number of days, 0 or more.')}
           </p>
         {/if}
       </section>
@@ -385,8 +415,13 @@
           <Input
             value={webhookInput}
             placeholder={i18n.t('adminWebhookURLPlaceholder', 'Enter a new webhook URL to replace the stored one')}
+            aria-invalid={issues.webhookURL}
+            aria-describedby={issues.webhookURL ? 'adm-webhook-error' : undefined}
             oninput={(event) => updateWebhookURL((event.target as HTMLInputElement).value)}
           />
+          {#if issues.webhookURL}
+            <p id="adm-webhook-error" class="adm-field-error" role="alert">{i18n.t('adminErrWebhookURL', 'Enter a full http(s) URL.')}</p>
+          {/if}
         </div>
         <div class="adm-subsection">
           <h3 class="adm-subsection-title">{i18n.t('adminRoutedWebhooks', 'Routed webhooks')}</h3>
@@ -395,6 +430,7 @@
             <div class="adm-webhook-row">
               <Input
                 value={row.url}
+                aria-invalid={issues.webhookRows.includes(index)}
                 placeholder={i18n.t('adminRoutedWebhookURLPlaceholder', 'https://hooks.example.com/...')}
                 aria-label={i18n.t('adminRoutedWebhookN', 'Routed webhook {n}', { n: String(index + 1) })}
                 oninput={(event) => updateWebhookRow(index, { url: (event.target as HTMLInputElement).value })}
@@ -419,6 +455,9 @@
                 {i18n.t('adminRemoveWebhook', 'Remove')}
               </Button>
             </div>
+            {#if issues.webhookRows.includes(index)}
+              <p class="adm-field-error" role="alert">{i18n.t('adminErrWebhookURL', 'Enter a full http(s) URL.')}</p>
+            {/if}
           {/each}
           <Button type="button" variant="outline" size="sm" onclick={addWebhookRow}>
             {i18n.t('adminAddWebhook', '+ Add webhook')}
@@ -446,6 +485,7 @@
             <VaultEditor
               {vault}
               status={statusById.get(vault.id)}
+              issues={issues.vaults[index]}
               onChange={(next) => updateVault(index, next)}
               onRemove={() => removeVault(index)}
             />
@@ -464,8 +504,10 @@
           {#if error}
             <li class="adm-status-item adm-status-item--error" role="alert">{error}</li>
           {/if}
-          {#if thresholdError}
-            <li class="adm-status-item adm-status-item--error">{i18n.t('adminThresholdOrder', 'Critical must be lower than warning.')}</li>
+          {#if issues.count > 0}
+            <li class="adm-status-item adm-status-item--error">
+              {i18n.t('adminFixErrors', 'Fix {count} highlighted fields to save.', { count: String(issues.count) })}
+            </li>
           {/if}
           {#if removedVault}
             <li class="adm-status-item">
@@ -475,7 +517,8 @@
           {/if}
           {#if dirty}
             <li class="adm-status-item adm-status-item--dirty">{i18n.t('adminUnsavedChanges', 'Unsaved changes')}</li>
-          {:else if successMessage}
+          {/if}
+          {#if successMessage}
             <li class="adm-status-item adm-status-item--success">{successMessage}</li>
           {/if}
           {#if restartRequired}
@@ -574,6 +617,7 @@
 
   .adm-sidenav-item {
     display: block;
+    overflow-wrap: anywhere;
     padding: 0.35rem 0.6rem;
     font-size: 0.8125rem;
     color: var(--vcv-color-muted);
@@ -813,6 +857,8 @@
   }
 
   .adm-status {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

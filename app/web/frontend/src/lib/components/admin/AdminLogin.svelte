@@ -19,6 +19,7 @@
 
   function submit(event: SubmitEvent): void {
     event.preventDefault()
+    if (loading) return
     onSubmit(username, password)
     password = ''
   }

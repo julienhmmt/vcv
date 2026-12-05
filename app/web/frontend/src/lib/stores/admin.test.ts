@@ -232,4 +232,30 @@ describe('createAdminStore', () => {
     expect(await store.addVault()).toBeNull()
     expect(store.error).toBe('Failed to add vault')
   })
+
+  it('a 401 on save returns to sign-in with a session-expired message', async () => {
+    adminPutSettings.mockRejectedValue(new ApiError(401, 'unauthorized'))
+    const store = createAdminStore(i18n)
+    await store.saveSettings(sampleSettings([]))
+    expect(store.authenticated).toBe(false)
+    expect(store.error).toBe('Your session expired. Sign in again.')
+  })
+
+  it('a 401 on login keeps the server message, not the expiry one', async () => {
+    adminLogin.mockRejectedValue(new ApiError(401, 'bad credentials'))
+    const store = createAdminStore(i18n)
+    await store.login('a', 'b')
+    expect(store.error).toBe('bad credentials')
+  })
+
+  it('invalidateCache clears earlier feedback before reporting', async () => {
+    adminInvalidateCache.mockRejectedValue(new ApiError(500, 'boom'))
+    const store = createAdminStore(i18n)
+    adminPutSettings.mockResolvedValue({ settings: sampleSettings([]), vault_statuses: [] })
+    await store.saveSettings(sampleSettings([]))
+    expect(store.successMessage).toBe('Settings saved')
+    await store.invalidateCache()
+    expect(store.successMessage).toBeNull()
+    expect(store.error).toBe('boom')
+  })
 })
