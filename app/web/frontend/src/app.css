@@ -264,8 +264,6 @@
   flex-wrap: wrap;
   gap: 0;
   align-items: center;
-  padding: 6px 16px;
-  border-top: 1px solid var(--vcv-color-border);
 }
 
 /* Dot separator between tags */

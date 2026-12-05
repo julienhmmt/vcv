@@ -374,6 +374,15 @@
   box-shadow: 0 0 0 1px var(--vcv-color-danger-surface);
 }
 
+/* Count and active filter tags share one line, so toggling a filter does not add a row */
+.vcv-results-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  min-width: 0;
+}
+
 /* Results bar: filtered count on the left, sort + export on the right */
 .vcv-results-bar {
   display: flex;

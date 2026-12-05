@@ -594,30 +594,6 @@
       }}
       onOpenMountModal={() => (mountModalOpen = true)}
     />
-
-    <ActiveFilters
-      {search}
-      {statusFilters}
-      {certTypeFilter}
-      {mountFilter}
-      {minDays}
-      {maxDays}
-      allMountsCount={allMounts.length}
-      onClearSearch={() => {
-        search = ''
-        searchForFilter = ''
-        pageIndex = 0
-      }}
-      onRemoveStatus={removeStatus}
-      onClearCertType={() => (certTypeFilter = 'all')}
-      onClearMounts={() => (mountFilter = null)}
-      onClearExpiry={() => {
-        minDays = null
-        maxDays = null
-        pageIndex = 0
-      }}
-      onClearAll={clearAllFilters}
-    />
   </header>
 
   {#if certs.error && !loadFailedEmpty && certs.error !== dismissedFetchError}
@@ -662,7 +638,32 @@
     />
 
     <div class="vcv-results-bar">
-      <span class="vcv-results-count" aria-live="polite">{resultCountText}</span>
+      <div class="vcv-results-summary">
+        <span class="vcv-results-count" aria-live="polite">{resultCountText}</span>
+        <ActiveFilters
+          {search}
+          {statusFilters}
+          {certTypeFilter}
+          {mountFilter}
+          {minDays}
+          {maxDays}
+          allMountsCount={allMounts.length}
+          onClearSearch={() => {
+            search = ''
+            searchForFilter = ''
+            pageIndex = 0
+          }}
+          onRemoveStatus={removeStatus}
+          onClearCertType={() => (certTypeFilter = 'all')}
+          onClearMounts={() => (mountFilter = null)}
+          onClearExpiry={() => {
+            minDays = null
+            maxDays = null
+            pageIndex = 0
+          }}
+          onClearAll={clearAllFilters}
+        />
+      </div>
       <div class="vcv-results-actions">
         <button
           type="button"
