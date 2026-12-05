@@ -308,7 +308,6 @@
     background: var(--vcv-color-surface-muted);
     color: var(--vcv-color-text-strong);
     font-size: 0.875rem;
-    outline: none;
     transition:
       border-color 0.15s ease,
       box-shadow 0.15s ease,
@@ -424,7 +423,7 @@
     border-radius: var(--vcv-radius-full);
     background: var(--vcv-color-border);
     color: var(--vcv-color-text-subtle);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }

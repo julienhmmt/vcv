@@ -71,8 +71,8 @@
   }
 
   .tgl-input:focus-visible + .tgl-track {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--vcv-color-focus-ring);
+    outline: 2px solid var(--vcv-color-focus-outline);
+    outline-offset: 2px;
   }
 
   .tgl-input:disabled {

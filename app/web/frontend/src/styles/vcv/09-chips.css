@@ -102,9 +102,8 @@
 
 .vcv-active-chip-clear:hover,
 .vcv-active-chip-clear:focus-visible {
-  background: rgb(15 23 42 / 8%);
-  color: var(--vcv-color-text, #0f172a);
-  outline: none;
+  background: var(--vcv-color-border-subtle);
+  color: var(--vcv-color-text);
 }
 
 .vcv-active-results {
@@ -130,8 +129,7 @@
 
 .vcv-active-reset:hover,
 .vcv-active-reset:focus-visible {
-  background: rgb(16 185 129 / 10%);
-  outline: none;
+  background: var(--vcv-color-primary-soft);
 }
 
 [data-theme="dark"] .vcv-active-chip {

@@ -36,8 +36,8 @@
   border-radius: var(--vcv-radius-md);
   background: linear-gradient(
     135deg,
-    var(--vcv-color-primary),
-    var(--vcv-color-primary-strong)
+    var(--vcv-color-primary-fill),
+    var(--vcv-color-primary-fill-hover)
   );
   color: var(--vcv-color-on-accent);
   box-shadow:

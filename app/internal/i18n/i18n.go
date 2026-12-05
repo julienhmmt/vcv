@@ -477,7 +477,7 @@ var englishMessages = Messages{
 	AdminVaultExpand:               "Expand",
 	AdminVaultPKIMountsHint:        "Comma-separated. First mount is the default.",
 	AdminVaultTLSOptions:           "TLS options",
-	CopyFailed:                     "Copy failed — clipboard unavailable",
+	CopyFailed:                     "Copy failed: clipboard unavailable",
 
 	StatusLabelCritical:              "Critical",
 	StatusLabelWarning:               "Warning",
@@ -725,7 +725,7 @@ var frenchMessages = Messages{
 	AdminVaultExpand:               "Développer",
 	AdminVaultPKIMountsHint:        "Séparés par des virgules. Le premier mount est la valeur par défaut.",
 	AdminVaultTLSOptions:           "Options TLS",
-	CopyFailed:                     "Échec de la copie — presse-papiers indisponible",
+	CopyFailed:                     "Échec de la copie: presse-papiers indisponible",
 
 	StatusLabelCritical:              "Critique",
 	StatusLabelWarning:               "Avertissement",
@@ -973,7 +973,7 @@ var spanishMessages = Messages{
 	AdminVaultExpand:               "Expandir",
 	AdminVaultPKIMountsHint:        "Separados por comas. El primer mount es el predeterminado.",
 	AdminVaultTLSOptions:           "Opciones TLS",
-	CopyFailed:                     "Error al copiar — portapapeles no disponible",
+	CopyFailed:                     "Error al copiar: portapapeles no disponible",
 
 	StatusLabelCritical:              "Crítico",
 	StatusLabelWarning:               "Advertencia",
@@ -1221,7 +1221,7 @@ var germanMessages = Messages{
 	AdminVaultExpand:               "Ausklappen",
 	AdminVaultPKIMountsHint:        "Durch Kommas getrennt. Der erste Mount ist der Standard.",
 	AdminVaultTLSOptions:           "TLS-Optionen",
-	CopyFailed:                     "Kopieren fehlgeschlagen — Zwischenablage nicht verfügbar",
+	CopyFailed:                     "Kopieren fehlgeschlagen: Zwischenablage nicht verfügbar",
 
 	StatusLabelCritical:              "Kritisch",
 	StatusLabelWarning:               "Warnung",
@@ -1469,7 +1469,7 @@ var italianMessages = Messages{
 	AdminVaultExpand:               "Espandi",
 	AdminVaultPKIMountsHint:        "Separati da virgole. Il primo mount è il predefinito.",
 	AdminVaultTLSOptions:           "Opzioni TLS",
-	CopyFailed:                     "Copia non riuscita — appunti non disponibili",
+	CopyFailed:                     "Copia non riuscita: appunti non disponibili",
 
 	StatusLabelCritical:              "Critico",
 	StatusLabelWarning:               "Avviso",

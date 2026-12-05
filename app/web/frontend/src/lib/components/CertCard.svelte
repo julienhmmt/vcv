@@ -34,7 +34,7 @@
   async function copyValue(value: string): Promise<void> {
     if (!value) return
     if (!(await copyToClipboard(value))) {
-      toast.error(i18n.t('copyFailed', 'Copy failed — clipboard unavailable'))
+      toast.error(i18n.t('copyFailed', 'Copy failed: clipboard unavailable'))
       return
     }
     toast.success(i18n.t('labelCopied', 'Copied!'))

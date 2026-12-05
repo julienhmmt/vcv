@@ -219,6 +219,33 @@
   }
 }
 
+/* Touch targets: 44px on coarse pointers (WCAG 2.5.8 / platform guidance). */
+@media (pointer: coarse) {
+  .vcv-button-icon,
+  .vcv-select-compact,
+  .vcv-clear-filter,
+  .vcv-active-reset {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .vcv-active-chip {
+    height: 2.25rem;
+  }
+
+  .vcv-active-chip-clear {
+    height: 1.75rem;
+    position: relative;
+    width: 1.75rem;
+  }
+
+  .vcv-active-chip-clear::after {
+    content: "";
+    inset: -0.375rem;
+    position: absolute;
+  }
+}
+
 /* Respect users who prefer reduced motion: neutralize non-essential
    animation/transition while keeping layout and visibility intact. */
 @media (prefers-reduced-motion: reduce) {

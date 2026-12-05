@@ -74,12 +74,15 @@
   border: 1px solid var(--vcv-color-button-border);
   box-shadow: var(--vcv-shadow-button);
   transition:
-    all 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
     transform 0.15s ease;
 }
 
 .vcv-button-icon:focus-visible {
-  outline: none;
+  outline: 2px solid var(--vcv-color-focus-outline);
+  outline-offset: 1px;
   border-color: var(--vcv-color-primary);
   box-shadow: 0 0 0 3px var(--vcv-color-focus-ring);
 }
@@ -117,14 +120,14 @@
 }
 
 .vcv-button-primary {
-  background: var(--vcv-color-primary);
+  background: var(--vcv-color-primary-fill);
   border: 1px solid var(--vcv-color-primary-strong);
   color: var(--vcv-color-on-accent);
   box-shadow: var(--vcv-shadow-button);
 }
 
 .vcv-button-primary:hover:not(:disabled) {
-  background: var(--vcv-color-primary-strong);
+  background: var(--vcv-color-primary-fill-hover);
   box-shadow: var(--vcv-shadow-button-hover);
 }
 
@@ -146,7 +149,7 @@
 }
 
 .vcv-button-danger {
-  background: var(--vcv-color-danger);
+  background: var(--vcv-color-danger-fill);
   border: 1px solid var(--vcv-color-danger-strong);
   color: var(--vcv-color-on-accent);
   box-shadow: var(--vcv-shadow-button);

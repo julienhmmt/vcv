@@ -48,7 +48,6 @@
   background: none;
   border: 2px solid transparent;
   border-radius: 4px;
-  outline: none;
   cursor: pointer;
   user-select: none;
   transition:
@@ -80,7 +79,7 @@
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--vcv-color-muted);
   line-height: 1;
@@ -167,18 +166,20 @@
 }
 
 .vcv-clear-filter {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--vcv-color-danger);
   border-color: var(--vcv-color-danger-border);
   background: var(--vcv-color-danger-surface);
   padding: 0.25rem 0.75rem;
   border-radius: 0.75rem;
-  transition: all 0.15s ease;
+  transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+  transition-duration: 0.15s;
+  transition-timing-function: ease;
 }
 
 .vcv-clear-filter:hover:not(:disabled) {
-  background: var(--vcv-color-danger);
+  background: var(--vcv-color-danger-fill);
   color: var(--vcv-color-on-accent);
   border-color: var(--vcv-color-danger-strong);
 }
@@ -221,7 +222,7 @@
 
 .vcv-expiry-timeline-title {
   flex-shrink: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -273,7 +274,7 @@
 }
 
 .vcv-expiry-bucket-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--vcv-color-muted);
   white-space: nowrap;
@@ -330,7 +331,8 @@
 }
 
 .vcv-status-indicator:focus-visible {
-  outline: none;
+  outline: 2px solid var(--vcv-color-focus-outline);
+  outline-offset: 1px;
   box-shadow: 0 0 0 3px var(--vcv-color-primary-soft);
 }
 
@@ -477,7 +479,7 @@
 }
 
 .vcv-last-updated {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--vcv-color-muted);
   white-space: nowrap;
 }

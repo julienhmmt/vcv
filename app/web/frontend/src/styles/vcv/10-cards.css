@@ -7,7 +7,7 @@
   display: inline-block;
   font-family:
     "SF Mono", Monaco, Inconsolata, "Fira Code", "Droid Sans Mono", monospace;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--vcv-color-muted);
   max-width: 100%;
   overflow: hidden;
@@ -54,17 +54,17 @@
 
 .vcv-row-warning {
   box-shadow: inset 3px 0 0 0 var(--vcv-color-warning);
-  background: rgb(245 158 11 / 4%);
+  background: color-mix(in srgb, var(--vcv-color-warning) 4%, transparent);
 }
 
 .vcv-row-critical {
   box-shadow: inset 3px 0 0 0 var(--vcv-color-danger);
-  background: rgb(220 38 38 / 4%);
+  background: color-mix(in srgb, var(--vcv-color-danger) 4%, transparent);
 }
 
 .vcv-row-expired {
   box-shadow: inset 3px 0 0 0 var(--vcv-color-expired);
-  background: rgb(190 18 60 / 5%);
+  background: color-mix(in srgb, var(--vcv-color-expired) 5%, transparent);
 }
 
 .vcv-row-revoked {
@@ -77,32 +77,32 @@
 
 /* Maintain indicator on hover */
 .vcv-row-valid:hover {
-  background: rgb(16 185 129 / 12%);
+  background: color-mix(in srgb, var(--vcv-color-primary) 12%, transparent);
   box-shadow: inset 3px 0 0 0 var(--vcv-color-primary);
 }
 
 .vcv-row-warning:hover {
-  background: rgb(245 158 11 / 20%);
+  background: color-mix(in srgb, var(--vcv-color-warning) 20%, transparent);
   box-shadow: inset 3px 0 0 0 var(--vcv-color-warning);
 }
 
 .vcv-row-critical:hover {
-  background: rgb(220 38 38 / 20%);
+  background: color-mix(in srgb, var(--vcv-color-danger) 20%, transparent);
   box-shadow: inset 3px 0 0 0 var(--vcv-color-danger);
 }
 
 .vcv-row-expired:hover {
-  background: rgb(190 18 60 / 14%);
+  background: color-mix(in srgb, var(--vcv-color-expired) 14%, transparent);
   box-shadow: inset 3px 0 0 0 var(--vcv-color-expired);
 }
 
 .vcv-row-revoked:hover {
-  background: rgb(100 116 139 / 16%);
+  background: color-mix(in srgb, var(--vcv-color-revoked) 16%, transparent);
   box-shadow: inset 3px 0 0 0 var(--vcv-color-revoked);
 }
 
 .vcv-row-expired.vcv-row-revoked:hover {
-  background: rgb(100 116 139 / 16%);
+  background: color-mix(in srgb, var(--vcv-color-revoked) 16%, transparent);
   box-shadow: inset 3px 0 0 0 var(--vcv-color-revoked);
 }
 
@@ -114,7 +114,7 @@
   height: 1.5rem;
   padding: 0 0.625rem;
   border-radius: 0.375rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -123,33 +123,33 @@
 }
 
 .vcv-badge-valid {
-  background: rgb(16 185 129 / 10%);
+  background: color-mix(in srgb, var(--vcv-color-primary) 10%, transparent);
   color: var(--vcv-status-valid-text);
-  border-color: rgb(16 185 129 / 25%);
+  border-color: color-mix(in srgb, var(--vcv-color-primary) 25%, transparent);
 }
 
 .vcv-badge-expired {
-  background: rgb(190 18 60 / 10%);
+  background: color-mix(in srgb, var(--vcv-color-expired) 10%, transparent);
   color: var(--vcv-status-expired-text);
-  border-color: rgb(190 18 60 / 25%);
+  border-color: color-mix(in srgb, var(--vcv-color-expired) 25%, transparent);
 }
 
 .vcv-badge-revoked {
-  background: rgb(100 116 139 / 12%);
+  background: color-mix(in srgb, var(--vcv-color-revoked) 12%, transparent);
   color: var(--vcv-status-revoked-text);
-  border-color: rgb(100 116 139 / 25%);
+  border-color: color-mix(in srgb, var(--vcv-color-revoked) 25%, transparent);
 }
 
 .vcv-badge-warning {
-  background: rgb(245 158 11 / 10%);
+  background: color-mix(in srgb, var(--vcv-color-warning) 10%, transparent);
   color: var(--vcv-status-warning-text);
-  border-color: rgb(245 158 11 / 25%);
+  border-color: color-mix(in srgb, var(--vcv-color-warning) 25%, transparent);
 }
 
 .vcv-badge-critical {
-  background: rgb(220 38 38 / 10%);
+  background: color-mix(in srgb, var(--vcv-color-danger) 10%, transparent);
   color: var(--vcv-status-critical-text);
-  border-color: rgb(220 38 38 / 25%);
+  border-color: color-mix(in srgb, var(--vcv-color-danger) 25%, transparent);
 }
 
 .vcv-cert-status-inline.vcv-badge {

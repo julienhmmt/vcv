@@ -7,6 +7,11 @@
   box-sizing: border-box;
 }
 
+:where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible {
+  outline: 2px solid var(--vcv-color-focus-outline);
+  outline-offset: 2px;
+}
+
 .vcv-skip-link {
   position: absolute;
   left: -9999px;
@@ -40,7 +45,7 @@
   --vcv-color-border-strong: #cdd5e0;
   --vcv-color-text: #1e293b;
   --vcv-color-text-strong: #0f172a;
-  --vcv-color-muted: #64748b;
+  --vcv-color-muted: #586579;
   --vcv-color-on-accent: #fff;
   --vcv-color-button-surface: #fff;
   --vcv-color-button-border: #e2e8f0;
@@ -48,6 +53,10 @@
   --vcv-color-primary: #10b981;
   --vcv-color-primary-strong: #059669;
   --vcv-color-primary-soft: rgb(16 185 129 / 20%);
+  --vcv-color-focus-outline: #047857;
+  --vcv-color-primary-fill: #047857;
+  --vcv-color-primary-fill-hover: #065f46;
+  --vcv-color-danger-fill: #b91c1c;
   --vcv-color-danger: #dc2626;
   --vcv-color-danger-strong: #b91c1c;
   --vcv-color-danger-hover: #991b1b;
@@ -77,8 +86,8 @@
   --vcv-color-warning-surface: #fffbeb;
   --vcv-color-danger-surface-soft: #fef2f2;
   --vcv-color-toast-info-bg: #1e293b;
-  --vcv-color-toast-success-bg: #059669;
-  --vcv-color-toast-error-bg: #dc2626;
+  --vcv-color-toast-success-bg: #047857;
+  --vcv-color-toast-error-bg: #b91c1c;
   --vcv-color-table-row-border: #f1f5f9;
   --vcv-color-modal-backdrop: rgb(15 23 42 / 50%);
   --vcv-color-modal-surface: #fff;
@@ -139,6 +148,10 @@
   --vcv-color-primary: #10b981;
   --vcv-color-primary-strong: #059669;
   --vcv-color-primary-soft: rgb(16 185 129 / 15%);
+  --vcv-color-focus-outline: #34d399;
+  --vcv-color-primary-fill: #047857;
+  --vcv-color-primary-fill-hover: #065f46;
+  --vcv-color-danger-fill: #b91c1c;
   --vcv-color-danger: #f87171;
   --vcv-color-danger-strong: #b91c1c;
   --vcv-color-danger-hover: #991b1b;
@@ -168,8 +181,8 @@
   --vcv-color-warning-surface: #422006;
   --vcv-color-danger-surface-soft: #450a0a;
   --vcv-color-toast-info-bg: #0f172a;
-  --vcv-color-toast-success-bg: #10b981;
-  --vcv-color-toast-error-bg: #f87171;
+  --vcv-color-toast-success-bg: #047857;
+  --vcv-color-toast-error-bg: #b91c1c;
   --vcv-color-table-row-border: #334155;
   --vcv-color-modal-backdrop: rgb(0 0 0 / 70%);
   --vcv-color-modal-surface: #0f172a;

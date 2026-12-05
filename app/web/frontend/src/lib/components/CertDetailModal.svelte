@@ -156,7 +156,7 @@
   async function copy(field: string, value: string): Promise<void> {
     const ok = await copyToClipboard(value)
     if (!ok) {
-      toast.error(i18n.t('copyFailed', 'Copy failed — clipboard unavailable'))
+      toast.error(i18n.t('copyFailed', 'Copy failed: clipboard unavailable'))
       return
     }
     if (copyTimer) clearTimeout(copyTimer)
@@ -173,7 +173,7 @@
     url.searchParams.set('cert', cert.id)
     const ok = await copyToClipboard(url.toString())
     if (!ok) {
-      toast.error(i18n.t('copyFailed', 'Copy failed — clipboard unavailable'))
+      toast.error(i18n.t('copyFailed', 'Copy failed: clipboard unavailable'))
       return
     }
     toast.success(i18n.t('labelCopied', 'Copied!'))

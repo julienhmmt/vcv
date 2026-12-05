@@ -57,13 +57,6 @@
     toggleExpanded()
   }
 
-  function onSummaryKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      toggleExpanded()
-    }
-  }
-
   const mountsText = $derived((vault.pki_mounts ?? []).join(', '))
 
   function update<K extends keyof VaultInstance>(field: K, value: VaultInstance[K]): void {
@@ -122,7 +115,9 @@
 
 <div class="ve-card" class:ve-card--collapsed={!expanded}>
   <!-- Summary row (always visible) -->
-  <div class="ve-summary" role="button" tabindex="0" aria-expanded={expanded} aria-controls="ve-body-{uid}" onclick={toggleExpanded} onkeydown={onSummaryKeydown}>
+  <!-- Mouse convenience only: the toggle button below is the keyboard/AT control. -->
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div class="ve-summary" onclick={toggleExpanded}>
     <Server class="h-4 w-4 ve-summary-icon" aria-hidden="true" />
     <div class="ve-summary-info">
       <span class="ve-summary-id">{vaultLabel}</span>
@@ -137,7 +132,8 @@
     <button
       type="button"
       class="ve-toggle-btn"
-      tabindex="-1"
+      aria-expanded={expanded}
+      aria-controls="ve-body-{uid}"
       onclick={onToggleClick}
       aria-label={expanded ? i18n.t('adminVaultCollapse', 'Collapse') : i18n.t('adminVaultExpand', 'Expand')}
     >

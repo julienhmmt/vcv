@@ -3,7 +3,6 @@
   position: fixed;
   inset: 0;
   background: var(--vcv-color-modal-backdrop);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -107,25 +106,25 @@
 
 .vcv-cd-passport-ok .vcv-cd-passport-sidebar {
   background:
-    radial-gradient(circle at top left, rgb(16 185 129 / 22%), transparent 48%),
+    radial-gradient(circle at top left, color-mix(in srgb, var(--vcv-color-primary) 22%, transparent), transparent 48%),
     var(--vcv-color-surface-muted);
 }
 
 .vcv-cd-passport-warning .vcv-cd-passport-sidebar {
   background:
-    radial-gradient(circle at top left, rgb(245 158 11 / 24%), transparent 48%),
+    radial-gradient(circle at top left, color-mix(in srgb, var(--vcv-color-warning) 24%, transparent), transparent 48%),
     var(--vcv-color-surface-muted);
 }
 
 .vcv-cd-passport-critical .vcv-cd-passport-sidebar {
   background:
-    radial-gradient(circle at top left, rgb(220 38 38 / 18%), transparent 48%),
+    radial-gradient(circle at top left, color-mix(in srgb, var(--vcv-color-danger) 18%, transparent), transparent 48%),
     var(--vcv-color-surface-muted);
 }
 
 .vcv-cd-passport-expired .vcv-cd-passport-sidebar {
   background:
-    radial-gradient(circle at top left, rgb(190 18 60 / 20%), transparent 48%),
+    radial-gradient(circle at top left, color-mix(in srgb, var(--vcv-color-expired) 20%, transparent), transparent 48%),
     var(--vcv-color-surface-muted);
 }
 
@@ -151,15 +150,15 @@
 }
 
 .vcv-cd-passport-ok .vcv-cd-emblem {
-  --emblem: var(--vcv-color-primary);
+  --emblem: var(--vcv-color-primary-fill);
 }
 
 .vcv-cd-passport-warning .vcv-cd-emblem {
-  --emblem: var(--vcv-color-warning);
+  --emblem: var(--vcv-color-warning-strong);
 }
 
 .vcv-cd-passport-critical .vcv-cd-emblem {
-  --emblem: var(--vcv-color-danger);
+  --emblem: var(--vcv-color-danger-fill);
 }
 
 .vcv-cd-sidebar-status {
@@ -190,7 +189,7 @@
 
 .vcv-cd-date-stack span {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -266,7 +265,7 @@
 }
 
 .vcv-cd-hero-meta-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -295,7 +294,7 @@
 
 .vcv-cd-strip-item span,
 .vcv-cd-detail-row > span {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -492,7 +491,7 @@
 }
 
 .vcv-ca-type-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -527,7 +526,7 @@
 }
 
 .vcv-ca-pem-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
