@@ -81,7 +81,7 @@ services:
       - ./openbao-dev-init.sh:/openbao-dev-init.sh:ro
 
   openbao-2.6:
-    image: docker.io/openbao/openbao:2.6.5
+    image: docker.io/openbao/openbao:2.6.6
     container_name: openbao-2.6
     ports:
       - "1338:1337/tcp"
@@ -97,7 +97,7 @@ services:
       - ./openbao-dev-init.sh:/openbao-dev-init.sh:ro
 
   openbao-2.7:
-    image: docker.io/openbao/openbao:2.7.2
+    image: docker.io/openbao/openbao:2.7.3
     container_name: openbao-2.7
     ports:
       - "1339:1337/tcp"
