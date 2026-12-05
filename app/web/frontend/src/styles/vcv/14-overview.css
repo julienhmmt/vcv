@@ -1,78 +1,83 @@
 /* Dashboard */
 
-/* Unified status overview: donut + single-line stat row */
+/* Status overview: a proportion bar over a row of filter chips */
 .vcv-overview {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
+  flex-direction: column;
+  gap: 0.75rem;
   margin-bottom: 1.25rem;
-  padding: 0.75rem 1.25rem;
+  padding: 0.875rem 1rem 1rem;
   border: 1px solid var(--vcv-color-border);
   border-radius: var(--vcv-radius-lg);
   background: var(--vcv-color-surface);
   box-shadow: var(--vcv-shadow-card);
 }
 
-.vcv-overview-chart {
-  flex-shrink: 0;
+/* One stacked bar: segment width = share of the inventory */
+.vcv-posture {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
+  border-radius: var(--vcv-radius-full);
+  overflow: hidden;
+  background: var(--vcv-color-surface-muted);
 }
 
-/* Thin vertical separator between stat items */
-.vcv-stat-divider {
-  display: block;
-  width: 1px;
-  align-self: stretch;
-  background: var(--vcv-color-border);
-  flex-shrink: 0;
+.vcv-posture-seg {
+  --stat-color: var(--vcv-color-muted);
+
+  flex: 1 1 0;
+  min-width: 6px;
+  background: var(--stat-color);
+  transition: opacity 0.15s ease;
+}
+
+.vcv-posture-empty {
+  background: transparent;
+}
+
+.vcv-posture-dim {
+  opacity: 0.25;
 }
 
 .vcv-overview-stats {
-  display: flex;
-  align-items: stretch;
-  flex: 1;
-  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.5rem;
+  min-width: 0;
 }
 
-/* Each stat item is a button: label on top, count below */
+/* Each status is a chip-button: icon, label (+ threshold), count */
 .vcv-stat {
   --stat-color: var(--vcv-color-muted);
 
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.125rem;
-  padding: 0.375rem 1rem;
-  flex: 1;
+  align-items: center;
+  gap: 0.625rem;
   min-width: 0;
-  background: var(--vcv-color-surface-muted);
-  border: 1px solid var(--vcv-color-border);
+  padding: 0.5rem 0.75rem;
+  background: var(--vcv-color-surface);
+  border: 1px solid var(--vcv-color-border-strong, var(--vcv-color-border));
   border-radius: var(--vcv-radius-md);
-  box-shadow: var(--vcv-shadow-button);
   cursor: pointer;
   user-select: none;
+  text-align: left;
   transition:
     background-color 0.12s ease,
-    border-color 0.12s ease,
-    box-shadow 0.12s ease,
-    color 0.12s ease;
+    border-color 0.12s ease;
 }
 
 .vcv-stat:hover {
+  background: color-mix(in srgb, var(--stat-color) 7%, var(--vcv-color-surface));
   border-color: var(--stat-color);
-  box-shadow: var(--vcv-shadow-button-hover);
-}
-
-.vcv-stat:active {
-  box-shadow: none;
 }
 
 .vcv-stat-valid {
-  --stat-color: var(--vcv-status-valid-text);
+  --stat-color: var(--vcv-color-primary);
 }
 
 .vcv-stat-warning {
-  --stat-color: var(--vcv-color-warning-strong);
+  --stat-color: var(--vcv-color-warning);
 }
 
 .vcv-stat-critical {
@@ -87,96 +92,66 @@
   --stat-color: var(--vcv-color-revoked-strong);
 }
 
-.vcv-stat-label {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--vcv-color-muted);
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  transition: color 0.12s ease;
-}
-
 .vcv-stat-icon {
   flex-shrink: 0;
   color: var(--stat-color);
-  opacity: 0.7;
+}
+
+.vcv-stat-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.vcv-stat-label {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--vcv-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Threshold hint under Warning/Critical */
+.vcv-stat-desc {
+  font-size: 0.75rem;
+  line-height: 1.1;
+  color: var(--vcv-color-muted);
 }
 
 .vcv-stat-count {
   font-size: 1.375rem;
   font-weight: 700;
-  color: var(--vcv-color-text-strong);
   line-height: 1;
+  color: var(--vcv-color-text-strong);
   font-variant-numeric: tabular-nums;
-  transition: color 0.12s ease;
 }
 
-/* Threshold hint under Warning/Critical so the footer legend is no longer needed */
-.vcv-stat-desc {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--vcv-color-muted);
-  line-height: 1.1;
-}
-
-/* Active (filter selected): colored border + status-colored text */
+/* Active (filter selected): tinted chip with a status ring */
 .vcv-stat-active {
   border-color: var(--stat-color);
-  background: color-mix(in srgb, var(--stat-color) 10%, var(--vcv-color-surface));
+  background: color-mix(in srgb, var(--stat-color) 12%, var(--vcv-color-surface));
   box-shadow: inset 0 0 0 1px var(--stat-color);
 }
 
-.vcv-stat-active .vcv-stat-label {
-  color: var(--stat-color);
-  font-weight: 700;
+@media (900px >= width) {
+  .vcv-overview-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
-.vcv-stat-active .vcv-stat-icon {
-  opacity: 1;
-}
-
-/* Hover: subtly hint the color */
-.vcv-stat:hover .vcv-stat-label {
-  color: var(--stat-color);
-}
-
-.vcv-stat:hover .vcv-stat-icon {
-  opacity: 1;
-}
-
-.vcv-stat-active .vcv-stat-count {
-  color: var(--stat-color);
+@media (520px >= width) {
+  .vcv-overview-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .vcv-stat:focus-visible {
   outline: 2px solid var(--stat-color);
   outline-offset: 1px;
-}
-
-@media (900px >= width) {
-  .vcv-overview {
-    flex-direction: column;
-    gap: 0.75rem;
-    align-items: stretch;
-    padding: 0.75rem 1rem;
-  }
-
-  /* Grid, not a shrinking flex row: stat labels are single words (e.g. FR
-     "Avertissement" ~130px) and overflow their button when it shrinks below them. */
-  .vcv-overview-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: 0.25rem 0.5rem;
-  }
-
-  .vcv-stat {
-    padding: 0.375rem 0.5rem;
-    min-width: 0;
-  }
 }
 
 .vcv-clear-filter {
