@@ -35,7 +35,7 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 | `/`                       | GET     | SPA shell (`index.html`)                                 |
 | `/admin`                  | GET     | Admin SPA shell (`admin.html`)                           |
 | `/assets/*`               | GET     | Hashed static assets                                     |
-| `/api/certs`              | GET     | List certificates (search/filter/sort/page; ETag/304). Without paging params `page_size` defaults to 1000; `page_size=all` is uncapped |
+| `/api/certs`              | GET     | List certificates (search/filter/sort/page; ETag/304)    |
 | `/api/certs/{id}/details` | GET     | Detailed certificate view                                |
 | `/api/certs/{id}/pem`     | GET     | PEM content (JSON)                                       |
 | `/api/certs/{id}/ca`      | GET     | Signing authority (intermediate/root)                    |
@@ -55,6 +55,8 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 | `/api/admin/vault`        | POST    | Add a Vault instance template (requires auth)            |
 | `/api/admin/vault/{id}`   | DELETE  | Remove a Vault instance (requires auth)                  |
 | `/api/cache/invalidate`   | POST    | Invalidate the certificate cache (requires auth)         |
+
+Without paging params, `/api/certs` returns at most 1000 items (`page_size` defaults to 1000); `page_size=all` is uncapped.
 
 ## Configuration (settings.json)
 
