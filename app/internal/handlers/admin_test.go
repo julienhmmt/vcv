@@ -325,6 +325,21 @@ func TestAdminLoginLimiter_EvictsLeastRecentWhenFull(t *testing.T) {
 	assert.Contains(t, limiter.entries, "new")
 }
 
+func TestAdminLoginLimiter_PruneThrottled(t *testing.T) {
+	limiter := newAdminLoginLimiter(5, time.Minute)
+	t0 := time.Now()
+	assert.True(t, limiter.allow(t0, "warm"))
+	limiter.entries["stale"] = adminLoginLimiterEntry{count: 1, resetAt: t0.Add(-time.Second)}
+
+	for i := range 100 {
+		assert.True(t, limiter.allow(t0.Add(time.Duration(i)*time.Millisecond), fmt.Sprintf("k%d", i)))
+	}
+	assert.Contains(t, limiter.entries, "stale")
+
+	assert.True(t, limiter.allow(t0.Add(time.Second), "late"))
+	assert.NotContains(t, limiter.entries, "stale")
+}
+
 func TestAdminSettingsStore_Load(t *testing.T) {
 	// Test loading non-existent file
 	store := newAdminSettingsStore("/tmp/nonexistent.json", config.EnvDev)

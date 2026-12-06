@@ -64,6 +64,11 @@ describe('parseUrlState', () => {
     expect(parseUrlState(defaults, '?mounts=a%257Cpki,b%257Cpki').mountFilter).toEqual(['a|pki', 'b|pki'])
   })
 
+  it('decodes a cert id once so a literal %41 survives', () => {
+    // The URL carries %2541, which URLSearchParams decodes to the literal id "%41".
+    expect(parseUrlState(defaults, '?cert=%2541').certId).toBe('%41')
+  })
+
   it('does not throw on a mounts value containing a lone percent sign', () => {
     const query = new URLSearchParams({ mounts: '50%off' }).toString()
     expect(() => parseUrlState(defaults, `?${query}`)).not.toThrow()

@@ -30,6 +30,7 @@ type Messages struct {
 	SavedViewsButton            string `json:"savedViewsButton"`
 	SavedViewsDelete            string `json:"savedViewsDelete"`
 	SavedViewsEmpty             string `json:"savedViewsEmpty"`
+	SavedViewsEvicted           string `json:"savedViewsEvicted"`
 	SavedViewsNamePlaceholder   string `json:"savedViewsNamePlaceholder"`
 	SavedViewsSave              string `json:"savedViewsSave"`
 	SavedViewsSaved             string `json:"savedViewsSaved"`
@@ -68,6 +69,7 @@ type Messages struct {
 	ExpiredDays                 string `json:"expiredDays"`
 	ExpiredDaysSingular         string `json:"expiredDaysSingular"`
 	ExpiringToday               string `json:"expiringToday"`
+	ExpiryUnknown               string `json:"expiryUnknown"`
 	DeselectAll                 string `json:"deselectAll"`
 	DownloadPEMSuccess          string `json:"downloadPEMSuccess"`
 	AdminDocsTitle              string `json:"adminDocsTitle"`
@@ -323,6 +325,7 @@ var englishMessages = Messages{
 	SavedViewsButton:               "Views",
 	SavedViewsDelete:               "Delete view",
 	SavedViewsEmpty:                "No saved views yet. Save the current filters to reuse them later.",
+	SavedViewsEvicted:              "Saved view limit reached: the oldest view was removed.",
 	SavedViewsNamePlaceholder:      "View name",
 	SavedViewsSave:                 "Save current view",
 	SavedViewsSaved:                "View saved",
@@ -361,6 +364,7 @@ var englishMessages = Messages{
 	ExpiredDays:                    "Expired {{days}} days ago",
 	ExpiredDaysSingular:            "Expired {{days}} day ago",
 	ExpiringToday:                  "Expires today",
+	ExpiryUnknown:                  "Unknown",
 	DeselectAll:                    "Deselect all",
 	DownloadPEMSuccess:             "Certificate PEM downloaded successfully",
 	AdminDocsTitle:                 "Admin documentation",
@@ -587,6 +591,7 @@ var frenchMessages = Messages{
 	SavedViewsButton:               "Vues",
 	SavedViewsDelete:               "Supprimer la vue",
 	SavedViewsEmpty:                "Aucune vue enregistrée. Enregistrez les filtres actuels pour les réutiliser.",
+	SavedViewsEvicted:              "Limite de vues atteinte : la vue la plus ancienne a été supprimée.",
 	SavedViewsNamePlaceholder:      "Nom de la vue",
 	SavedViewsSave:                 "Enregistrer la vue actuelle",
 	SavedViewsSaved:                "Vue enregistrée",
@@ -625,6 +630,7 @@ var frenchMessages = Messages{
 	ExpiredDays:                    "Expiré il y a {{days}} jours",
 	ExpiredDaysSingular:            "Expiré il y a {{days}} jour",
 	ExpiringToday:                  "Expire aujourd'hui",
+	ExpiryUnknown:                  "Inconnu",
 	DeselectAll:                    "Tout désélectionner",
 	DownloadPEMSuccess:             "Certificat PEM téléchargé avec succès",
 	AdminDocsTitle:                 "Documentation admin",
@@ -851,6 +857,7 @@ var spanishMessages = Messages{
 	SavedViewsButton:               "Vistas",
 	SavedViewsDelete:               "Eliminar vista",
 	SavedViewsEmpty:                "Aún no hay vistas guardadas. Guarda los filtros actuales para reutilizarlos.",
+	SavedViewsEvicted:              "Límite de vistas guardadas alcanzado: se eliminó la vista más antigua.",
 	SavedViewsNamePlaceholder:      "Nombre de la vista",
 	SavedViewsSave:                 "Guardar vista actual",
 	SavedViewsSaved:                "Vista guardada",
@@ -889,6 +896,7 @@ var spanishMessages = Messages{
 	ExpiredDays:                    "Vencido hace {{days}} días",
 	ExpiredDaysSingular:            "Vencido hace {{days}} día",
 	ExpiringToday:                  "Vence hoy",
+	ExpiryUnknown:                  "Desconocido",
 	DeselectAll:                    "Deseleccionar todo",
 	DownloadPEMSuccess:             "Certificado PEM descargado exitosamente",
 	AdminDocsTitle:                 "Documentación admin",
@@ -1115,6 +1123,7 @@ var germanMessages = Messages{
 	SavedViewsButton:               "Ansichten",
 	SavedViewsDelete:               "Ansicht löschen",
 	SavedViewsEmpty:                "Noch keine Ansichten gespeichert. Speichere die aktuellen Filter zur Wiederverwendung.",
+	SavedViewsEvicted:              "Limite gespeicherter Ansichten erreicht: Die älteste Ansicht wurde entfernt.",
 	SavedViewsNamePlaceholder:      "Name der Ansicht",
 	SavedViewsSave:                 "Aktuelle Ansicht speichern",
 	SavedViewsSaved:                "Ansicht gespeichert",
@@ -1153,6 +1162,7 @@ var germanMessages = Messages{
 	ExpiredDays:                    "Vor {{days}} Tagen abgelaufen",
 	ExpiredDaysSingular:            "Vor {{days}} Tag abgelaufen",
 	ExpiringToday:                  "Läuft heute ab",
+	ExpiryUnknown:                  "Unbekannt",
 	DeselectAll:                    "Alle abwählen",
 	DownloadPEMSuccess:             "Zertifikat-PEM erfolgreich heruntergeladen",
 	AdminDocsTitle:                 "Admin-dokumentation",
@@ -1379,6 +1389,7 @@ var italianMessages = Messages{
 	SavedViewsButton:               "Viste",
 	SavedViewsDelete:               "Elimina vista",
 	SavedViewsEmpty:                "Nessuna vista salvata. Salva i filtri attuali per riutilizzarli.",
+	SavedViewsEvicted:              "Limite di viste salvate raggiunto: la vista più vecchia è stata rimossa.",
 	SavedViewsNamePlaceholder:      "Nome della vista",
 	SavedViewsSave:                 "Salva vista attuale",
 	SavedViewsSaved:                "Vista salvata",
@@ -1417,6 +1428,7 @@ var italianMessages = Messages{
 	ExpiredDays:                    "Scaduto {{days}} giorni fa",
 	ExpiredDaysSingular:            "Scaduto {{days}} giorno fa",
 	ExpiringToday:                  "Scade oggi",
+	ExpiryUnknown:                  "Sconosciuto",
 	DeselectAll:                    "Deseleziona tutto",
 	DownloadPEMSuccess:             "Certificato PEM scaricato con successo",
 	AdminDocsTitle:                 "Documentazione admin",

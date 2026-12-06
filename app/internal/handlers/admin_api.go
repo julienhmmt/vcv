@@ -79,6 +79,7 @@ func (s *adminSessionStore) loginFromJSON(w http.ResponseWriter, r *http.Request
 	if !s.verify(username, body.Password) {
 		return false, "Invalid credentials"
 	}
+	s.clearLoginFailures(r)
 	token, err := s.createToken()
 	if err != nil {
 		return false, "Invalid credentials"
@@ -232,11 +233,19 @@ func adminSettingsPut(store *adminSettingsStore, vaultStatusClients map[string]v
 }
 
 // restartRequired reports whether a saved change only takes effect after a
-// restart. Vault clients, their TLS/PKI setup and the expiration thresholds
-// are captured at startup. Enabled toggles are applied live by the registry,
-// so they never require a restart.
+// restart. Vault clients, their TLS/PKI setup, the expiration thresholds,
+// pinned metrics certificates, CORS and vault display names are captured at
+// startup. Enabled toggles are applied live by the registry, so they never
+// require a restart.
 func restartRequired(before, after config.SettingsFile) bool {
 	if before.Certificates.ExpirationThresholds != after.Certificates.ExpirationThresholds {
+		return true
+	}
+	if !slices.Equal(before.Metrics.PinnedCertificates, after.Metrics.PinnedCertificates) {
+		return true
+	}
+	if !slices.Equal(before.CORS.AllowedOrigins, after.CORS.AllowedOrigins) ||
+		before.CORS.AllowCredentials != after.CORS.AllowCredentials {
 		return true
 	}
 	beforeVaults := vaultsByID(before.Vaults)
@@ -246,7 +255,7 @@ func restartRequired(before, after config.SettingsFile) bool {
 	}
 	for id, prior := range beforeVaults {
 		current, ok := afterVaults[id]
-		if !ok || vaultClientConfigChanged(prior, current) {
+		if !ok || vaultClientConfigChanged(prior, current) || prior.DisplayName != current.DisplayName {
 			return true
 		}
 	}
@@ -463,7 +472,8 @@ func restoreVaultToken(v *config.VaultInstance, stored map[string]config.VaultIn
 	}
 	prior, ok := stored[lookupKey]
 	if !ok {
-		return nil
+		// Nothing to restore: a mask would be persisted as the real token.
+		return fmt.Errorf("vault %q: %w: a new vault needs a token", v.ID, vcverrors.ErrInvalidToken)
 	}
 	if prior.Token != "" && vaultConnectionChanged(*v, prior) {
 		return fmt.Errorf("vault %q: %w: enter the token again when the address or TLS settings change", v.ID, vcverrors.ErrInvalidToken)

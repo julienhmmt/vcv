@@ -18,9 +18,9 @@ export interface UrlState {
   maxDays: number | null
 }
 
-const VALID_STATUS: ReadonlySet<CertStatus> = new Set(['valid', 'warning', 'critical', 'expired', 'revoked'])
+export const VALID_STATUS: ReadonlySet<CertStatus> = new Set(['valid', 'warning', 'critical', 'expired', 'revoked'])
 const VALID_CERT_TYPE: ReadonlySet<CertTypeFilter> = new Set(['all', 'machine', 'user', 'both', 'unknown'])
-const VALID_SORT_KEY: ReadonlySet<SortKey> = new Set(['commonName', 'expiresAt', 'vault', 'pki'])
+export const VALID_SORT_KEY: ReadonlySet<SortKey> = new Set(['commonName', 'expiresAt', 'vault', 'pki'])
 const VALID_SORT_DIR: ReadonlySet<SortDirection> = new Set(['asc', 'desc'])
 const VALID_PAGE_SIZE: ReadonlySet<number> = new Set([25, 50, 100])
 
@@ -77,7 +77,7 @@ export function parseUrlState(defaults: UrlState, searchString = globalThis.loca
     sortDir: VALID_SORT_DIR.has(sortDir as SortDirection) ? (sortDir as SortDirection) : defaults.sortDir,
     pageSize,
     pageIndex,
-    certId: certRaw ? safeDecode(certRaw) : null,
+    certId: certRaw || null,
     minDays: parseDays(params.get('min_days')),
     maxDays: parseDays(params.get('max_days')),
   }

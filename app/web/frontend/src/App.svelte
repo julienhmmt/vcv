@@ -850,7 +850,11 @@
   onOpenChange={(value) => (viewsOpen = value)}
   views={savedViews.views}
   current={currentSnapshot()}
-  onSave={(name, snapshot) => savedViews.save(name, snapshot)}
+  onSave={(name, snapshot) => {
+    if (savedViews.save(name, snapshot)) {
+      toast.warning(i18n.t('savedViewsEvicted', 'Saved view limit reached: the oldest view was removed.'))
+    }
+  }}
   onRemove={(id) => savedViews.remove(id)}
   onApply={applyView}
 />
