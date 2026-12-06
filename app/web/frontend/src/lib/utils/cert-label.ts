@@ -1,4 +1,4 @@
-import { daysUntilExpiry } from '$lib/utils/cert-status'
+import { calendarDaysUntilExpiry, daysUntilExpiry } from '$lib/utils/cert-status'
 import type { Certificate } from '$lib/types'
 
 /** Minimal translator signature shared with the i18n store (avoids a store dependency). */
@@ -22,8 +22,8 @@ export function certDisplayName(cert: Certificate, fallback: string): string {
  * compact "{n}d" while valid, descriptive once due or past.
  */
 export function certExpiryLabel(cert: Certificate, t: TranslateFn): string {
-  const days = daysUntilExpiry(cert)
-  if (!Number.isFinite(days)) return t('expiryUnknown', 'Unknown')
+  if (!Number.isFinite(daysUntilExpiry(cert))) return t('expiryUnknown', 'Unknown')
+  const days = calendarDaysUntilExpiry(cert)
   if (days > 0) return t('daysRemainingShort', '{days}d', { days })
   if (days === 0) return t('expiringToday', 'Expires today')
   const ago = Math.abs(days)
