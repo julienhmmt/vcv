@@ -91,6 +91,50 @@ func (l *adminLoginLimiter) allow(now time.Time, key string) bool {
 	return entry.count <= l.maxAttempts
 }
 
+// blocked reports whether key has already used up its failed attempts in the current window.
+// It does not count the attempt; only recordFailure does.
+func (l *adminLoginLimiter) blocked(now time.Time, key string) bool {
+	key = limiterKey(key)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	entry, known := l.entries[key]
+	if !known || now.After(entry.resetAt) {
+		return false
+	}
+	return entry.count >= l.maxAttempts
+}
+
+// recordFailure counts one failed login for key.
+func (l *adminLoginLimiter) recordFailure(now time.Time, key string) {
+	key = limiterKey(key)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if _, known := l.entries[key]; !known {
+		l.makeRoom(now)
+	}
+	entry := l.entries[key]
+	if entry.resetAt.IsZero() || now.After(entry.resetAt) {
+		entry = adminLoginLimiterEntry{count: 0, resetAt: now.Add(l.window)}
+	}
+	entry.count++
+	l.entries[key] = entry
+}
+
+// reset clears key's failures after a successful login.
+func (l *adminLoginLimiter) reset(key string) {
+	key = limiterKey(key)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	delete(l.entries, key)
+}
+
+func limiterKey(key string) string {
+	if key == "" {
+		return "unknown"
+	}
+	return key
+}
+
 // makeRoom drops expired entries and, if still at the cap, evicts the least-recent one.
 // Caller must hold l.mu.
 // shortcut: linear scan for the oldest entry on each insert while full, fine at the 10k cap; upgrade to an LRU list if the cap grows.
@@ -118,6 +162,25 @@ func (s *adminSessionStore) allowLoginAttempt(r *http.Request) bool {
 		return true
 	}
 	return s.limiter.allow(time.Now(), httputil.ClientIP(r, s.trustProxy))
+}
+
+func (s *adminSessionStore) loginBlocked(r *http.Request) bool {
+	if s.limiter == nil {
+		return false
+	}
+	return s.limiter.blocked(time.Now(), httputil.ClientIP(r, s.trustProxy))
+}
+
+func (s *adminSessionStore) recordLoginFailure(r *http.Request) {
+	if s.limiter != nil {
+		s.limiter.recordFailure(time.Now(), httputil.ClientIP(r, s.trustProxy))
+	}
+}
+
+func (s *adminSessionStore) clearLoginFailures(r *http.Request) {
+	if s.limiter != nil {
+		s.limiter.reset(httputil.ClientIP(r, s.trustProxy))
+	}
 }
 
 func (s *adminSessionStore) pruneSessions(now time.Time) {

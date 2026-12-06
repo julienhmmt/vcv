@@ -817,6 +817,66 @@ func TestAdminSessionStore_LoginFromJSON_RateLimited_EmptyIP(t *testing.T) {
 	}
 }
 
+// attemptLogin posts one login through loginFromJSON from a fixed client address.
+func attemptLogin(t *testing.T, store *adminSessionStore, password string) (bool, string) {
+	t.Helper()
+	body := adminLoginRequest{Username: "admin", Password: password}
+	bodyBytes, err := json.Marshal(body)
+	require.NoError(t, err)
+	req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewBuffer(bodyBytes))
+	req.RemoteAddr = "192.168.1.1:12345"
+	req.Header.Set("Content-Type", "application/json")
+	return store.loginFromJSON(httptest.NewRecorder(), req, body)
+}
+
+func TestAdminSessionStore_LoginFromJSON_CorrectLoginsNotLimited(t *testing.T) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("testpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+	store := newAdminSessionStore(string(hashedPassword), false, false)
+
+	for i := range 6 {
+		success, msg := attemptLogin(t, store, "testpassword")
+		assert.True(t, success, "correct login %d should succeed, got %q", i+1, msg)
+	}
+}
+
+func TestAdminSessionStore_LoginFromJSON_FailuresThenCorrectIsBlocked(t *testing.T) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("testpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+	store := newAdminSessionStore(string(hashedPassword), false, false)
+
+	for i := range 5 {
+		success, msg := attemptLogin(t, store, "wrongpassword")
+		assert.False(t, success)
+		assert.Equal(t, "Invalid credentials", msg, "failure %d", i+1)
+	}
+	success, msg := attemptLogin(t, store, "testpassword")
+	assert.False(t, success)
+	assert.Equal(t, "Too many attempts", msg)
+}
+
+func TestAdminSessionStore_LoginFromJSON_SuccessResetsFailures(t *testing.T) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("testpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+	store := newAdminSessionStore(string(hashedPassword), false, false)
+
+	for range 4 {
+		_, _ = attemptLogin(t, store, "wrongpassword")
+	}
+	success, msg := attemptLogin(t, store, "testpassword")
+	require.True(t, success, msg)
+
+	// The success cleared the four failures, so five more wrong attempts are still allowed.
+	for i := range 5 {
+		success, msg := attemptLogin(t, store, "wrongpassword")
+		assert.False(t, success)
+		assert.Equal(t, "Invalid credentials", msg, "post-reset failure %d", i+1)
+	}
+	success, msg = attemptLogin(t, store, "wrongpassword")
+	assert.False(t, success)
+	assert.Equal(t, "Too many attempts", msg)
+}
+
 func TestRegisterAdminAPIRoutes_Docs(t *testing.T) {
 	r, _, _, _ := setupAdminAPIRouter(t)
 
