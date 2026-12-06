@@ -79,6 +79,28 @@ func TestRateLimit_Prune(t *testing.T) {
 	}
 }
 
+func TestRateLimit_PruneThrottled(t *testing.T) {
+	limiter := &rateLimiter{
+		config:  RateLimitConfig{MaxRequests: 1000, Window: 100 * time.Millisecond},
+		entries: make(map[string]rateLimiterEntry),
+	}
+	t0 := time.Now()
+	limiter.allow(t0, "warm")
+	limiter.entries["stale"] = rateLimiterEntry{count: 1, resetAt: t0.Add(-time.Second)}
+
+	for i := range 100 {
+		limiter.allow(t0.Add(time.Duration(i)*time.Millisecond), "k"+strconv.Itoa(i))
+	}
+	if _, ok := limiter.entries["stale"]; !ok {
+		t.Fatal("expired entry pruned within 1s of the previous prune")
+	}
+
+	limiter.allow(t0.Add(time.Second), "late")
+	if _, ok := limiter.entries["stale"]; ok {
+		t.Error("expired entry not pruned once 1s elapsed")
+	}
+}
+
 func TestRateLimit_MaxEntries(t *testing.T) {
 	config := RateLimitConfig{
 		MaxRequests: 100,

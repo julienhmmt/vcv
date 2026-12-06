@@ -59,7 +59,11 @@ type adminLoginLimiter struct {
 	maxAttempts int
 	window      time.Duration
 	entries     map[string]adminLoginLimiterEntry
+	lastPrune   time.Time
 }
+
+// adminLoginLimiterPruneInterval bounds how often the full expiry scan runs under the lock.
+const adminLoginLimiterPruneInterval = time.Second
 
 type adminLoginLimiterEntry struct {
 	count   int
@@ -95,9 +99,12 @@ func (l *adminLoginLimiter) allow(now time.Time, key string) bool {
 // Caller must hold l.mu.
 // shortcut: linear scan for the oldest entry on each insert while full, fine at the 10k cap; upgrade to an LRU list if the cap grows.
 func (l *adminLoginLimiter) makeRoom(now time.Time) {
-	for key, entry := range l.entries {
-		if now.After(entry.resetAt) {
-			delete(l.entries, key)
+	if now.Sub(l.lastPrune) >= adminLoginLimiterPruneInterval {
+		l.lastPrune = now
+		for key, entry := range l.entries {
+			if now.After(entry.resetAt) {
+				delete(l.entries, key)
+			}
 		}
 	}
 	if len(l.entries) < adminLoginLimiterMaxEntries {
