@@ -125,7 +125,7 @@ make sonar-query CMD="summary"   # Also: projects, issues <key>, metrics <key>, 
 make sonar-down         # Stop the shared server
 
 # Multi-arch docker images push
-VCV_TAG=1.9 make docker-build
+VCV_TAG=1.10.0 make docker-build
 ```
 
 - Frontend source: `app/web/frontend/` (Vite + pnpm).
@@ -391,7 +391,7 @@ When architecture or agent workflow drifts, update **AGENTS.md**. When handler/A
 - **`security.yml`** — Trivy filesystem and config scans (HIGH/CRITICAL fail the build)
 - **`release.yml`** — on tag: GoReleaser `~> v2` builds frontend (pnpm), embeds dist, cross-compiles `vcv` (`./cmd/server`), publishes archives + Docker (`.goreleaser.yaml`)
 
-Release: push a semver tag (e.g. `1.9`); GoReleaser does the rest. Only `version.Version` is injected via `-ldflags` (`-X vcv/internal/version.Version=...`); commit/build-time metadata is intentionally omitted.
+Release: push a semver tag (e.g. `1.10.0`); GoReleaser does the rest. Only `version.Version` is injected via `-ldflags` (`-X vcv/internal/version.Version=...`); commit/build-time metadata is intentionally omitted.
 
 ## App skills
 
