@@ -893,6 +893,45 @@ func TestRealClient_ListCertificates_ListingErrorReachesAllWaiters(t *testing.T)
 	}
 }
 
+func TestRealClient_ListCertificates_UnparsableSerialStillCached(t *testing.T) {
+	// Concurrent skip warnings: earlier tests leave a non thread-safe buffer as output.
+	logger.SetOutput(io.Discard)
+	certificatePEM := newVaultTestCertificatePEM(t)
+	var requestCount atomic.Int32
+	handler := newVaultHTTPHandler(certificatePEM, []string{"aa", "bb"}, []string{"aa", "bb"})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestCount.Add(1)
+		// "bb" is listed but its PEM is permanently unparsable.
+		if r.URL.Path == "/v1/pki/cert/bb" {
+			writeVaultTestJSON(w, http.StatusOK, map[string]any{"data": map[string]any{"certificate": "not a pem"}})
+			return
+		}
+		handler.ServeHTTP(w, r)
+	}))
+	defer server.Close()
+	client := newRealClientForTest(t, server.URL, []string{"pki"})
+
+	first, err := client.ListCertificates(context.Background())
+	if err != nil {
+		t.Fatalf("first call: expected no error, got %v", err)
+	}
+	if len(first) != 1 {
+		t.Fatalf("first call: expected 1 readable certificate, got %d", len(first))
+	}
+	countAfterFirst := requestCount.Load()
+
+	second, err := client.ListCertificates(context.Background())
+	if err != nil {
+		t.Fatalf("second call: expected no error, got %v", err)
+	}
+	if len(second) != 1 {
+		t.Fatalf("second call: expected 1 readable certificate, got %d", len(second))
+	}
+	if got := requestCount.Load(); got != countAfterFirst {
+		t.Fatalf("expected second call served from cache with no vault requests, got %d additional", got-countAfterFirst)
+	}
+}
+
 func TestRealClient_ListCertificates_PanickingListingReachesWaitersAndClears(t *testing.T) {
 	logger.SetOutput(io.Discard)
 	// A nil api client makes the listing panic on its first Vault request.

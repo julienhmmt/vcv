@@ -99,6 +99,8 @@ type Messages struct {
 	LabelPKI                    string `json:"labelPki"`
 	LoadDetailsNetworkError     string `json:"loadDetailsNetworkError"`
 	LoadNetworkError            string `json:"loadNetworkError"`
+	StatusLoadFailed            string `json:"statusLoadFailed"`
+	ConfigLoadFailed            string `json:"configLoadFailed"`
 	LoadSuccess                 string `json:"loadSuccess"`
 	ModalVaultStatusTitle       string `json:"modalVaultStatusTitle"`
 	MountSearchPlaceholder      string `json:"mountSearchPlaceholder"`
@@ -395,6 +397,8 @@ var englishMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Network error loading certificate details. Please try again.",
 	LoadNetworkError:               "Network error loading certificates. Please try again.",
+	StatusLoadFailed:               "Failed to fetch status",
+	ConfigLoadFailed:               "Failed to fetch config",
 	LoadSuccess:                    "Certificates loaded successfully",
 	ModalVaultStatusTitle:          "Vault status",
 	MountSearchPlaceholder:         "Search vaults or PKI engines...",
@@ -661,6 +665,8 @@ var frenchMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Erreur réseau lors du chargement des détails du certificat. Veuillez réessayer.",
 	LoadNetworkError:               "Erreur réseau lors du chargement des certificats. Veuillez réessayer.",
+	StatusLoadFailed:               "Échec du chargement de l'état",
+	ConfigLoadFailed:               "Échec du chargement de la configuration",
 	LoadSuccess:                    "Certificats chargés avec succès",
 	ModalVaultStatusTitle:          "Statut Vaults",
 	MountSearchPlaceholder:         "Rechercher des vaults ou moteurs PKI...",
@@ -927,6 +933,8 @@ var spanishMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Error de red al cargar los detalles del certificado. Por favor intente nuevamente.",
 	LoadNetworkError:               "Error de red al cargar los certificados. Por favor intente nuevamente.",
+	StatusLoadFailed:               "No se pudo cargar el estado",
+	ConfigLoadFailed:               "No se pudo cargar la configuración",
 	LoadSuccess:                    "Certificados cargados exitosamente",
 	ModalVaultStatusTitle:          "Estado Vault",
 	MountSearchPlaceholder:         "Buscar vaults o motores PKI...",
@@ -1193,6 +1201,8 @@ var germanMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Netzwerkfehler beim Laden der Zertifikatsdetails. Bitte versuchen Sie es erneut.",
 	LoadNetworkError:               "Netzwerkfehler beim Laden der Zertifikate. Bitte versuchen Sie es erneut.",
+	StatusLoadFailed:               "Status konnte nicht geladen werden",
+	ConfigLoadFailed:               "Konfiguration konnte nicht geladen werden",
 	LoadSuccess:                    "Zertifikate erfolgreich geladen",
 	ModalVaultStatusTitle:          "Vault-Status",
 	MountSearchPlaceholder:         "Vaults oder PKI-Motoren suchen...",
@@ -1459,6 +1469,8 @@ var italianMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Errore di rete durante il caricamento dei dettagli del certificato. Riprova.",
 	LoadNetworkError:               "Errore di rete durante il caricamento dei certificati. Riprova.",
+	StatusLoadFailed:               "Impossibile caricare lo stato",
+	ConfigLoadFailed:               "Impossibile caricare la configurazione",
 	LoadSuccess:                    "Certificati caricati correttamente",
 	ModalVaultStatusTitle:          "Stato Vault",
 	MountSearchPlaceholder:         "Cerca vaults o motori PKI...",
