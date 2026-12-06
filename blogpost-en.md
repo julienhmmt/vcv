@@ -99,29 +99,29 @@ VCV is ideal if you are:
 
 Light mode:
 
-![Main page - light mode](img/VaultCertsViewer-1.9-light.png)
+![Main page - light mode](img/VaultCertsViewer-1.10.0-light.png)
 
 Dark mode:
 
-![Main page - dark mode](img/VaultCertsViewer-1.9-dark.png)
+![Main page - dark mode](img/VaultCertsViewer-1.10.0-dark.png)
 
 ### Certificate detail & signing authority
 
-![Certificate detail](img/VaultCertsViewer-1.9-certs-details.png)
+![Certificate detail](img/VaultCertsViewer-1.10.0-detail-cert.png)
 
 One click away, the signing authority (intermediate/root CA):
 
-![Signing authority view](img/VaultCertsViewer-1.9-ca-details.png)
+![Signing authority view](img/VaultCertsViewer-1.10.0-detail-cert-ca.png)
 
 ### Choosing your certificate sources
 
-![Certificate sources selector](img/VaultCertsViewer-1.9-certs-sources.png)
+![Certificate sources selector](img/VaultCertsViewer-1.10.0-sources.png)
 
 ### Admin login & panel
 
-![Admin login](img/VaultCertsViewer-1.9-login.png)
+![Admin login](img/VaultCertsViewer-1.10.0-login.png)
 
-![Admin panel](img/VaultCertsViewer-1.9-admin.png)
+![Admin panel](img/VaultCertsViewer-1.10.0-admin.png)
 
 ## Why VCV is intentionally “small”
 
@@ -221,7 +221,7 @@ docker run -d \
   -v "$(pwd)/settings.json:/app/settings.json:rw" \
   -v "$(pwd)/logs:/var/log/app:rw" \
   --cap-drop=ALL --read-only --security-opt no-new-privileges:true \
-  -p 52000:52000 jhmmt/vcv:1.9
+  -p 52000:52000 jhmmt/vcv:1.10.0
 ```
 
 ### Using a docker-compose file
@@ -232,7 +232,7 @@ Create the file `docker-compose.yml` and type these information:
 ---
 services:
   vcv:
-    image: jhmmt/vcv:1.9
+    image: jhmmt/vcv:1.10.0
     container_name: vcv
     restart: unless-stopped
     ports:
@@ -291,7 +291,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: vcv
-          image: jhmmt/vcv:1.9
+          image: jhmmt/vcv:1.10.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

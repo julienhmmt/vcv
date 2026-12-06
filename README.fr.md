@@ -8,7 +8,7 @@ VaultCertsViewer (vcv) peut surveiller simultanément plusieurs moteurs PKI via 
 
 **Compatible avec OpenBao** : VCV fonctionne avec HashiCorp Vault et OpenBao, car ils partagent la même API PKI. Testé avec OpenBao 2.4+ et Vault 1.20+ (au 02/2026).
 
-![Mode clair](img/VaultCertsViewer-1.9.1-light.png)
+![Mode clair](img/VaultCertsViewer-1.10.0-light.png)
 
 ## ✨ Quelles sont les fonctionnalités ?
 
@@ -17,8 +17,13 @@ VaultCertsViewer (vcv) peut surveiller simultanément plusieurs moteurs PKI via 
 - Support multi-moteurs PKI : activez ou désactivez les moteurs PKI désirés.
 - Affichage des noms communs (CN) et des SANs des certificats, leurs dates de création et d'**expiration**, leur statut (valide / expiré / révoqué).
 - Met en avant les certificats qui expirent bientôt avec des seuils configurables (par défaut : 7 jours critique, 30 jours avertissement).
+- Barre de synthèse des statuts avec pastilles cliquables (valide / avertissement / critique / expiré / révoqué), plus filtres par type de certificat et par plage de jours avant expiration.
+- Vues de filtres enregistrées (jusqu'à 10, stockées dans le navigateur) et URL partageables : filtres, tri, page et certificat ouvert (`?cert=`) sont dans l'URL.
+- Palette de commandes (actualiser, exporter, sources), actions de copie par ligne (nom, numéro de série), navigation clavier et densité compacte.
+- Détail du certificat avec navigation dans la chaîne de signature ; affiché en feuille sur mobile.
 - Choix de la langue (en, fr, es, de, it) et du thème (clair/sombre).
 - Panneau d'administration : gestion de la configuration via interface web (optionnel, protégé par bcrypt).
+- Webhooks d'expiration : alertes JSON au franchissement des seuils, avec cibles routées par sévérité. Voir [ALERTING.md](ALERTING.md).
 - Métriques Prometheus : voir le document [PROMETHEUS_METRICS.md](PROMETHEUS_METRICS.md).
 
 ## 🎯 Pourquoi cet outil existe-t-il ?
@@ -38,35 +43,35 @@ VaultCertsViewer permet aux équipes plateforme et sécurité d'avoir une vue ra
 
 Page principale :
 
-![Page principale](img/VaultCertsViewer-1.9.1-light.png)
+![Page principale](img/VaultCertsViewer-1.10.0-light.png)
 
 Connexion admin :
 
-![Connexion admin](img/VaultCertsViewer-1.9-login.png)
+![Connexion admin](img/VaultCertsViewer-1.10.0-login.png)
 
 Page d'administration :
 
-![Page d'administration](img/VaultCertsViewer-1.9-admin.png)
+![Page d'administration](img/VaultCertsViewer-1.10.0-admin.png)
 
 ### Mode sombre
 
 Page principale :
 
-![Page principale](img/VaultCertsViewer-1.9.1-dark.png)
+![Page principale](img/VaultCertsViewer-1.10.0-dark.png)
 
 ## Modal de détail d'un certificat
 
-![Détail du certificat](img/VaultCertsViewer-1.9.1-detail-cert.png)
+![Détail du certificat](img/VaultCertsViewer-1.10.0-detail-cert.png)
 
 Autorité de signature (CA intermédiaire ou racine), en un clic :
 
-![Vue de l'autorité de signature](img/VaultCertsViewer-1.9.1-detail-cert-ca.png)
+![Vue de l'autorité de signature](img/VaultCertsViewer-1.10.0-detail-cert-ca.png)
 
 ## Sélecteur de sources de certificats
 
 Choisissez les instances Vault/OpenBao et les montages PKI à afficher :
 
-![Sélecteur de sources de certificats](img/VaultCertsViewer-1.9.1-sources.png)
+![Sélecteur de sources de certificats](img/VaultCertsViewer-1.10.0-sources.png)
 
 ## 🚀 Comment le déployer et l'utiliser pour Hashicorp Vault ?
 
@@ -131,8 +136,10 @@ VaultCertsViewer peut surveiller simultanément plusieurs moteurs PKI via une se
 - **Configuration flexible** : Spécifiez les montages en utilisant des valeurs séparées par des virgules dans le fichier `settings.json` (par exemple, `pki,pki2,pki-prod`) ou via l'interface d'administration.
 - **Support multi-Vault** : Connexion simultanée à plusieurs instances Vault/OpenBao via le fichier `settings.json`
 - **Tableau de bord** : Tous les montages sélectionnés sont agrégés dans le même tableau, tableau de bord et métriques
-- **Recherche en temps réel** : Filtrage instantané pendant la saisie avec délai de 300ms
-- **Filtrage par statut** : Filtres rapides pour les certificats valides/expirés/révoqués
+- **Recherche côté serveur** : Filtrage pendant la saisie (avec délai) ; recherche, filtres, tri et pagination sont traités par `/api/certs`
+- **Filtrage par statut** : Cliquez sur les pastilles de la barre de synthèse (valide/avertissement/critique/expiré/révoqué)
+- **Plage d'expiration** : Filtre par nombre de jours minimum/maximum avant expiration
+- **Pagination** : Taille de page configurable (25/50/100/tout) avec première/dernière page et saut de page
 - **Répartition** : Visualisation de la répartition des certificats par statut
 - **Pagination** : Taille de page configurable (25/50/100/tout) avec contrôles de navigation
 - **Options de tri** : Tri par vault, moteur PKI, nom commun, date de création et date d'expiration
@@ -168,7 +175,7 @@ docker run -d \
   -v "$(pwd)/settings.json:/app/settings.json:rw" \
   -v "$(pwd)/logs:/var/log/app:rw" \
   --cap-drop=ALL --read-only --security-opt no-new-privileges:true \
-  -p 52000:52000 jhmmt/vcv:1.9.1
+  -p 52000:52000 jhmmt/vcv:1.10.0
 ```
 
 ## 🔐 Configuration TLS Vault/OpenBao
@@ -260,6 +267,10 @@ Les fonctionnalités du panneau d'administration sont les suivantes :
 - Configuration des CORS
 - Configuration des instances Vault/OpenBao (adresse, port, token, TLS, montages PKI à surveiller)
 - Configuration des notifications (URL de webhook et `webhooks[]` routés avec niveaux de sévérité)
+
+L'enregistrement indique si un redémarrage est nécessaire : les certificats épinglés, les origines CORS et le nom d'affichage d'un Vault ne sont pris en compte qu'après redémarrage.
+Les secrets (tokens Vault, URL de webhook, hash du mot de passe admin) sont masqués dans l'API de paramètres ; laissez un champ masqué inchangé pour conserver la valeur stockée.
+Un nouveau Vault, ou un Vault dont l'adresse change, exige un nouveau token.
 
 Le champ `admin.password` doit contenir une valeur **hash bcrypt** (préfixe `$2a$`, `$2b$` ou `$2y$`).
 
@@ -358,7 +369,8 @@ Voir [ALERTING.md](ALERTING.md) pour la configuration des alertes.
 
 ### Fonctionnalités de sécurité
 
-- **Limitation de débit** : Toujours active (300 requêtes/minute, exemptant `/api/health`, `/api/ready`, `/metrics` et `/assets/*`)
+- **Limitation de débit** : Toujours active (300 requêtes/minute, exemptant `/api/health`, `/api/ready`, `/metrics` et `/assets/*`) ; la connexion admin autorise 5 échecs par tranche de 3 minutes et par IP cliente (les connexions réussies ne comptent pas)
+- **Journal d'audit** : Connexions admin, enregistrements de paramètres, suppressions de Vault et invalidations de cache sont journalisés avec l'IP cliente et le résultat
 - **Protection CSRF** : Les requêtes modifiant l'état et transportant des cookies doivent provenir de la même origine (contrôle de `Sec-Fetch-Site`, `Origin` ou `Referer`) ; aucun token n'est utilisé. Les clients sans cookie, comme l'automatisation, restent autorisés
 - **En-têtes de sécurité** : Inclut HSTS, X-Frame-Options, X-Content-Type-Options, CSP
 - **Suivi des requêtes** : Toutes les requêtes incluent des ID uniques pour la corrélation des logs
@@ -366,6 +378,8 @@ Voir [ALERTING.md](ALERTING.md) pour la configuration des alertes.
 
 ## 🔎 Pour aller plus loin
 
+- Référence API : `/api/openapi.json` sur une instance en cours d'exécution
+- Journal des modifications : [CHANGELOG.md](CHANGELOG.md)
 - Documentation technique : [app/README.md](app/README.md)
 - Version anglaise : [README.md](README.md)
 - Docker Hub : [jhmmt/vcv](https://hub.docker.com/r/jhmmt/vcv)

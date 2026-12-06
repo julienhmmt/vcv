@@ -7,8 +7,12 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-06
+
 ### Added
 
+- Status overview bar with clickable filter chips, days-to-expiry range filter (#247), saved filter views (#251), `?cert=` deep links (#240), certificate type and compact row density (#241), row copy actions and keyboard navigation (#252), command palette actions (#246), first/last and page jump in pagination (#244), navigable signing chain (#248), mobile detail sheet (#249).
+- Reworked admin save flow with restart-required reporting for pinned certificates, CORS and vault display names (#274).
 - Routed webhook targets with severity filter and per-target retry (#157).
 - Admin audit log for security events: sign-in, sign-out, settings saves, vault removals, cache invalidations (#154). Trusted reverse-proxy identity header recorded in the audit log (`app.trusted_auth_header`, #155).
 - Server-side search, filter, sort and pagination for `/api/certs` (#150), used by the certificate table (#151), which is virtualized beyond 100 rows (#153).
@@ -30,6 +34,9 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `/api/certs` without paging params is capped at 1000 items; `page_size=all` stays uncapped (#289). Auto-refresh no longer refetches the full inventory every tick (#288).
+- Admin login limiter counts only failed attempts (#280); rate limiter expiry scans throttled (#290); admin password hash masked in the settings API (#279); a masked or blank token is rejected for a new vault (#275).
+- Expiry day rounding uses floor everywhere (#276, #287); concurrent cold listings are deduplicated (#278).
 - Partial certificate inventories are never cached (#183).
 - Masked webhook URLs are restored by original index on save (#184).
 - `/metrics` scrape time is bounded against slow or hung Vaults (#186).

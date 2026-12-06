@@ -99,29 +99,29 @@ VCV est particulièrement utile si vous :
 
 Mode clair :
 
-![Page principale - mode clair](img/VaultCertsViewer-1.9-light.png)
+![Page principale - mode clair](img/VaultCertsViewer-1.10.0-light.png)
 
 Mode sombre :
 
-![Page principale - mode sombre](img/VaultCertsViewer-1.9-dark.png)
+![Page principale - mode sombre](img/VaultCertsViewer-1.10.0-dark.png)
 
 ### Détail d'un certificat et autorité de signature
 
-![Détail du certificat](img/VaultCertsViewer-1.9-certs-details.png)
+![Détail du certificat](img/VaultCertsViewer-1.10.0-detail-cert.png)
 
 En un clic, l'autorité de signature (CA intermédiaire ou racine) :
 
-![Vue de l'autorité de signature](img/VaultCertsViewer-1.9-ca-details.png)
+![Vue de l'autorité de signature](img/VaultCertsViewer-1.10.0-detail-cert-ca.png)
 
 ### Choisir ses sources de certificats
 
-![Sélecteur de sources de certificats](img/VaultCertsViewer-1.9-certs-sources.png)
+![Sélecteur de sources de certificats](img/VaultCertsViewer-1.10.0-sources.png)
 
 ### Connexion et panneau d'administration
 
-![Connexion admin](img/VaultCertsViewer-1.9-login.png)
+![Connexion admin](img/VaultCertsViewer-1.10.0-login.png)
 
-![Page d'administration](img/VaultCertsViewer-1.9-admin.png)
+![Page d'administration](img/VaultCertsViewer-1.10.0-admin.png)
 
 ## Pourquoi VCV est volontairement "petit”
 
@@ -221,7 +221,7 @@ docker run -d \
   -v "$(pwd)/settings.json:/app/settings.json:rw" \
   -v "$(pwd)/logs:/var/log/app:rw" \
   --cap-drop=ALL --read-only --security-opt no-new-privileges:true \
-  -p 52000:52000 jhmmt/vcv:1.9
+  -p 52000:52000 jhmmt/vcv:1.10.0
 ```
 
 ### Mise en production avec un fichier docker-compose
@@ -232,7 +232,7 @@ Créez ce fichier `docker-compose.yml` et saisissez ces informations :
 ---
 services:
   vcv:
-    image: jhmmt/vcv:1.9
+    image: jhmmt/vcv:1.10.0
     container_name: vcv
     restart: unless-stopped
     ports:
@@ -291,7 +291,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: vcv
-          image: jhmmt/vcv:1.9
+          image: jhmmt/vcv:1.10.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
