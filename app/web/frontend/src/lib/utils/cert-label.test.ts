@@ -78,6 +78,10 @@ describe('certExpiryLabel', () => {
     })
   }
 
+  it('shows the unknown label for a malformed expiresAt instead of NaN days', () => {
+    expect(certExpiryLabel(cert({ expiresAt: 'not-a-date' }), en)).toBe('Unknown')
+  })
+
   it('uses the translator for localized output', () => {
     const fr: TranslateFn = (key, fallback = key, params) =>
       ({ daysRemainingShort: '{days}j', expiringToday: "Expire aujourd'hui", expiredDays: 'Expiré depuis {days} jours', expiredDaysSingular: 'Expiré depuis {days} jour' })[key]

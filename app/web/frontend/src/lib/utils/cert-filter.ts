@@ -83,12 +83,6 @@ export function sortCerts(
   return copy
 }
 
-export function paginate<T>(items: T[], pageIndex: number, pageSize: number | 'all'): T[] {
-  if (pageSize === 'all') return items
-  const start = pageIndex * pageSize
-  return items.slice(start, start + pageSize)
-}
-
 export interface DashboardCounts {
   valid: number
   warning: number

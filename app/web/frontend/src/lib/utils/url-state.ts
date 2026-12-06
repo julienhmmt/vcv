@@ -77,7 +77,7 @@ export function parseUrlState(defaults: UrlState, searchString = globalThis.loca
     sortDir: VALID_SORT_DIR.has(sortDir as SortDirection) ? (sortDir as SortDirection) : defaults.sortDir,
     pageSize,
     pageIndex,
-    certId: certRaw ? safeDecode(certRaw) : null,
+    certId: certRaw || null,
     minDays: parseDays(params.get('min_days')),
     maxDays: parseDays(params.get('max_days')),
   }

@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { expiryTier, shouldNotifyExpiry, type ExpiryTier } from '$lib/utils/expiry-notify'
+import {
+  expiryTier,
+  nextNotifiedTier,
+  shouldNotifyExpiry,
+  type ExpiryTier,
+} from '$lib/utils/expiry-notify'
 
 describe('expiryTier', () => {
   it('prefers critical over warning', () => {
@@ -44,4 +49,32 @@ describe('shouldNotifyExpiry', () => {
       ).toBe(row.expect)
     })
   }
+})
+
+describe('nextNotifiedTier', () => {
+  it('re-arms when the tier drops below the last notified tier', () => {
+    expect(nextNotifiedTier({ tier: 'warning', lastNotifiedTier: 'critical' })).toBe('warning')
+    expect(nextNotifiedTier({ tier: 'none', lastNotifiedTier: 'warning' })).toBe('none')
+  })
+
+  it('keeps the last notified tier when the tier is unchanged or rising', () => {
+    expect(nextNotifiedTier({ tier: 'critical', lastNotifiedTier: 'critical' })).toBe('critical')
+    expect(nextNotifiedTier({ tier: 'critical', lastNotifiedTier: 'warning' })).toBe('warning')
+  })
+})
+
+describe('expiry toast sequence', () => {
+  it('toasts again when critical -> warning -> critical', () => {
+    const toasts: ExpiryTier[] = []
+    let last: ExpiryTier = 'none'
+    for (const tier of ['critical', 'warning', 'critical'] as const) {
+      if (shouldNotifyExpiry({ isInitial: false, tier, lastNotifiedTier: last })) {
+        toasts.push(tier)
+        last = tier
+      } else {
+        last = nextNotifiedTier({ tier, lastNotifiedTier: last })
+      }
+    }
+    expect(toasts).toEqual(['critical', 'critical'])
+  })
 })
