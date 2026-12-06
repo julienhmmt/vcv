@@ -38,6 +38,8 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Admin login limiter counts only failed attempts (#280); rate limiter expiry scans throttled (#290); admin password hash masked in the settings API (#279); a masked or blank token is rejected for a new vault (#275).
 - Expiry day rounding uses floor everywhere (#276, #287); concurrent cold listings are deduplicated (#278).
 - Partial certificate inventories are never cached (#183).
+- Cert listings whose only skips are unparsable serials are cached (#282); Vault connection checks are cached (#281); the concurrency slot is acquired before spawning a goroutine (#277).
+- Frontend: expiry toast re-notifies when a tier re-enters critical (#273); `certId` decoded once in URL state (#284); malformed `expiresAt` shows an unknown label (#285); saved view snapshots validated (#286); expiry label shows calendar days (#287).
 - Masked webhook URLs are restored by original index on save (#184).
 - `/metrics` scrape time is bounded against slow or hung Vaults (#186).
 
