@@ -119,6 +119,16 @@ describe('CertDetailModal', () => {
     expect(document.body.textContent).not.toContain('NaN')
   })
 
+  it('renders duplicate SAN values without a duplicate-key error', async () => {
+    getCertificateDetails.mockResolvedValue(
+      detailed({ sans: ['10.0.0.1', '10.0.0.1'] }),
+    )
+    render(CertDetailModal, { props: { cert, open: true, onOpenChange: vi.fn() } })
+
+    await screen.findByText('Example Intermediate CA')
+    expect(screen.getAllByText('10.0.0.1')).toHaveLength(2)
+  })
+
   it('shows a Retry action when the detail request fails', async () => {
     getCertificateDetails.mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce(detailed())
     render(CertDetailModal, { props: { cert, open: true, onOpenChange: vi.fn() } })

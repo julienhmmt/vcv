@@ -336,10 +336,14 @@ type rateLimiterEntry struct {
 	resetAt time.Time
 }
 
+// rateLimiterPruneInterval bounds how often the full expiry scan runs under the lock.
+const rateLimiterPruneInterval = time.Second
+
 type rateLimiter struct {
-	mu      sync.Mutex
-	config  RateLimitConfig
-	entries map[string]rateLimiterEntry
+	mu        sync.Mutex
+	config    RateLimitConfig
+	entries   map[string]rateLimiterEntry
+	lastPrune time.Time
 }
 
 func DefaultRateLimitConfig() RateLimitConfig {
@@ -405,9 +409,12 @@ func (l *rateLimiter) allow(now time.Time, key string) (bool, int) {
 }
 
 func (l *rateLimiter) prune(now time.Time) {
-	for key, entry := range l.entries {
-		if now.After(entry.resetAt) {
-			delete(l.entries, key)
+	if now.Sub(l.lastPrune) >= rateLimiterPruneInterval {
+		l.lastPrune = now
+		for key, entry := range l.entries {
+			if now.After(entry.resetAt) {
+				delete(l.entries, key)
+			}
 		}
 	}
 	if l.config.MaxEntries <= 0 {

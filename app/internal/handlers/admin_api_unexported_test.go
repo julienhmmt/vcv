@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -494,6 +495,17 @@ func TestMaskSecrets_BlanksWebhookURL(t *testing.T) {
 	assert.Empty(t, masked.Vaults[0].Token)
 }
 
+func TestMaskSecrets_BlanksAdminPasswordHash(t *testing.T) {
+	settings := config.SettingsFile{
+		Admin: config.AdminSettings{Password: "$2a$10$storedbcrypthashvalue"},
+	}
+
+	masked := maskSecrets(settings)
+
+	assert.Empty(t, masked.Admin.Password, "admin password hash must not be returned by GET settings")
+	assert.Equal(t, "$2a$10$storedbcrypthashvalue", settings.Admin.Password, "maskSecrets must not mutate its input")
+}
+
 func TestMergeAdminSettings_WebhookURL(t *testing.T) {
 	current := config.SettingsFile{Notifications: config.NotificationSettings{WebhookURL: "https://hooks.example.com/existing"}}
 
@@ -817,6 +829,107 @@ func TestAdminSessionStore_LoginFromJSON_RateLimited_EmptyIP(t *testing.T) {
 	}
 }
 
+// attemptLogin posts one login through loginFromJSON from a fixed client address.
+func attemptLogin(t *testing.T, store *adminSessionStore, password string) (bool, string) {
+	t.Helper()
+	body := adminLoginRequest{Username: "admin", Password: password}
+	bodyBytes, err := json.Marshal(body)
+	require.NoError(t, err)
+	req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewBuffer(bodyBytes))
+	req.RemoteAddr = "192.168.1.1:12345"
+	req.Header.Set("Content-Type", "application/json")
+	return store.loginFromJSON(httptest.NewRecorder(), req, body)
+}
+
+func TestAdminSessionStore_LoginFromJSON_CorrectLoginsNotLimited(t *testing.T) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("testpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+	store := newAdminSessionStore(string(hashedPassword), false, false)
+
+	for i := range 6 {
+		success, msg := attemptLogin(t, store, "testpassword")
+		assert.True(t, success, "correct login %d should succeed, got %q", i+1, msg)
+	}
+}
+
+func TestAdminSessionStore_LoginFromJSON_FailuresThenCorrectIsBlocked(t *testing.T) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("testpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+	store := newAdminSessionStore(string(hashedPassword), false, false)
+
+	for i := range 5 {
+		success, msg := attemptLogin(t, store, "wrongpassword")
+		assert.False(t, success)
+		assert.Equal(t, "Invalid credentials", msg, "failure %d", i+1)
+	}
+	success, msg := attemptLogin(t, store, "testpassword")
+	assert.False(t, success)
+	assert.Equal(t, "Too many attempts", msg)
+}
+
+func TestAdminSessionStore_LoginFromJSON_SuccessResetsFailures(t *testing.T) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("testpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+	store := newAdminSessionStore(string(hashedPassword), false, false)
+
+	for range 4 {
+		_, _ = attemptLogin(t, store, "wrongpassword")
+	}
+	success, msg := attemptLogin(t, store, "testpassword")
+	require.True(t, success, msg)
+
+	// The success cleared the four failures, so five more wrong attempts are still allowed.
+	for i := range 5 {
+		success, msg := attemptLogin(t, store, "wrongpassword")
+		assert.False(t, success)
+		assert.Equal(t, "Invalid credentials", msg, "post-reset failure %d", i+1)
+	}
+	success, msg = attemptLogin(t, store, "wrongpassword")
+	assert.False(t, success)
+	assert.Equal(t, "Too many attempts", msg)
+}
+
+// A wrong password reaches verify only when its reservation succeeds, so "Invalid credentials"
+// responses count verify calls.
+func TestAdminSessionStore_LoginFromJSON_ConcurrentBurstCapped(t *testing.T) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("testpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+	store := newAdminSessionStore(string(hashedPassword), false, false)
+
+	const attempts = 50
+	bodyBytes, err := json.Marshal(adminLoginRequest{Username: "admin", Password: "wrongpassword"})
+	require.NoError(t, err)
+
+	messages := make([]string, attempts)
+	var wg sync.WaitGroup
+	for i := range attempts {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			body := adminLoginRequest{Username: "admin", Password: "wrongpassword"}
+			req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewBuffer(bodyBytes))
+			req.RemoteAddr = "192.168.1.1:12345"
+			_, messages[i] = store.loginFromJSON(httptest.NewRecorder(), req, body)
+		}()
+	}
+	wg.Wait()
+
+	verifyCalls, refused := 0, 0
+	for _, msg := range messages {
+		switch msg {
+		case "Invalid credentials":
+			verifyCalls++
+		case "Too many attempts":
+			refused++
+		default:
+			t.Errorf("unexpected message %q", msg)
+		}
+	}
+	maxAttempts := store.limiter.maxAttempts
+	assert.Equal(t, maxAttempts, verifyCalls, "only maxAttempts wrong passwords may reach verify")
+	assert.Equal(t, attempts-maxAttempts, refused)
+}
+
 func TestRegisterAdminAPIRoutes_Docs(t *testing.T) {
 	r, _, _, _ := setupAdminAPIRouter(t)
 
@@ -863,6 +976,7 @@ func TestRegisterAdminAPIRoutes_Settings(t *testing.T) {
 	// Cleartext vault tokens must never reach the browser.
 	require.Len(t, resp.Settings.Vaults, 1)
 	assert.Empty(t, resp.Settings.Vaults[0].Token, "GET /api/admin/settings must mask vault tokens")
+	assert.Empty(t, resp.Settings.Admin.Password, "GET /api/admin/settings must not return the admin password hash")
 }
 
 func TestRegisterAdminAPIRoutes_Settings_MaskedPutPreservesToken(t *testing.T) {
@@ -1185,9 +1299,16 @@ func TestMergeVaultTokens_AddressBinding(t *testing.T) {
 			wantToken: "new-token",
 		},
 		{
-			name:     "brand-new vault with blank token is allowed",
+			name:     "brand-new vault with blank token is rejected",
 			incoming: config.VaultInstance{ID: "vault9", Address: "https://new-host:8200", Token: ""},
 			existing: existing,
+			wantErr:  true,
+		},
+		{
+			name:     "brand-new vault with masked token is rejected",
+			incoming: config.VaultInstance{ID: "vault9", Address: "https://new-host:8200", Token: "***"},
+			existing: existing,
+			wantErr:  true,
 		},
 	}
 	for _, tt := range tests {
