@@ -35,6 +35,11 @@ var validSerial = regexp.MustCompile(`^[0-9A-Fa-f]{1,64}(?:[:-][0-9A-Fa-f]{1,64}
 // ErrInvalidSerial is returned for a serial that must never reach a Vault path.
 var ErrInvalidSerial = errors.New("invalid certificate serial")
 
+// errUnparsableCertificate marks a serial whose stored PEM can never be decoded.
+// Vault PKI PEMs are immutable, so such a serial is not a transient skip and
+// must not keep the inventory from being cached.
+var errUnparsableCertificate = errors.New("unparsable certificate PEM")
+
 // certReadPath is the only place a serial is joined into a Vault path. Vault's
 // client collapses ".." segments, so the check lives here to cover every caller.
 func certReadPath(mount, serial string) (string, error) {
@@ -380,9 +385,10 @@ func (c *realClient) listCertificates(ctx context.Context) ([]certs.Certificate,
 		return allCertificates[leftIndex].CommonName < allCertificates[rightIndex].CommonName
 	})
 
-	// Only a complete inventory is cached: a partial one would hide certificates
-	// (and their expiry alerts) for the whole TTL. Partial results are still
-	// returned so the caller sees what was reachable.
+	// Only a complete inventory is cached: a transiently unreadable serial would
+	// hide its certificate (and expiry alerts) for the whole TTL. Unparsable
+	// serials are permanent and not counted as skipped, so they do not block
+	// caching. Partial results are still returned so the caller sees what was reachable.
 	if listedMounts < len(c.mounts) || skippedCertificates > 0 {
 		logger.Get().Warn().
 			Str("vault_addr", c.addr).
@@ -457,9 +463,11 @@ fetch:
 					Str("serial", s).
 					Err(err).
 					Msg("failed to read certificate, skipping")
-				mu.Lock()
-				skipped++
-				mu.Unlock()
+				if !errors.Is(err, errUnparsableCertificate) {
+					mu.Lock()
+					skipped++
+					mu.Unlock()
+				}
 				return
 			}
 			if revokedSet[s] {
@@ -529,12 +537,12 @@ func (c *realClient) readCertificateFromMount(ctx context.Context, mount, serial
 
 	block, _ := pem.Decode([]byte(certificatePEM))
 	if block == nil {
-		return certs.Certificate{}, fmt.Errorf("failed to decode PEM for certificate %s in mount %s", serial, mount)
+		return certs.Certificate{}, fmt.Errorf("%w: failed to decode PEM for certificate %s in mount %s", errUnparsableCertificate, serial, mount)
 	}
 
 	x509Certificate, parseError := x509.ParseCertificate(block.Bytes)
 	if parseError != nil {
-		return certs.Certificate{}, fmt.Errorf(errParseCertificate, serial, mount, parseError)
+		return certs.Certificate{}, fmt.Errorf("%w: "+errParseCertificate, errUnparsableCertificate, serial, mount, parseError)
 	}
 
 	subjectAlternativeNames := buildSANs(x509Certificate)
