@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -875,6 +876,47 @@ func TestAdminSessionStore_LoginFromJSON_SuccessResetsFailures(t *testing.T) {
 	success, msg = attemptLogin(t, store, "wrongpassword")
 	assert.False(t, success)
 	assert.Equal(t, "Too many attempts", msg)
+}
+
+// A wrong password reaches verify only when its reservation succeeds, so "Invalid credentials"
+// responses count verify calls.
+func TestAdminSessionStore_LoginFromJSON_ConcurrentBurstCapped(t *testing.T) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("testpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+	store := newAdminSessionStore(string(hashedPassword), false, false)
+
+	const attempts = 50
+	bodyBytes, err := json.Marshal(adminLoginRequest{Username: "admin", Password: "wrongpassword"})
+	require.NoError(t, err)
+
+	messages := make([]string, attempts)
+	var wg sync.WaitGroup
+	for i := range attempts {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			body := adminLoginRequest{Username: "admin", Password: "wrongpassword"}
+			req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewBuffer(bodyBytes))
+			req.RemoteAddr = "192.168.1.1:12345"
+			_, messages[i] = store.loginFromJSON(httptest.NewRecorder(), req, body)
+		}()
+	}
+	wg.Wait()
+
+	verifyCalls, refused := 0, 0
+	for _, msg := range messages {
+		switch msg {
+		case "Invalid credentials":
+			verifyCalls++
+		case "Too many attempts":
+			refused++
+		default:
+			t.Errorf("unexpected message %q", msg)
+		}
+	}
+	maxAttempts := store.limiter.maxAttempts
+	assert.Equal(t, maxAttempts, verifyCalls, "only maxAttempts wrong passwords may reach verify")
+	assert.Equal(t, attempts-maxAttempts, refused)
 }
 
 func TestRegisterAdminAPIRoutes_Docs(t *testing.T) {

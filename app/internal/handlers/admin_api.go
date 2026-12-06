@@ -72,12 +72,11 @@ func writeJSONError(w http.ResponseWriter, status int, message string) {
 }
 
 func (s *adminSessionStore) loginFromJSON(w http.ResponseWriter, r *http.Request, body adminLoginRequest) (bool, string) {
-	if s.loginBlocked(r) {
+	if !s.allowLoginAttempt(r) {
 		return false, "Too many attempts"
 	}
 	username := strings.TrimSpace(body.Username)
 	if !s.verify(username, body.Password) {
-		s.recordLoginFailure(r)
 		return false, "Invalid credentials"
 	}
 	s.clearLoginFailures(r)

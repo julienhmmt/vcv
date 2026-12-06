@@ -73,10 +73,11 @@ func newAdminLoginLimiter(maxAttempts int, window time.Duration) *adminLoginLimi
 // adminLoginLimiterMaxEntries caps the limiter map so spoofed or rotating keys cannot grow it forever.
 const adminLoginLimiterMaxEntries = 10000
 
+// allow reserves one login attempt for key. It refuses once the window already holds maxAttempts,
+// and counts the attempt under the mutex before the caller verifies the password, so a concurrent
+// burst cannot get more than maxAttempts attempts through.
 func (l *adminLoginLimiter) allow(now time.Time, key string) bool {
-	if key == "" {
-		key = "unknown"
-	}
+	key = limiterKey(key)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if _, known := l.entries[key]; !known {
@@ -86,41 +87,15 @@ func (l *adminLoginLimiter) allow(now time.Time, key string) bool {
 	if entry.resetAt.IsZero() || now.After(entry.resetAt) {
 		entry = adminLoginLimiterEntry{count: 0, resetAt: now.Add(l.window)}
 	}
-	entry.count++
-	l.entries[key] = entry
-	return entry.count <= l.maxAttempts
-}
-
-// blocked reports whether key has already used up its failed attempts in the current window.
-// It does not count the attempt; only recordFailure does.
-func (l *adminLoginLimiter) blocked(now time.Time, key string) bool {
-	key = limiterKey(key)
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	entry, known := l.entries[key]
-	if !known || now.After(entry.resetAt) {
+	if entry.count >= l.maxAttempts {
 		return false
 	}
-	return entry.count >= l.maxAttempts
-}
-
-// recordFailure counts one failed login for key.
-func (l *adminLoginLimiter) recordFailure(now time.Time, key string) {
-	key = limiterKey(key)
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if _, known := l.entries[key]; !known {
-		l.makeRoom(now)
-	}
-	entry := l.entries[key]
-	if entry.resetAt.IsZero() || now.After(entry.resetAt) {
-		entry = adminLoginLimiterEntry{count: 0, resetAt: now.Add(l.window)}
-	}
 	entry.count++
 	l.entries[key] = entry
+	return true
 }
 
-// reset clears key's failures after a successful login.
+// reset clears key's count after a successful login; the deleted reservation acts as a refund.
 func (l *adminLoginLimiter) reset(key string) {
 	key = limiterKey(key)
 	l.mu.Lock()
@@ -162,19 +137,6 @@ func (s *adminSessionStore) allowLoginAttempt(r *http.Request) bool {
 		return true
 	}
 	return s.limiter.allow(time.Now(), httputil.ClientIP(r, s.trustProxy))
-}
-
-func (s *adminSessionStore) loginBlocked(r *http.Request) bool {
-	if s.limiter == nil {
-		return false
-	}
-	return s.limiter.blocked(time.Now(), httputil.ClientIP(r, s.trustProxy))
-}
-
-func (s *adminSessionStore) recordLoginFailure(r *http.Request) {
-	if s.limiter != nil {
-		s.limiter.recordFailure(time.Now(), httputil.ClientIP(r, s.trustProxy))
-	}
 }
 
 func (s *adminSessionStore) clearLoginFailures(r *http.Request) {
