@@ -15,6 +15,7 @@
         ]
       }
     ],
+    "at-rule-prelude-no-invalid": null,
     "lightness-notation": null,
     "hue-degree-notation": null,
     "no-descending-specificity": null,
