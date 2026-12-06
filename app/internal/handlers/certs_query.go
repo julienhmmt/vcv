@@ -42,7 +42,7 @@ type certsQuery struct {
 // parseCertsQuery parses and validates the list query, failing fast with a
 // client-facing message on invalid values.
 func parseCertsQuery(query url.Values) (certsQuery, error) {
-	parsed := certsQuery{certType: "all", ascending: true, page: 1, pageSize: -1, minDays: -1, maxDays: -1}
+	parsed := certsQuery{certType: "all", ascending: true, page: 1, pageSize: maxCertsPageSize, minDays: -1, maxDays: -1}
 	if raw := strings.TrimSpace(query.Get("search")); raw != "" {
 		parsed.search = strings.ToLower(raw)
 	}

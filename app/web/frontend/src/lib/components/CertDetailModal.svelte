@@ -11,7 +11,7 @@
   import { ScrollArea } from '$lib/components/ui/scroll-area'
   import { Skeleton } from '$lib/components/ui/skeleton'
   import { api, ApiError } from '$lib/api'
-  import { certStatus, daysUntilExpiry, statusBadgeClass, parseCertID, DEFAULT_THRESHOLDS } from '$lib/utils/cert-status'
+  import { certStatus, calendarDaysUntilExpiry, statusBadgeClass, parseCertID, DEFAULT_THRESHOLDS } from '$lib/utils/cert-status'
   import { formatDate, formatTime } from '$lib/utils/cert-filter'
   import { copyToClipboard } from '$lib/utils/clipboard'
   import { getI18n } from '$lib/stores/i18n.svelte'
@@ -207,7 +207,7 @@
   }
 
   const status = $derived(cert ? certStatus(cert, thresholds) : 'valid')
-  const days = $derived(cert ? daysUntilExpiry(cert) : 0)
+  const days = $derived(cert ? calendarDaysUntilExpiry(cert) : 0)
   const expiryTone = $derived(cert ? tone(status) : 'ok')
   function validityPercent(createdAt: string, expiresAt: string, now = Date.now()): number {
     const start = new Date(createdAt).getTime()
@@ -258,7 +258,11 @@
               <div class="vcv-cd-badges">
                 <span class={statusBadgeClass(status)}>{statusLabels[status]}</span>
               </div>
-              {#if days > 0}
+              {#if !Number.isFinite(days)}
+                <strong class="vcv-cd-countdown vcv-cd-expiry-value-{expiryTone}">
+                  {i18n.t('expiryUnknown', 'Unknown')}
+                </strong>
+              {:else if days > 0}
                 <strong class="vcv-cd-countdown vcv-cd-expiry-value-{expiryTone}">
                   {i18n.t(days === 1 ? 'daysRemainingSingular' : 'daysRemaining', '{days} days remaining', { days })}
                 </strong>
@@ -331,7 +335,7 @@
                 <div class="vcv-cd-detail-row vcv-cd-detail-row-stack">
                   <span>{i18n.t('columnSan', 'SANs')}</span>
                   <div class="vcv-cd-san-list">
-                    {#each details.sans as san (san)}
+                    {#each details.sans as san, i (i)}
                       <span class="vcv-cd-san-chip"><code>{san}</code></span>
                     {/each}
                   </div>

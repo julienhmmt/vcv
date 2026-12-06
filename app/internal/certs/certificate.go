@@ -7,7 +7,6 @@ import (
 	"crypto/x509"
 	"math"
 	"strconv"
-	"strings"
 	"time"
 )
 
@@ -44,45 +43,6 @@ type DetailedCertificate struct {
 type PEMResponse struct {
 	SerialNumber string `json:"serialNumber"`
 	PEM          string `json:"pem"`
-}
-
-// IsExpired returns true if the certificate has expired
-func (c *Certificate) IsExpired() bool {
-	return time.Now().After(c.ExpiresAt)
-}
-
-// DaysUntilExpiry returns the number of days until the certificate expires
-func (c *Certificate) DaysUntilExpiry() int {
-	return int(time.Until(c.ExpiresAt).Hours() / 24)
-}
-
-// IsValidAt returns true if the certificate is valid at the given time
-func (c *Certificate) IsValidAt(t time.Time) bool {
-	return !c.Revoked && t.After(c.CreatedAt) && t.Before(c.ExpiresAt)
-}
-
-// HasSubject returns true if the certificate matches the given subject
-func (c *Certificate) HasSubject(subject string) bool {
-	if strings.EqualFold(c.CommonName, subject) {
-		return true
-	}
-	for _, san := range c.Sans {
-		if strings.EqualFold(san, subject) {
-			return true
-		}
-	}
-	return false
-}
-
-// GetStatus returns a human-readable status for the certificate
-func (c *Certificate) GetStatus() string {
-	if c.Revoked {
-		return "revoked"
-	}
-	if c.IsExpired() {
-		return "expired"
-	}
-	return "valid"
 }
 
 // Status values returned by StatusAt, matching the web UI tiers.

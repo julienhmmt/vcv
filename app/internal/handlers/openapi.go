@@ -43,7 +43,7 @@ func openAPIPaths() map[string]any {
 		"/api/certs": map[string]any{
 			"get": map[string]any{
 				"summary":     "List certificates",
-				"description": "Partial-success envelope: certificates plus per-vault errors. Supports search/filter/sort/pagination; without query params returns the full list. Response adds total, page, page_size, total_pages, and status counts.",
+				"description": "Partial-success envelope: certificates plus per-vault errors. Supports search/filter/sort/pagination; without page params returns the first 1000 items (use page_size=all for the full list). Response adds total, page, page_size, total_pages, and status counts.",
 				"parameters": []any{
 					map[string]any{"name": "mounts", "in": "query", "schema": map[string]any{"type": "string"}, "description": "Comma-separated PKI mounts to include."},
 					map[string]any{"name": "search", "in": "query", "schema": map[string]any{"type": "string"}, "description": "Case-insensitive substring over common name, serial, and SANs."},
