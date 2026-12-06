@@ -1,4 +1,5 @@
 import { api, ApiError } from '$lib/api'
+import type { I18nStore } from '$lib/stores/i18n.svelte'
 import type { StatusResponse } from '$lib/types'
 
 export interface StatusStore {
@@ -8,7 +9,7 @@ export interface StatusStore {
   refresh(): Promise<void>
 }
 
-export function createStatusStore(): StatusStore {
+export function createStatusStore(i18n: I18nStore): StatusStore {
   let status = $state<StatusResponse | null>(null)
   let loading = $state(false)
   let error = $state<string | null>(null)
@@ -25,7 +26,7 @@ export function createStatusStore(): StatusStore {
       status = next
     } catch (err: unknown) {
       if (gen !== refreshGen) return
-      error = err instanceof ApiError ? err.message : 'Failed to fetch status'
+      error = err instanceof ApiError ? err.message : i18n.t('statusLoadFailed', 'Failed to fetch status')
       status = null
     } finally {
       if (gen === refreshGen) loading = false

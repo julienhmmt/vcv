@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -36,8 +37,13 @@ func queryFixtureCerts(now time.Time) []certs.Certificate {
 
 func serveCertsQuery(t *testing.T, target string) (int, certsQueryEnvelope, []byte) {
 	t.Helper()
+	return serveCertsFixture(t, queryFixtureCerts(time.Now()), target)
+}
+
+func serveCertsFixture(t *testing.T, fixture []certs.Certificate, target string) (int, certsQueryEnvelope, []byte) {
+	t.Helper()
 	mockVault := new(vault.MockClient)
-	mockVault.On("ListCertificates", mock.Anything).Return(queryFixtureCerts(time.Now()), nil)
+	mockVault.On("ListCertificates", mock.Anything).Return(fixture, nil)
 	router := setupRouter(mockVault)
 
 	req := httptest.NewRequest(http.MethodGet, target, nil)
@@ -67,7 +73,7 @@ func TestListCertsQuery_Defaults(t *testing.T) {
 	assert.Len(t, got.Certificates, 5)
 	assert.Equal(t, 5, got.Total)
 	assert.Equal(t, 1, got.Page)
-	assert.Equal(t, 5, got.PageSize)
+	assert.Equal(t, 1000, got.PageSize)
 	assert.Equal(t, 1, got.TotalPages)
 	assert.Equal(t, map[string]int{
 		"valid": 1, "warning": 1, "critical": 1, "expired": 1, "revoked": 1, "total": 5,
@@ -214,6 +220,42 @@ func TestListCertsQuery_PageSizeAll(t *testing.T) {
 	assert.Len(t, got.Certificates, 5)
 	assert.Equal(t, 5, got.PageSize)
 	assert.Equal(t, 1, got.TotalPages)
+}
+
+func TestListCertsQuery_NoParamsCapsPageSize(t *testing.T) {
+	const pageCap = 1000 // mirrors maxCertsPageSize (package handlers, not visible here)
+	const inventorySize = pageCap + 500
+	large := make([]certs.Certificate, 0, inventorySize)
+	for i := range inventorySize {
+		large = append(large, certs.Certificate{
+			ID:           fmt.Sprintf("vault-a|pki:%d", i),
+			SerialNumber: fmt.Sprintf("%d", i),
+			CommonName:   fmt.Sprintf("host-%d.example.com", i),
+			CertType:     "machine",
+			ExpiresAt:    time.Now().Add(60 * 24 * time.Hour),
+		})
+	}
+
+	tests := []struct {
+		name          string
+		query         string
+		wantLen       int
+		wantPageSize  int
+		wantTotalPage int
+	}{
+		{name: "no params is capped", query: "", wantLen: pageCap, wantPageSize: pageCap, wantTotalPage: 2},
+		{name: "explicit all is uncapped", query: "?page_size=all", wantLen: inventorySize, wantPageSize: inventorySize, wantTotalPage: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			code, got, _ := serveCertsFixture(t, large, "/api/certs"+tt.query)
+			assert.Equal(t, http.StatusOK, code)
+			assert.Equal(t, inventorySize, got.Total)
+			assert.Len(t, got.Certificates, tt.wantLen)
+			assert.Equal(t, tt.wantPageSize, got.PageSize)
+			assert.Equal(t, tt.wantTotalPage, got.TotalPages)
+		})
+	}
 }
 
 func TestListCertsQuery_DaysRange(t *testing.T) {

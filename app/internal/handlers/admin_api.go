@@ -79,6 +79,7 @@ func (s *adminSessionStore) loginFromJSON(w http.ResponseWriter, r *http.Request
 	if !s.verify(username, body.Password) {
 		return false, "Invalid credentials"
 	}
+	s.clearLoginFailures(r)
 	token, err := s.createToken()
 	if err != nil {
 		return false, "Invalid credentials"

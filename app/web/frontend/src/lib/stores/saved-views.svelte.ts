@@ -1,5 +1,6 @@
 import type { CertStatus } from '$lib/types'
 import type { CertTypeFilter, SortDirection, SortKey } from '$lib/utils/cert-filter'
+import { VALID_SORT_KEY, VALID_STATUS } from '$lib/utils/url-state'
 
 const STORAGE_KEY = 'vcv-saved-views'
 const MAX_VIEWS = 10
@@ -25,7 +26,8 @@ export interface SavedView {
 
 export interface SavedViewsStore {
   readonly views: SavedView[]
-  save(name: string, snapshot: ViewSnapshot): void
+  /** Returns true when saving a new view pushed the oldest one out of the list. */
+  save(name: string, snapshot: ViewSnapshot): boolean
   remove(id: string): void
 }
 
@@ -35,9 +37,10 @@ function isSnapshot(value: unknown): value is ViewSnapshot {
   return (
     typeof snapshot.search === 'string' &&
     Array.isArray(snapshot.statusFilters) &&
+    snapshot.statusFilters.every((status) => VALID_STATUS.has(status)) &&
     typeof snapshot.certTypeFilter === 'string' &&
     (snapshot.mountFilter === null || Array.isArray(snapshot.mountFilter)) &&
-    typeof snapshot.sortKey === 'string' &&
+    VALID_SORT_KEY.has(snapshot.sortKey as SortKey) &&
     typeof snapshot.sortDir === 'string' &&
     (typeof snapshot.pageSize === 'number' || snapshot.pageSize === 'all') &&
     (snapshot.minDays === null || typeof snapshot.minDays === 'number') &&
@@ -83,17 +86,20 @@ function newId(): string {
 export function createSavedViewsStore(): SavedViewsStore {
   let views = $state<SavedView[]>(readStoredViews())
 
-  function save(name: string, snapshot: ViewSnapshot): void {
+  function save(name: string, snapshot: ViewSnapshot): boolean {
     const trimmed = name.trim()
-    if (!trimmed) return
+    if (!trimmed) return false
     const existing = views.find((view) => view.name === trimmed)
+    let evicted = false
     if (existing) {
       views = views.map((view) => (view.id === existing.id ? { ...view, snapshot } : view))
     } else {
       const next = [...views, { id: newId(), name: trimmed, snapshot }]
+      evicted = next.length > MAX_VIEWS
       views = next.slice(-MAX_VIEWS)
     }
     persistViews(views)
+    return evicted
   }
 
   function remove(id: string): void {

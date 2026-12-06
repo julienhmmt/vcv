@@ -11,6 +11,22 @@ export function daysUntilExpiry(cert: Certificate, now: Date = new Date()): numb
   return Math.floor((expires - now.getTime()) / (1000 * 60 * 60 * 24))
 }
 
+/** UTC midnight of the calendar day containing `date` (same zone formatDate uses). */
+function utcDayStart(date: Date): number {
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
+}
+
+/**
+ * Display-only day count for labels and countdowns: UTC calendar-day difference, so
+ * "Expires today" and "1d" match the date shown. Expired or unknown expiry keeps the
+ * elapsed-floor value. Tiers and filters must keep using daysUntilExpiry (matches the server).
+ */
+export function calendarDaysUntilExpiry(cert: Certificate, now: Date = new Date()): number {
+  const elapsed = daysUntilExpiry(cert, now)
+  if (Number.isNaN(elapsed) || elapsed < 0) return elapsed
+  return (utcDayStart(new Date(cert.expiresAt)) - utcDayStart(now)) / (1000 * 60 * 60 * 24)
+}
+
 export function certStatus(
   cert: Certificate,
   thresholds: ExpirationThresholds = DEFAULT_THRESHOLDS,

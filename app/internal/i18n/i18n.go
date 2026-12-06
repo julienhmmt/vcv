@@ -30,6 +30,7 @@ type Messages struct {
 	SavedViewsButton            string `json:"savedViewsButton"`
 	SavedViewsDelete            string `json:"savedViewsDelete"`
 	SavedViewsEmpty             string `json:"savedViewsEmpty"`
+	SavedViewsEvicted           string `json:"savedViewsEvicted"`
 	SavedViewsNamePlaceholder   string `json:"savedViewsNamePlaceholder"`
 	SavedViewsSave              string `json:"savedViewsSave"`
 	SavedViewsSaved             string `json:"savedViewsSaved"`
@@ -68,6 +69,7 @@ type Messages struct {
 	ExpiredDays                 string `json:"expiredDays"`
 	ExpiredDaysSingular         string `json:"expiredDaysSingular"`
 	ExpiringToday               string `json:"expiringToday"`
+	ExpiryUnknown               string `json:"expiryUnknown"`
 	DeselectAll                 string `json:"deselectAll"`
 	DownloadPEMSuccess          string `json:"downloadPEMSuccess"`
 	AdminDocsTitle              string `json:"adminDocsTitle"`
@@ -97,6 +99,8 @@ type Messages struct {
 	LabelPKI                    string `json:"labelPki"`
 	LoadDetailsNetworkError     string `json:"loadDetailsNetworkError"`
 	LoadNetworkError            string `json:"loadNetworkError"`
+	StatusLoadFailed            string `json:"statusLoadFailed"`
+	ConfigLoadFailed            string `json:"configLoadFailed"`
 	LoadSuccess                 string `json:"loadSuccess"`
 	ModalVaultStatusTitle       string `json:"modalVaultStatusTitle"`
 	MountSearchPlaceholder      string `json:"mountSearchPlaceholder"`
@@ -323,6 +327,7 @@ var englishMessages = Messages{
 	SavedViewsButton:               "Views",
 	SavedViewsDelete:               "Delete view",
 	SavedViewsEmpty:                "No saved views yet. Save the current filters to reuse them later.",
+	SavedViewsEvicted:              "Saved view limit reached: the oldest view was removed.",
 	SavedViewsNamePlaceholder:      "View name",
 	SavedViewsSave:                 "Save current view",
 	SavedViewsSaved:                "View saved",
@@ -361,6 +366,7 @@ var englishMessages = Messages{
 	ExpiredDays:                    "Expired {{days}} days ago",
 	ExpiredDaysSingular:            "Expired {{days}} day ago",
 	ExpiringToday:                  "Expires today",
+	ExpiryUnknown:                  "Unknown",
 	DeselectAll:                    "Deselect all",
 	DownloadPEMSuccess:             "Certificate PEM downloaded successfully",
 	AdminDocsTitle:                 "Admin documentation",
@@ -391,6 +397,8 @@ var englishMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Network error loading certificate details. Please try again.",
 	LoadNetworkError:               "Network error loading certificates. Please try again.",
+	StatusLoadFailed:               "Failed to fetch status",
+	ConfigLoadFailed:               "Failed to fetch config",
 	LoadSuccess:                    "Certificates loaded successfully",
 	ModalVaultStatusTitle:          "Vault status",
 	MountSearchPlaceholder:         "Search vaults or PKI engines...",
@@ -587,6 +595,7 @@ var frenchMessages = Messages{
 	SavedViewsButton:               "Vues",
 	SavedViewsDelete:               "Supprimer la vue",
 	SavedViewsEmpty:                "Aucune vue enregistrée. Enregistrez les filtres actuels pour les réutiliser.",
+	SavedViewsEvicted:              "Limite de vues atteinte : la vue la plus ancienne a été supprimée.",
 	SavedViewsNamePlaceholder:      "Nom de la vue",
 	SavedViewsSave:                 "Enregistrer la vue actuelle",
 	SavedViewsSaved:                "Vue enregistrée",
@@ -625,6 +634,7 @@ var frenchMessages = Messages{
 	ExpiredDays:                    "Expiré il y a {{days}} jours",
 	ExpiredDaysSingular:            "Expiré il y a {{days}} jour",
 	ExpiringToday:                  "Expire aujourd'hui",
+	ExpiryUnknown:                  "Inconnu",
 	DeselectAll:                    "Tout désélectionner",
 	DownloadPEMSuccess:             "Certificat PEM téléchargé avec succès",
 	AdminDocsTitle:                 "Documentation admin",
@@ -655,6 +665,8 @@ var frenchMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Erreur réseau lors du chargement des détails du certificat. Veuillez réessayer.",
 	LoadNetworkError:               "Erreur réseau lors du chargement des certificats. Veuillez réessayer.",
+	StatusLoadFailed:               "Échec du chargement de l'état",
+	ConfigLoadFailed:               "Échec du chargement de la configuration",
 	LoadSuccess:                    "Certificats chargés avec succès",
 	ModalVaultStatusTitle:          "Statut Vaults",
 	MountSearchPlaceholder:         "Rechercher des vaults ou moteurs PKI...",
@@ -851,6 +863,7 @@ var spanishMessages = Messages{
 	SavedViewsButton:               "Vistas",
 	SavedViewsDelete:               "Eliminar vista",
 	SavedViewsEmpty:                "Aún no hay vistas guardadas. Guarda los filtros actuales para reutilizarlos.",
+	SavedViewsEvicted:              "Límite de vistas guardadas alcanzado: se eliminó la vista más antigua.",
 	SavedViewsNamePlaceholder:      "Nombre de la vista",
 	SavedViewsSave:                 "Guardar vista actual",
 	SavedViewsSaved:                "Vista guardada",
@@ -889,6 +902,7 @@ var spanishMessages = Messages{
 	ExpiredDays:                    "Vencido hace {{days}} días",
 	ExpiredDaysSingular:            "Vencido hace {{days}} día",
 	ExpiringToday:                  "Vence hoy",
+	ExpiryUnknown:                  "Desconocido",
 	DeselectAll:                    "Deseleccionar todo",
 	DownloadPEMSuccess:             "Certificado PEM descargado exitosamente",
 	AdminDocsTitle:                 "Documentación admin",
@@ -919,6 +933,8 @@ var spanishMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Error de red al cargar los detalles del certificado. Por favor intente nuevamente.",
 	LoadNetworkError:               "Error de red al cargar los certificados. Por favor intente nuevamente.",
+	StatusLoadFailed:               "No se pudo cargar el estado",
+	ConfigLoadFailed:               "No se pudo cargar la configuración",
 	LoadSuccess:                    "Certificados cargados exitosamente",
 	ModalVaultStatusTitle:          "Estado Vault",
 	MountSearchPlaceholder:         "Buscar vaults o motores PKI...",
@@ -1115,6 +1131,7 @@ var germanMessages = Messages{
 	SavedViewsButton:               "Ansichten",
 	SavedViewsDelete:               "Ansicht löschen",
 	SavedViewsEmpty:                "Noch keine Ansichten gespeichert. Speichere die aktuellen Filter zur Wiederverwendung.",
+	SavedViewsEvicted:              "Limite gespeicherter Ansichten erreicht: Die älteste Ansicht wurde entfernt.",
 	SavedViewsNamePlaceholder:      "Name der Ansicht",
 	SavedViewsSave:                 "Aktuelle Ansicht speichern",
 	SavedViewsSaved:                "Ansicht gespeichert",
@@ -1153,6 +1170,7 @@ var germanMessages = Messages{
 	ExpiredDays:                    "Vor {{days}} Tagen abgelaufen",
 	ExpiredDaysSingular:            "Vor {{days}} Tag abgelaufen",
 	ExpiringToday:                  "Läuft heute ab",
+	ExpiryUnknown:                  "Unbekannt",
 	DeselectAll:                    "Alle abwählen",
 	DownloadPEMSuccess:             "Zertifikat-PEM erfolgreich heruntergeladen",
 	AdminDocsTitle:                 "Admin-dokumentation",
@@ -1183,6 +1201,8 @@ var germanMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Netzwerkfehler beim Laden der Zertifikatsdetails. Bitte versuchen Sie es erneut.",
 	LoadNetworkError:               "Netzwerkfehler beim Laden der Zertifikate. Bitte versuchen Sie es erneut.",
+	StatusLoadFailed:               "Status konnte nicht geladen werden",
+	ConfigLoadFailed:               "Konfiguration konnte nicht geladen werden",
 	LoadSuccess:                    "Zertifikate erfolgreich geladen",
 	ModalVaultStatusTitle:          "Vault-Status",
 	MountSearchPlaceholder:         "Vaults oder PKI-Motoren suchen...",
@@ -1379,6 +1399,7 @@ var italianMessages = Messages{
 	SavedViewsButton:               "Viste",
 	SavedViewsDelete:               "Elimina vista",
 	SavedViewsEmpty:                "Nessuna vista salvata. Salva i filtri attuali per riutilizzarli.",
+	SavedViewsEvicted:              "Limite di viste salvate raggiunto: la vista più vecchia è stata rimossa.",
 	SavedViewsNamePlaceholder:      "Nome della vista",
 	SavedViewsSave:                 "Salva vista attuale",
 	SavedViewsSaved:                "Vista salvata",
@@ -1417,6 +1438,7 @@ var italianMessages = Messages{
 	ExpiredDays:                    "Scaduto {{days}} giorni fa",
 	ExpiredDaysSingular:            "Scaduto {{days}} giorno fa",
 	ExpiringToday:                  "Scade oggi",
+	ExpiryUnknown:                  "Sconosciuto",
 	DeselectAll:                    "Deseleziona tutto",
 	DownloadPEMSuccess:             "Certificato PEM scaricato con successo",
 	AdminDocsTitle:                 "Documentazione admin",
@@ -1447,6 +1469,8 @@ var italianMessages = Messages{
 	LabelPKI:                       "PKI",
 	LoadDetailsNetworkError:        "Errore di rete durante il caricamento dei dettagli del certificato. Riprova.",
 	LoadNetworkError:               "Errore di rete durante il caricamento dei certificati. Riprova.",
+	StatusLoadFailed:               "Impossibile caricare lo stato",
+	ConfigLoadFailed:               "Impossibile caricare la configurazione",
 	LoadSuccess:                    "Certificati caricati correttamente",
 	ModalVaultStatusTitle:          "Stato Vault",
 	MountSearchPlaceholder:         "Cerca vaults o motori PKI...",

@@ -15,6 +15,22 @@ func TestMessagesForLanguage(t *testing.T) {
 	}
 }
 
+func TestStatusAndConfigLoadFailedTranslated(t *testing.T) {
+	languages := []Language{LanguageEnglish, LanguageFrench, LanguageGerman, LanguageItalian, LanguageSpanish}
+	for _, lang := range languages {
+		msgs := MessagesForLanguage(lang)
+		if msgs.StatusLoadFailed == "" {
+			t.Errorf("%s: StatusLoadFailed is empty", lang)
+		}
+		if msgs.ConfigLoadFailed == "" {
+			t.Errorf("%s: ConfigLoadFailed is empty", lang)
+		}
+	}
+	if MessagesForLanguage(LanguageFrench).StatusLoadFailed == englishMessages.StatusLoadFailed {
+		t.Errorf("expected a French StatusLoadFailed translation")
+	}
+}
+
 func TestFromAcceptLanguage(t *testing.T) {
 	tests := []struct {
 		header   string
