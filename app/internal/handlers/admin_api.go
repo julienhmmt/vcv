@@ -471,7 +471,8 @@ func restoreVaultToken(v *config.VaultInstance, stored map[string]config.VaultIn
 	}
 	prior, ok := stored[lookupKey]
 	if !ok {
-		return nil
+		// Nothing to restore: a mask would be persisted as the real token.
+		return fmt.Errorf("vault %q: %w: a new vault needs a token", v.ID, vcverrors.ErrInvalidToken)
 	}
 	if prior.Token != "" && vaultConnectionChanged(*v, prior) {
 		return fmt.Errorf("vault %q: %w: enter the token again when the address or TLS settings change", v.ID, vcverrors.ErrInvalidToken)
