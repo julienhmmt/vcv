@@ -96,6 +96,18 @@ const scrapeListTimeout = 60 * time.Second
 // budget as /api/status).
 const scrapeCheckTimeout = 5 * time.Second
 
+// scrapeConnectionCacheTTL reuses Vault connection checks across scrapes so a
+// rate-limit-exempt /metrics endpoint cannot fan out to every vault per request.
+const scrapeConnectionCacheTTL = 5 * time.Second
+
+// connectionSnapshot is one round of Vault connection checks. Its slice is
+// shared by every scrape inside the TTL and must not be mutated.
+type connectionSnapshot struct {
+	at         time.Time
+	overallErr error
+	statuses   []vault.InstanceStatus
+}
+
 // perCertificateCardinalityWarnThreshold logs an extra warn when inventory size exceeds this while per_certificate is on.
 const perCertificateCardinalityWarnThreshold = 500
 
@@ -145,6 +157,8 @@ type certificateCollector struct {
 	now                func() time.Time
 	listTimeout        time.Duration
 	checkTimeout       time.Duration
+	connMu             sync.Mutex
+	connSnap           *connectionSnapshot
 }
 
 // NewCertificateCollector returns a Prometheus collector exposing certificate inventory and expiry status.
@@ -296,6 +310,39 @@ func (collector *certificateCollector) listCertificatesWithVaultResults(ctx cont
 // emitVaultConnectionMetrics runs the overall and per-vault connection checks
 // concurrently under one deadline, so a hung Vault cannot stall the scrape.
 func (collector *certificateCollector) emitVaultConnectionMetrics(ch chan<- prometheus.Metric) {
+	snapshot := collector.connectionSnapshot()
+	connectedOverall := 1.0
+	if snapshot.overallErr != nil {
+		connectedOverall = 0.0
+	}
+	ch <- prometheus.MustNewConstMetric(vaultConnectedDesc, prometheus.GaugeValue, connectedOverall, allLabelValue)
+	for _, status := range snapshot.statuses {
+		connected := 0.0
+		if status.Connected {
+			connected = 1.0
+		}
+		ch <- prometheus.MustNewConstMetric(vaultConnectedDesc, prometheus.GaugeValue, connected, status.ID)
+	}
+}
+
+// connectionSnapshot returns the cached connection checks while they are
+// younger than scrapeConnectionCacheTTL. The lock also single-flights
+// concurrent scrapes so they share one round of checks.
+func (collector *certificateCollector) connectionSnapshot() connectionSnapshot {
+	collector.connMu.Lock()
+	defer collector.connMu.Unlock()
+	now := collector.now()
+	if collector.connSnap != nil && now.Sub(collector.connSnap.at) < scrapeConnectionCacheTTL {
+		return *collector.connSnap
+	}
+	snapshot := collector.checkVaultConnections(now)
+	collector.connSnap = &snapshot
+	return snapshot
+}
+
+// checkVaultConnections runs the overall and per-vault connection checks
+// concurrently under one deadline, so a hung Vault cannot stall the scrape.
+func (collector *certificateCollector) checkVaultConnections(now time.Time) connectionSnapshot {
 	ctx, cancel := context.WithTimeout(context.Background(), collector.checkTimeout)
 	defer cancel()
 	vaultIDs := make([]string, 0, len(collector.statusClients))
@@ -310,19 +357,7 @@ func (collector *certificateCollector) emitVaultConnectionMetrics(ch chan<- prom
 	overallErr := make(chan error, 1)
 	go func() { overallErr <- collector.vaultClient.CheckConnection(ctx) }()
 	statuses := vault.CheckInstances(ctx, vaultIDs, collector.statusClients, 0)
-
-	connectedOverall := 1.0
-	if err := <-overallErr; err != nil {
-		connectedOverall = 0.0
-	}
-	ch <- prometheus.MustNewConstMetric(vaultConnectedDesc, prometheus.GaugeValue, connectedOverall, allLabelValue)
-	for _, status := range statuses {
-		connected := 0.0
-		if status.Connected {
-			connected = 1.0
-		}
-		ch <- prometheus.MustNewConstMetric(vaultConnectedDesc, prometheus.GaugeValue, connected, status.ID)
-	}
+	return connectionSnapshot{at: now, overallErr: <-overallErr, statuses: statuses}
 }
 
 func (collector *certificateCollector) countStatuses(certificates []certs.Certificate, now time.Time) (int, int, int) {
