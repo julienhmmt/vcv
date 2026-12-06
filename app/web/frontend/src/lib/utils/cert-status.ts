@@ -5,10 +5,24 @@ export const DEFAULT_THRESHOLDS: ExpirationThresholds = {
   warning: 30,
 }
 
+const MS_PER_DAY = 1000 * 60 * 60 * 24
+
+/** UTC midnight of the calendar day containing `date` (same zone formatDate uses). */
+function utcDayStart(date: Date): number {
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
+}
+
+/**
+ * Whole calendar days (UTC) until expiry. Already-expired certs keep the elapsed-time
+ * count so an expiry earlier today still reads as expired, not "expires today".
+ */
 export function daysUntilExpiry(cert: Certificate, now: Date = new Date()): number {
-  const expires = new Date(cert.expiresAt).getTime()
-  if (!Number.isFinite(expires)) return Number.NaN
-  return Math.floor((expires - now.getTime()) / (1000 * 60 * 60 * 24))
+  const expires = new Date(cert.expiresAt)
+  if (!Number.isFinite(expires.getTime())) return Number.NaN
+  if (expires.getTime() <= now.getTime()) {
+    return Math.floor((expires.getTime() - now.getTime()) / MS_PER_DAY)
+  }
+  return (utcDayStart(expires) - utcDayStart(now)) / MS_PER_DAY
 }
 
 export function certStatus(

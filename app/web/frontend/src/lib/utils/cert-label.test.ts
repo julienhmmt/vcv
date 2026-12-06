@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { certDisplayName, certExpiryLabel, type TranslateFn } from '$lib/utils/cert-label'
 import type { Certificate } from '$lib/types'
 
@@ -50,16 +50,31 @@ describe('certDisplayName', () => {
 })
 
 describe('certExpiryLabel', () => {
-  const cases: { name: string; expiresAt: string; expected: string }[] = [
-    { name: 'compact days ahead while valid', expiresAt: expiresInDays(5.5), expected: '5d' },
-    { name: 'descriptive when expiring today', expiresAt: expiresInDays(0.5), expected: 'Expires today' },
-    { name: 'singular when expired one day ago', expiresAt: expiresInDays(-0.5), expected: 'Expired 1 day ago' },
-    { name: 'plural when expired several days ago', expiresAt: expiresInDays(-4.5), expected: 'Expired 5 days ago' },
+  // Pin the clock to UTC midnight so the fractional-day offsets below land on the calendar days named in each case.
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-06-17T00:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows 1d, not Expires today, for the 23:00Z to next-day 22:00Z case', () => {
+    vi.setSystemTime(new Date('2026-12-06T23:00:00Z'))
+    expect(certExpiryLabel(cert({ expiresAt: '2026-12-07T22:00:00Z' }), en)).toBe('1d')
+  })
+
+  const cases: { name: string; offsetDays: number; expected: string }[] = [
+    { name: 'compact days ahead while valid', offsetDays: 5.5, expected: '5d' },
+    { name: 'descriptive when expiring today', offsetDays: 0.5, expected: 'Expires today' },
+    { name: 'singular when expired one day ago', offsetDays: -0.5, expected: 'Expired 1 day ago' },
+    { name: 'plural when expired several days ago', offsetDays: -4.5, expected: 'Expired 5 days ago' },
   ]
 
-  for (const { name, expiresAt, expected } of cases) {
+  for (const { name, offsetDays, expected } of cases) {
     it(name, () => {
-      expect(certExpiryLabel(cert({ expiresAt }), en)).toBe(expected)
+      expect(certExpiryLabel(cert({ expiresAt: expiresInDays(offsetDays) }), en)).toBe(expected)
     })
   }
 

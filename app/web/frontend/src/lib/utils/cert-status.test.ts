@@ -28,6 +28,18 @@ describe('daysUntilExpiry', () => {
     expect(daysUntilExpiry(cert('2026-06-27T00:00:00Z'), NOW)).toBe(10)
     expect(daysUntilExpiry(cert('2026-06-16T00:00:00Z'), NOW)).toBe(-1)
   })
+
+  it('counts calendar days in UTC, not elapsed 24h periods', () => {
+    // 23:00Z on 12-06 to 22:00Z on 12-07 is 23h, but the expiry date is tomorrow.
+    const late = new Date('2026-12-06T23:00:00Z')
+    expect(daysUntilExpiry(cert('2026-12-07T22:00:00Z'), late)).toBe(1)
+  })
+
+  it('keeps an expiry earlier the same day as expired, not expiring today', () => {
+    const afternoon = new Date('2026-12-06T23:00:00Z')
+    expect(daysUntilExpiry(cert('2026-12-06T10:00:00Z'), afternoon)).toBe(-1)
+    expect(certStatus(cert('2026-12-06T10:00:00Z'), undefined, afternoon)).toBe('expired')
+  })
 })
 
 describe('certStatus', () => {
