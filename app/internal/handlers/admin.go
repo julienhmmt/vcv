@@ -59,7 +59,11 @@ type adminLoginLimiter struct {
 	maxAttempts int
 	window      time.Duration
 	entries     map[string]adminLoginLimiterEntry
+	lastPrune   time.Time
 }
+
+// adminLoginLimiterPruneInterval bounds how often the full expiry scan runs under the lock.
+const adminLoginLimiterPruneInterval = time.Second
 
 type adminLoginLimiterEntry struct {
 	count   int
@@ -73,10 +77,11 @@ func newAdminLoginLimiter(maxAttempts int, window time.Duration) *adminLoginLimi
 // adminLoginLimiterMaxEntries caps the limiter map so spoofed or rotating keys cannot grow it forever.
 const adminLoginLimiterMaxEntries = 10000
 
+// allow reserves one login attempt for key. It refuses once the window already holds maxAttempts,
+// and counts the attempt under the mutex before the caller verifies the password, so a concurrent
+// burst cannot get more than maxAttempts attempts through.
 func (l *adminLoginLimiter) allow(now time.Time, key string) bool {
-	if key == "" {
-		key = "unknown"
-	}
+	key = limiterKey(key)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if _, known := l.entries[key]; !known {
@@ -86,18 +91,39 @@ func (l *adminLoginLimiter) allow(now time.Time, key string) bool {
 	if entry.resetAt.IsZero() || now.After(entry.resetAt) {
 		entry = adminLoginLimiterEntry{count: 0, resetAt: now.Add(l.window)}
 	}
+	if entry.count >= l.maxAttempts {
+		return false
+	}
 	entry.count++
 	l.entries[key] = entry
-	return entry.count <= l.maxAttempts
+	return true
+}
+
+// reset clears key's count after a successful login; the deleted reservation acts as a refund.
+func (l *adminLoginLimiter) reset(key string) {
+	key = limiterKey(key)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	delete(l.entries, key)
+}
+
+func limiterKey(key string) string {
+	if key == "" {
+		return "unknown"
+	}
+	return key
 }
 
 // makeRoom drops expired entries and, if still at the cap, evicts the least-recent one.
 // Caller must hold l.mu.
 // shortcut: linear scan for the oldest entry on each insert while full, fine at the 10k cap; upgrade to an LRU list if the cap grows.
 func (l *adminLoginLimiter) makeRoom(now time.Time) {
-	for key, entry := range l.entries {
-		if now.After(entry.resetAt) {
-			delete(l.entries, key)
+	if now.Sub(l.lastPrune) >= adminLoginLimiterPruneInterval {
+		l.lastPrune = now
+		for key, entry := range l.entries {
+			if now.After(entry.resetAt) {
+				delete(l.entries, key)
+			}
 		}
 	}
 	if len(l.entries) < adminLoginLimiterMaxEntries {
@@ -118,6 +144,12 @@ func (s *adminSessionStore) allowLoginAttempt(r *http.Request) bool {
 		return true
 	}
 	return s.limiter.allow(time.Now(), httputil.ClientIP(r, s.trustProxy))
+}
+
+func (s *adminSessionStore) clearLoginFailures(r *http.Request) {
+	if s.limiter != nil {
+		s.limiter.reset(httputil.ClientIP(r, s.trustProxy))
+	}
 }
 
 func (s *adminSessionStore) pruneSessions(now time.Time) {

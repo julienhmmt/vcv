@@ -93,12 +93,30 @@ func newStatusHandler(cfg config.Config, primaryVaultClient vault.Client, status
 	return func(w http.ResponseWriter, req *http.Request) {
 		ctx := req.Context()
 		response := statusResponse{Version: version.Version, AdminAPIEnabled: adminAPIEnabled, Vaults: make([]vaultStatusEntry, 0, len(cfg.Vaults))}
-		// Primary connection (historical field) checked via helper.
-		response.VaultConnected, response.VaultError = checkPrimaryVault(ctx, primaryVaultClient)
 		appendVaultStatuses(ctx, &response, cfg.Vaults, statusClients)
+		// Reuse the per-vault entry when primary is also listed, so it is checked once.
+		if connected, errMsg, ok := primaryFromEntries(primaryVaultClient, statusClients, response.Vaults); ok {
+			response.VaultConnected, response.VaultError = connected, errMsg
+		} else {
+			response.VaultConnected, response.VaultError = checkPrimaryVault(ctx, primaryVaultClient)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(response)
 	}
+}
+
+// primaryFromEntries returns the status of the primary client when one of the
+// already-checked entries holds that same client instance.
+func primaryFromEntries(primary vault.Client, clients map[string]vault.Client, entries []vaultStatusEntry) (bool, string, bool) {
+	if primary == nil {
+		return false, "", false
+	}
+	for _, entry := range entries {
+		if client, ok := clients[entry.ID]; ok && client == primary {
+			return entry.Connected, entry.Error, true
+		}
+	}
+	return false, "", false
 }
 
 // routerDeps bundles the collaborators buildRouter needs, keeping the
