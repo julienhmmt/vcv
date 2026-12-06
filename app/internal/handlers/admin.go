@@ -495,15 +495,11 @@ func validateSettings(settings config.SettingsFile) error {
 		}
 	}
 
-	normalizedVaults := make([]config.VaultInstance, len(settings.Vaults))
-	copy(normalizedVaults, settings.Vaults)
 	seen := make(map[string]struct{})
-	for i, vault := range normalizedVaults {
-		normalized, err := validateVaultInstance(vault, seen)
-		if err != nil {
+	for _, vault := range settings.Vaults {
+		if _, err := validateVaultInstance(vault, seen); err != nil {
 			return err
 		}
-		normalizedVaults[i] = normalized
 	}
 	return nil
 }
