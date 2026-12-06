@@ -600,7 +600,7 @@ func daysUntil(expiresAt time.Time, now time.Time) int {
 		return -1
 	}
 	diff := expiresAt.Sub(now)
-	return int(math.Ceil(diff.Hours() / 24))
+	return int(math.Floor(diff.Hours() / 24))
 }
 
 // emitExpiryBuckets emits per vault+PKI bucket metrics followed by the
