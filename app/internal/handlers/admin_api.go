@@ -414,13 +414,14 @@ func mergeWebhookTargets(current, incoming []config.WebhookTarget) []config.Webh
 	return merged
 }
 
-// maskSecrets returns a copy of settings with every vault's Token and the
-// webhook URL blanked, so cleartext secrets never reach the browser. Stored
-// values are preserved on save by mergeVaultTokens/mergeSecret when the
-// incoming field is empty, so the round-trip still works with masked
+// maskSecrets returns a copy of settings with every vault's Token, the
+// webhook URL, and the admin password hash blanked, so secrets never reach the
+// browser. Stored values are preserved on save by mergeVaultTokens/mergeSecret
+// when the incoming field is empty, so the round-trip still works with masked
 // responses.
 func maskSecrets(s config.SettingsFile) config.SettingsFile {
 	out := s
+	out.Admin.Password = ""
 	out.Vaults = make([]config.VaultInstance, len(s.Vaults))
 	for i, v := range s.Vaults {
 		v.Token = ""
