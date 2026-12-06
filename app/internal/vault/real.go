@@ -430,6 +430,7 @@ func (c *realClient) listCertificatesFromMount(ctx context.Context, mount string
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, certFetchConcurrency)
+fetch:
 	for _, value := range rawKeys {
 		serial, ok := value.(string)
 		if !ok {
@@ -438,10 +439,15 @@ func (c *realClient) listCertificatesFromMount(ctx context.Context, mount string
 		if ctx.Err() != nil {
 			break
 		}
+		// Acquire the slot before spawning so at most certFetchConcurrency goroutines exist.
+		select {
+		case sem <- struct{}{}:
+		case <-ctx.Done():
+			break fetch
+		}
 		wg.Add(1)
 		go func(s string) {
 			defer wg.Done()
-			sem <- struct{}{}
 			defer func() { <-sem }()
 			certificate, err := c.readCertificateFromMount(ctx, mount, s)
 			if err != nil {
