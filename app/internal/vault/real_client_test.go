@@ -836,16 +836,22 @@ func waitForListingIdle(t *testing.T, client *realClient) {
 	t.Fatalf("certificate listing still in flight after 5s")
 }
 
+// listResult is one ListCertificates outcome.
+type listResult struct {
+	certificates []certs.Certificate
+	err          error
+}
+
 // callConcurrently runs n ListCertificates calls that start together and
-// returns each caller's error.
-func callConcurrently(client *realClient, n int) []error {
+// returns each caller's outcome.
+func callConcurrently(client *realClient, n int) []listResult {
 	start := make(chan struct{})
-	errs := make([]error, n)
+	results := make([]listResult, n)
 	done := make(chan struct{}, n)
 	for i := 0; i < n; i++ {
 		go func(i int) {
 			<-start
-			_, errs[i] = client.ListCertificates(context.Background())
+			results[i].certificates, results[i].err = client.ListCertificates(context.Background())
 			done <- struct{}{}
 		}(i)
 	}
@@ -853,7 +859,7 @@ func callConcurrently(client *realClient, n int) []error {
 	for i := 0; i < n; i++ {
 		<-done
 	}
-	return errs
+	return results
 }
 
 func TestRealClient_ListCertificates_ListingErrorReachesAllWaiters(t *testing.T) {
@@ -872,8 +878,8 @@ func TestRealClient_ListCertificates_ListingErrorReachesAllWaiters(t *testing.T)
 	client := newRealClientForTest(t, server.URL, []string{"pki"})
 
 	const callers = 5
-	for i, err := range callConcurrently(client, callers) {
-		if err == nil {
+	for i, result := range callConcurrently(client, callers) {
+		if result.err == nil {
 			t.Fatalf("caller %d: expected the listing error, got nil", i)
 		}
 	}
@@ -890,8 +896,8 @@ func TestRealClient_ListCertificates_PanickingListingReachesWaitersAndClears(t *
 	// A nil api client makes the listing panic on its first Vault request.
 	client := &realClient{mounts: []string{"pki"}, cache: cache.New(time.Minute), stopChan: make(chan struct{})}
 
-	for i, err := range callConcurrently(client, 3) {
-		if err == nil {
+	for i, result := range callConcurrently(client, 3) {
+		if result.err == nil {
 			t.Fatalf("caller %d: expected an error from the panicking listing, got nil", i)
 		}
 	}
@@ -901,4 +907,47 @@ func TestRealClient_ListCertificates_PanickingListingReachesWaitersAndClears(t *
 	if inflight != nil {
 		t.Fatalf("expected inflight cleared after a panicking listing")
 	}
+}
+
+func TestRealClient_ListCertificates_ShutdownDuringSecondMountIsAnError(t *testing.T) {
+	logger.SetOutput(io.Discard)
+	certificatePEM := newVaultTestCertificatePEM(t)
+	firstMount := newVaultHTTPHandler(certificatePEM, []string{"aa"}, []string{"aa"})
+	var client atomic.Pointer[realClient]
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasPrefix(r.URL.Path, "/v1/pki2/") {
+			firstMount.ServeHTTP(w, r)
+			return
+		}
+		// The second mount starts after the first one listed fine: shut down now
+		// and hold the request until the client aborts it.
+		client.Load().Shutdown()
+		select {
+		case <-r.Context().Done():
+		case <-time.After(5 * time.Second):
+		}
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer server.Close()
+	listed := newRealClientForTest(t, server.URL, []string{"pki", "pki2"})
+	client.Store(listed)
+
+	for i, result := range callConcurrently(listed, 3) {
+		if result.err == nil {
+			t.Fatalf("caller %d: expected an error when shut down mid-listing, got nil", i)
+		}
+		if result.certificates != nil {
+			t.Fatalf("caller %d: expected no partial inventory, got %d certificates", i, len(result.certificates))
+		}
+	}
+	waitForListingIdle(t, listed)
+	if size := listed.CacheSize(); size != 0 {
+		t.Fatalf("expected interrupted listing not to be cached, cache size %d", size)
+	}
+}
+
+func TestRealClient_Shutdown_IsIdempotent(t *testing.T) {
+	client := &realClient{cache: cache.New(time.Minute), stopChan: make(chan struct{})}
+	client.Shutdown()
+	client.Shutdown()
 }

@@ -66,6 +66,7 @@ type realClient struct {
 	addr     string
 	cache    *cache.Cache
 	stopChan chan struct{}
+	stopOnce sync.Once
 	// listMu guards inflight, the certificate listing currently running, if any.
 	listMu   sync.Mutex
 	inflight *listCall
@@ -224,7 +225,7 @@ func (c *realClient) Shutdown() {
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Msg("shutting down vault client")
-	close(c.stopChan)
+	c.stopOnce.Do(func() { close(c.stopChan) })
 }
 
 // listCall is one certificate listing shared by every caller that arrives while
@@ -342,6 +343,11 @@ func (c *realClient) listCertificates(ctx context.Context) ([]certs.Certificate,
 
 		mountCerts, mountSkipped, err := c.listCertificatesFromMount(ctx, mount)
 		if err != nil {
+			// A cancelled listing is not a partial inventory: fail it rather than
+			// let the remaining mounts turn it into a nil-error partial result.
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return nil, ctxErr
+			}
 			logger.Get().Error().
 				Str("vault_addr", c.addr).
 				Str("mount", mount).
