@@ -73,10 +73,11 @@ func newAdminLoginLimiter(maxAttempts int, window time.Duration) *adminLoginLimi
 // adminLoginLimiterMaxEntries caps the limiter map so spoofed or rotating keys cannot grow it forever.
 const adminLoginLimiterMaxEntries = 10000
 
+// allow reserves one login attempt for key. It refuses once the window already holds maxAttempts,
+// and counts the attempt under the mutex before the caller verifies the password, so a concurrent
+// burst cannot get more than maxAttempts attempts through.
 func (l *adminLoginLimiter) allow(now time.Time, key string) bool {
-	if key == "" {
-		key = "unknown"
-	}
+	key = limiterKey(key)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if _, known := l.entries[key]; !known {
@@ -86,9 +87,27 @@ func (l *adminLoginLimiter) allow(now time.Time, key string) bool {
 	if entry.resetAt.IsZero() || now.After(entry.resetAt) {
 		entry = adminLoginLimiterEntry{count: 0, resetAt: now.Add(l.window)}
 	}
+	if entry.count >= l.maxAttempts {
+		return false
+	}
 	entry.count++
 	l.entries[key] = entry
-	return entry.count <= l.maxAttempts
+	return true
+}
+
+// reset clears key's count after a successful login; the deleted reservation acts as a refund.
+func (l *adminLoginLimiter) reset(key string) {
+	key = limiterKey(key)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	delete(l.entries, key)
+}
+
+func limiterKey(key string) string {
+	if key == "" {
+		return "unknown"
+	}
+	return key
 }
 
 // makeRoom drops expired entries and, if still at the cap, evicts the least-recent one.
@@ -118,6 +137,12 @@ func (s *adminSessionStore) allowLoginAttempt(r *http.Request) bool {
 		return true
 	}
 	return s.limiter.allow(time.Now(), httputil.ClientIP(r, s.trustProxy))
+}
+
+func (s *adminSessionStore) clearLoginFailures(r *http.Request) {
+	if s.limiter != nil {
+		s.limiter.reset(httputil.ClientIP(r, s.trustProxy))
+	}
 }
 
 func (s *adminSessionStore) pruneSessions(now time.Time) {
