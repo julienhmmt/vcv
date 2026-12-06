@@ -258,7 +258,11 @@
               <div class="vcv-cd-badges">
                 <span class={statusBadgeClass(status)}>{statusLabels[status]}</span>
               </div>
-              {#if days > 0}
+              {#if !Number.isFinite(days)}
+                <strong class="vcv-cd-countdown vcv-cd-expiry-value-{expiryTone}">
+                  {i18n.t('expiryUnknown', 'Unknown')}
+                </strong>
+              {:else if days > 0}
                 <strong class="vcv-cd-countdown vcv-cd-expiry-value-{expiryTone}">
                   {i18n.t(days === 1 ? 'daysRemainingSingular' : 'daysRemaining', '{days} days remaining', { days })}
                 </strong>

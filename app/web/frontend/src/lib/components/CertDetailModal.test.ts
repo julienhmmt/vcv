@@ -108,6 +108,17 @@ describe('CertDetailModal', () => {
     expect(disclosure.hasAttribute('open')).toBe(false)
   })
 
+  it('shows the Unknown countdown instead of NaN for a malformed expiresAt', async () => {
+    const malformed: Certificate = { ...cert, expiresAt: 'not-a-date' }
+    getCertificateDetails.mockResolvedValue(detailed({ expiresAt: 'not-a-date' }))
+    render(CertDetailModal, { props: { cert: malformed, open: true, onOpenChange: vi.fn() } })
+
+    await screen.findByText('Example Intermediate CA')
+    const countdown = document.querySelector('.vcv-cd-countdown') as HTMLElement
+    expect(countdown.textContent?.trim()).toBe('Unknown')
+    expect(document.body.textContent).not.toContain('NaN')
+  })
+
   it('renders duplicate SAN values without a duplicate-key error', async () => {
     getCertificateDetails.mockResolvedValue(
       detailed({ sans: ['10.0.0.1', '10.0.0.1'] }),
