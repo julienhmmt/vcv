@@ -17,8 +17,13 @@ VaultCertsViewer can simultaneously monitor multiple PKI engines through a singl
 - Multi-PKI engine support: enable or disable which PKI engines to display.
 - Shows common names (CN) and SANs, their creation and **expiration** dates, and their status (valid / expired / revoked).
 - Highlights certificates expiring soon with configurable thresholds (default: 7 days critical, 30 days warning).
+- Status overview bar with clickable filter chips (valid / warning / critical / expired / revoked), plus filters by certificate type and days-to-expiry range.
+- Saved filter views (up to 10, stored in the browser) and shareable URLs: filters, sort, page and the open certificate (`?cert=`) live in the query string.
+- Command palette for quick actions (refresh, export, sources), row copy actions (name, serial), keyboard row navigation, and a compact row density.
+- Certificate detail modal with a navigable signing chain; rendered as a sheet on mobile.
 - UI language (en, fr, es, de, it) and theme (light/dark) selectors.
 - Admin panel: web-based configuration management (optional, bcrypt-protected).
+- Expiry webhooks: JSON alerts when a certificate crosses the warning or critical threshold, including routed targets per severity. See [ALERTING.md](ALERTING.md).
 - Prometheus metrics: see [PROMETHEUS_METRICS.md](PROMETHEUS_METRICS.md).
 
 ## 🎯 Why it exists?
@@ -133,10 +138,11 @@ VaultCertsViewer can monitor multiple PKI engines simultaneously through a singl
 - **Flexible configuration**: Specify mounts using comma-separated values in `settings.json` (e.g., `pki,pki2,pki-prod`) or via the admin interface.
 - **Multi-Vault support**: Connect to multiple Vault/OpenBao instances simultaneously via `settings.json`
 - **Dashboard**: All selected mounts are aggregated in the same table, dashboard, and metrics
-- **Real-time search**: Instant filtering as you type in the search box with 150ms debouncing
-- **Status filtering**: Quick filters for valid/expired/revoked certificates
+- **Server-side search**: Filtering as you type (debounced); search, filter, sort and paging run on `/api/certs`
+- **Status filtering**: Click the status overview chips to filter by valid/warning/critical/expired/revoked
+- **Expiry range**: Filter by minimum/maximum days to expiry
 - **Partitioning**: Visualize certificate partitioning by expiration date
-- **Pagination**: Configurable page size (25/50/100/all) with navigation controls
+- **Pagination**: Configurable page size (25/50/100/all) with first/last and page-jump controls
 - **Sort options**: Sort by vault, PKI mount, common name, creation or expiration date
 
 ### 🐳 docker-compose
@@ -261,6 +267,8 @@ The following settings can be configured in the administration panel:
 - Metrics options (`per_certificate`, `enhanced_metrics`, pinned certificates)
 - Notifications (webhook URL and routed `webhooks[]` with severity levels)
 
+Saving shows whether a restart is needed: changes to pinned certificates, CORS origins and a vault display name only apply after a restart. Secrets (Vault tokens, webhook URLs, the admin password hash) are masked in the settings API; leave a masked field unchanged to keep the stored value. A new vault, or a vault whose address changes, needs a fresh token.
+
 The `admin.password` field must contain a **bcrypt hash** (prefix `$2a$`, `$2b$`, or `$2y$`).
 
 If the field is missing or not a bcrypt hash, the admin route is disabled and the `/admin` page is not accessible.
@@ -355,7 +363,8 @@ See [ALERTING.md](ALERTING.md) for alerting configuration.
 
 ### Security Features
 
-- **Rate limiting**: Always on (300 requests/minute, exempting `/api/health`, `/api/ready`, `/metrics` and `/assets/*`)
+- **Rate limiting**: Always on (300 requests/minute, exempting `/api/health`, `/api/ready`, `/metrics` and `/assets/*`); admin sign-in allows 5 failed attempts per 3 minutes per client IP (successful logins are not counted)
+- **Audit log**: Admin sign-ins, settings saves, vault removals and cache invalidations are logged with client IP and outcome
 - **CSRF protection**: Unsafe methods carrying cookies require a same-origin `Origin` or `Referer` (no tokens; cookieless clients such as automation are still allowed)
 - **Security headers**: Includes HSTS, X-Frame-Options, X-Content-Type-Options, CSP
 - **Request ID tracking**: All requests include unique IDs for log correlation
@@ -364,6 +373,8 @@ See [ALERTING.md](ALERTING.md) for alerting configuration.
 ## 🔎 More details
 
 - Technical documentation: [app/README.md](app/README.md)
+- API reference: `/api/openapi.json` on a running instance
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 - French overview: [README.fr.md](README.fr.md)
 - Docker hub: [jhmmt/vcv](https://hub.docker.com/r/jhmmt/vcv)
 - Source code: [github.com/julienhmmt/vcv](https://github.com/julienhmmt/vcv)

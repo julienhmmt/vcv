@@ -5,7 +5,7 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 ## Architecture
 
 - **Backend**: Go + chi router, Vault/OpenBao client (`github.com/hashicorp/vault/api`), zerolog-based logging.
-- **Frontend**: Svelte 5 + TypeScript + Vite (built into `app/web/dist`, embedded via `go:embed`).
+- **Frontend**: Svelte 5 + TypeScript + Vite + Tailwind + bits-ui (built into `app/web/dist`, embedded via `go:embed`).
 - **Binary layout**: `app/cmd/server` embeds the Vite build; a single executable serves both the JSON API and static SPA.
 - **Security**: Rate limiting (always on), CSRF protection for cookie-bearing state changes, security headers, request ID tracking, body size limits.
 - **OpenBao compatibility**: Uses the Vault client library, which works with both HashiCorp Vault and OpenBao.
@@ -35,7 +35,7 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 | `/`                       | GET     | SPA shell (`index.html`)                                 |
 | `/admin`                  | GET     | Admin SPA shell (`admin.html`)                           |
 | `/assets/*`               | GET     | Hashed static assets                                     |
-| `/api/certs`              | GET     | List certificates (search/filter/sort/page; ETag/304)    |
+| `/api/certs`              | GET     | List certificates (search/filter/sort/page; ETag/304). Without paging params `page_size` defaults to 1000; `page_size=all` is uncapped |
 | `/api/certs/{id}/details` | GET     | Detailed certificate view                                |
 | `/api/certs/{id}/pem`     | GET     | PEM content (JSON)                                       |
 | `/api/certs/{id}/ca`      | GET     | Signing authority (intermediate/root)                    |
@@ -79,10 +79,13 @@ Configuration is loaded from the first file found in this order (see `settingsCa
 
 - `app.env`, `app.port`
 - `app.logging.level`, `app.logging.format`, `app.logging.output`, `app.logging.file_path`
+- `app.trust_proxy`, `app.trusted_auth_header` (see *Reverse proxy* below)
 - `cors.allowed_origins`, `cors.allow_credentials`
 - `certificates.expiration_thresholds.critical`, `certificates.expiration_thresholds.warning`
 - `metrics.per_certificate` (default **false**; prefer aggregate vault|pki|status metrics. When true, emits per-series labels for `certificate_id` and `common_name` — lab only; startup scrape logs a Warn. Per-cert `status` is only valid|revoked|expired, not warning/critical tiers), `metrics.enhanced_metrics`
+- `metrics.pinned_certificates` (certificate ids tracked explicitly; restart required)
 - `notifications.webhook_url` (optional; empty disables). POSTs a JSON alert when a certificate crosses the warning or critical threshold — see `ALERTING.md`.
+- `notifications.webhooks[]` (routed targets: `url`, optional `levels`, per-target retry)
 - `vaults[]`: list of Vault instances
   - `address`, `token`
   - `pki_mounts` (source of truth; recommended)
@@ -104,6 +107,8 @@ The configuration supports defining multiple Vault instances (`vaults[]`).
 
 - The first enabled Vault instance becomes the primary Vault.
 - Disabled vaults remain initialized so they can be toggled at runtime via the admin panel.
+- `PUT /api/admin/settings` returns `restart_required: true` when a saved field is only read at startup (pinned certificates, CORS, vault display name). A new vault needs a real token (masked or blank is rejected), and changing a vault address requires a new token.
+- The admin password hash is masked in the settings API.
 
 ### Production TLS expectations
 
@@ -172,7 +177,7 @@ provider-issued webhook URLs commonly embed an auth token in the path.
 ### App-layer controls already present
 
 - Global rate limiting (always on; health/ready/metrics and `/assets/` exempt).
-- Admin sign-in additionally limited to 5 attempts per 3 minutes per client IP.
+- Admin sign-in additionally limited to 5 failed attempts per 3 minutes per client IP (successful logins are not counted and clear the key).
 - Admin audit log (`event_category=audit`): sign-in success/failure, sign-out, settings saves, vault removals, cache invalidations — each with client IP and outcome; passwords and tokens never logged.
 - CSRF: unsafe methods with cookies require same-origin Origin/Referer (cookieless clients still allowed for automation).
 - Security headers, body size limits, request IDs.
