@@ -41,14 +41,3 @@ func (r *Registry) IsEnabled(vaultID string) bool {
 	_, ok := r.enabledIDs[vaultID]
 	return ok
 }
-
-// EnabledIDs returns a snapshot of the currently enabled vault IDs.
-func (r *Registry) EnabledIDs() []string {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	ids := make([]string, 0, len(r.enabledIDs))
-	for id := range r.enabledIDs {
-		ids = append(ids, id)
-	}
-	return ids
-}

@@ -185,6 +185,19 @@ describe('createCertsStore', () => {
     expect(store.error).toBeNull()
   })
 
+  it('records the inventory fetch time and error for auto-refresh decisions', async () => {
+    listCertificates.mockRejectedValueOnce(new ApiError(500, 'inventory down'))
+    const store = createCertsStore(i18n)
+    await store.refreshInventory(null)
+    expect(store.inventoryError).toBe('inventory down')
+    expect(store.inventoryFetchedAt).toBeNull()
+
+    listCertificates.mockResolvedValueOnce(envelopeFor(['a']))
+    await store.refreshInventory(null)
+    expect(store.inventoryError).toBeNull()
+    expect(store.inventoryFetchedAt).toEqual(expect.any(Number))
+  })
+
   it('keeps the table error unchanged when the table fails again with the same message', async () => {
     listCertificates.mockRejectedValue(new ApiError(503, 'table down'))
     const store = createCertsStore(i18n)

@@ -16,6 +16,10 @@ export interface CertsStore {
   readonly vaultErrors: VaultListError[]
   readonly loading: boolean
   readonly error: string | null
+  /** Error from the last inventory fetch only; null after a successful fetch. */
+  readonly inventoryError: string | null
+  /** Epoch ms of the last successful inventory fetch; null if none succeeded yet. */
+  readonly inventoryFetchedAt: number | null
   refreshTable(query: CertsQuery): Promise<void>
   refreshInventory(mounts?: string[] | null): Promise<void>
 }
@@ -38,6 +42,7 @@ export function createCertsStore(i18n: I18nStore): CertsStore {
   /** Separate per-pipeline errors so a table success never hides an inventory failure. */
   let tableError = $state<string | null>(null)
   let inventoryError = $state<string | null>(null)
+  let inventoryFetchedAt = $state<number | null>(null)
   /** Ignores out-of-order responses within each pipeline independently. */
   let tableGen = 0
   let inventoryGen = 0
@@ -78,6 +83,7 @@ export function createCertsStore(i18n: I18nStore): CertsStore {
       })
       if (gen !== inventoryGen) return
       inventoryError = null
+      inventoryFetchedAt = Date.now()
       inventory = envelope.certificates ?? []
     } catch (err: unknown) {
       if (gen !== inventoryGen) return
@@ -112,6 +118,12 @@ export function createCertsStore(i18n: I18nStore): CertsStore {
     },
     get error() {
       return tableError ?? inventoryError
+    },
+    get inventoryError() {
+      return inventoryError
+    },
+    get inventoryFetchedAt() {
+      return inventoryFetchedAt
     },
     refreshTable,
     refreshInventory,

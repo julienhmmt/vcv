@@ -43,7 +43,13 @@
   } from '$lib/utils/cert-filter'
   import { parseUrlState, writeUrlState, type UrlState } from '$lib/utils/url-state'
   import { downloadExport, type ExportFormat } from '$lib/utils/export'
-  import { expiryTier, shouldNotifyExpiry, type ExpiryTier } from '$lib/utils/expiry-notify'
+  import {
+    expiryTier,
+    nextNotifiedTier,
+    shouldNotifyExpiry,
+    type ExpiryTier,
+  } from '$lib/utils/expiry-notify'
+  import { shouldRefetchInventory, type LoadTrigger } from '$lib/utils/inventory-refresh'
   import type { Certificate, CertStatus } from '$lib/types'
 
   // Same breakpoint as the mobile card CSS (≤768px); only one certificate list is mounted.
@@ -186,7 +192,7 @@
     void (async () => {
       await i18n.ready
       try {
-        await load(true)
+        await load('initial')
       } catch {
         // Hard cert failure: ErrorBanner shows certs.error; avoid unhandled rejection.
       }
@@ -216,7 +222,7 @@
     if (autoRefreshSec <= 0) return
     const id = setInterval(() => {
       if (tabVisible() && !certs.loading) {
-        void load().catch(() => {
+        void load('auto').catch(() => {
           // Hard cert failure: ErrorBanner shows certs.error.
         })
       }
@@ -273,14 +279,23 @@
     return () => clearTimeout(id)
   })
 
-  async function load(initial = false): Promise<void> {
+  async function load(trigger: LoadTrigger): Promise<void> {
+    const initial = trigger === 'initial'
     // Always reload public config so admin threshold edits land without a full page reload.
     const tableQ = tableQuery(safePage)
     lastTableKey = JSON.stringify(tableQ)
-    lastInventoryKey = JSON.stringify(mountFilter)
+    const fetchInventory = shouldRefetchInventory({
+      trigger,
+      lastInventoryAt: certs.inventoryFetchedAt,
+      now: Date.now(),
+      intervalSec: autoRefreshSec,
+      hasInventoryError: certs.inventoryError !== null,
+      inventoryEmpty: certs.inventory.length === 0,
+    })
+    if (fetchInventory) lastInventoryKey = JSON.stringify(mountFilter)
     const promises: Promise<void>[] = [
       certs.refreshTable(tableQ),
-      certs.refreshInventory(mountFilter),
+      ...(fetchInventory ? [certs.refreshInventory(mountFilter)] : []),
       status.refresh(),
       config.refresh(),
     ]
@@ -296,7 +311,8 @@
     // Config failure keeps last-good thresholds (config store). Cert hard-fail rejects for toast.
     if (certs.error) throw new Error(certs.error)
     lastUpdated = new Date()
-    notifyExpiry(initial)
+    // Expiry counts come from the inventory; a tick that skipped it has nothing new to judge.
+    if (fetchInventory) notifyExpiry(initial)
   }
 
   /**
@@ -311,7 +327,10 @@
       lastNotifiedTier = 'none'
       return
     }
-    if (!shouldNotifyExpiry({ isInitial, tier, lastNotifiedTier })) return
+    if (!shouldNotifyExpiry({ isInitial, tier, lastNotifiedTier })) {
+      lastNotifiedTier = nextNotifiedTier({ tier, lastNotifiedTier })
+      return
+    }
     if (tier === 'critical') {
       toast.warning(
         i18n.t('notificationCritical', '{count} certificate(s) expiring within {threshold} days or fewer!', {
@@ -335,7 +354,7 @@
   async function manualRefresh(): Promise<void> {
     const id = toast.loading(i18n.t('toastRefreshing', 'Refreshing…'))
     try {
-      await load()
+      await load('manual')
       toast.success(i18n.t('loadSuccess', 'Certificates loaded'), { id })
     } catch {
       // The persistent ErrorBanner owns the failure message.
@@ -831,7 +850,11 @@
   onOpenChange={(value) => (viewsOpen = value)}
   views={savedViews.views}
   current={currentSnapshot()}
-  onSave={(name, snapshot) => savedViews.save(name, snapshot)}
+  onSave={(name, snapshot) => {
+    if (savedViews.save(name, snapshot)) {
+      toast.warning(i18n.t('savedViewsEvicted', 'Saved view limit reached: the oldest view was removed.'))
+    }
+  }}
   onRemove={(id) => savedViews.remove(id)}
   onApply={applyView}
 />
