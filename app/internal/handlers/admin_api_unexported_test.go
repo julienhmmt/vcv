@@ -1185,9 +1185,16 @@ func TestMergeVaultTokens_AddressBinding(t *testing.T) {
 			wantToken: "new-token",
 		},
 		{
-			name:     "brand-new vault with blank token is allowed",
+			name:     "brand-new vault with blank token is rejected",
 			incoming: config.VaultInstance{ID: "vault9", Address: "https://new-host:8200", Token: ""},
 			existing: existing,
+			wantErr:  true,
+		},
+		{
+			name:     "brand-new vault with masked token is rejected",
+			incoming: config.VaultInstance{ID: "vault9", Address: "https://new-host:8200", Token: "***"},
+			existing: existing,
+			wantErr:  true,
 		},
 	}
 	for _, tt := range tests {
