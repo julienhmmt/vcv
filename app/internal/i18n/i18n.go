@@ -30,6 +30,7 @@ type Messages struct {
 	SavedViewsButton            string `json:"savedViewsButton"`
 	SavedViewsDelete            string `json:"savedViewsDelete"`
 	SavedViewsEmpty             string `json:"savedViewsEmpty"`
+	SavedViewsEvicted           string `json:"savedViewsEvicted"`
 	SavedViewsNamePlaceholder   string `json:"savedViewsNamePlaceholder"`
 	SavedViewsSave              string `json:"savedViewsSave"`
 	SavedViewsSaved             string `json:"savedViewsSaved"`
@@ -323,6 +324,7 @@ var englishMessages = Messages{
 	SavedViewsButton:               "Views",
 	SavedViewsDelete:               "Delete view",
 	SavedViewsEmpty:                "No saved views yet. Save the current filters to reuse them later.",
+	SavedViewsEvicted:              "Saved view limit reached: the oldest view was removed.",
 	SavedViewsNamePlaceholder:      "View name",
 	SavedViewsSave:                 "Save current view",
 	SavedViewsSaved:                "View saved",
@@ -587,6 +589,7 @@ var frenchMessages = Messages{
 	SavedViewsButton:               "Vues",
 	SavedViewsDelete:               "Supprimer la vue",
 	SavedViewsEmpty:                "Aucune vue enregistrée. Enregistrez les filtres actuels pour les réutiliser.",
+	SavedViewsEvicted:              "Limite de vues atteinte : la vue la plus ancienne a été supprimée.",
 	SavedViewsNamePlaceholder:      "Nom de la vue",
 	SavedViewsSave:                 "Enregistrer la vue actuelle",
 	SavedViewsSaved:                "Vue enregistrée",
@@ -851,6 +854,7 @@ var spanishMessages = Messages{
 	SavedViewsButton:               "Vistas",
 	SavedViewsDelete:               "Eliminar vista",
 	SavedViewsEmpty:                "Aún no hay vistas guardadas. Guarda los filtros actuales para reutilizarlos.",
+	SavedViewsEvicted:              "Límite de vistas guardadas alcanzado: se eliminó la vista más antigua.",
 	SavedViewsNamePlaceholder:      "Nombre de la vista",
 	SavedViewsSave:                 "Guardar vista actual",
 	SavedViewsSaved:                "Vista guardada",
@@ -1115,6 +1119,7 @@ var germanMessages = Messages{
 	SavedViewsButton:               "Ansichten",
 	SavedViewsDelete:               "Ansicht löschen",
 	SavedViewsEmpty:                "Noch keine Ansichten gespeichert. Speichere die aktuellen Filter zur Wiederverwendung.",
+	SavedViewsEvicted:              "Limite gespeicherter Ansichten erreicht: Die älteste Ansicht wurde entfernt.",
 	SavedViewsNamePlaceholder:      "Name der Ansicht",
 	SavedViewsSave:                 "Aktuelle Ansicht speichern",
 	SavedViewsSaved:                "Ansicht gespeichert",
@@ -1379,6 +1384,7 @@ var italianMessages = Messages{
 	SavedViewsButton:               "Viste",
 	SavedViewsDelete:               "Elimina vista",
 	SavedViewsEmpty:                "Nessuna vista salvata. Salva i filtri attuali per riutilizzarli.",
+	SavedViewsEvicted:              "Limite di viste salvate raggiunto: la vista più vecchia è stata rimossa.",
 	SavedViewsNamePlaceholder:      "Nome della vista",
 	SavedViewsSave:                 "Salva vista attuale",
 	SavedViewsSaved:                "Vista salvata",
