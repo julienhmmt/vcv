@@ -11,7 +11,7 @@
   import { ScrollArea } from '$lib/components/ui/scroll-area'
   import { Skeleton } from '$lib/components/ui/skeleton'
   import { api, ApiError } from '$lib/api'
-  import { certStatus, daysUntilExpiry, statusBadgeClass, parseCertID, DEFAULT_THRESHOLDS } from '$lib/utils/cert-status'
+  import { certStatus, calendarDaysUntilExpiry, statusBadgeClass, parseCertID, DEFAULT_THRESHOLDS } from '$lib/utils/cert-status'
   import { formatDate, formatTime } from '$lib/utils/cert-filter'
   import { copyToClipboard } from '$lib/utils/clipboard'
   import { getI18n } from '$lib/stores/i18n.svelte'
@@ -207,7 +207,7 @@
   }
 
   const status = $derived(cert ? certStatus(cert, thresholds) : 'valid')
-  const days = $derived(cert ? daysUntilExpiry(cert) : 0)
+  const days = $derived(cert ? calendarDaysUntilExpiry(cert) : 0)
   const expiryTone = $derived(cert ? tone(status) : 'ok')
   function validityPercent(createdAt: string, expiresAt: string, now = Date.now()): number {
     const start = new Date(createdAt).getTime()

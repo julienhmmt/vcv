@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   daysUntilExpiry,
+  calendarDaysUntilExpiry,
   certStatus,
   statusBadgeClass,
   rowClassForStatus,
@@ -28,17 +29,29 @@ describe('daysUntilExpiry', () => {
     expect(daysUntilExpiry(cert('2026-06-27T00:00:00Z'), NOW)).toBe(10)
     expect(daysUntilExpiry(cert('2026-06-16T00:00:00Z'), NOW)).toBe(-1)
   })
+})
 
-  it('counts calendar days in UTC, not elapsed 24h periods', () => {
-    // 23:00Z on 12-06 to 22:00Z on 12-07 is 23h, but the expiry date is tomorrow.
+describe('calendarDaysUntilExpiry', () => {
+  it('counts UTC calendar days for an upcoming expiry the same day as the date shown', () => {
+    // 23:00Z on 12-06 to 22:00Z on 12-07 is under 24h elapsed, but the expiry date is tomorrow.
     const late = new Date('2026-12-06T23:00:00Z')
-    expect(daysUntilExpiry(cert('2026-12-07T22:00:00Z'), late)).toBe(1)
+    expect(calendarDaysUntilExpiry(cert('2026-12-07T22:00:00Z'), late)).toBe(1)
+    expect(daysUntilExpiry(cert('2026-12-07T22:00:00Z'), late)).toBe(0)
   })
 
-  it('keeps an expiry earlier the same day as expired, not expiring today', () => {
+  it('reads Expires today (0) for a later same-day expiry', () => {
+    const morning = new Date('2026-12-06T00:00:00Z')
+    expect(calendarDaysUntilExpiry(cert('2026-12-06T12:00:00Z'), morning)).toBe(0)
+  })
+
+  it('keeps an expiry earlier the same day as expired (-1), not expiring today', () => {
     const afternoon = new Date('2026-12-06T23:00:00Z')
-    expect(daysUntilExpiry(cert('2026-12-06T10:00:00Z'), afternoon)).toBe(-1)
+    expect(calendarDaysUntilExpiry(cert('2026-12-06T10:00:00Z'), afternoon)).toBe(-1)
     expect(certStatus(cert('2026-12-06T10:00:00Z'), undefined, afternoon)).toBe('expired')
+  })
+
+  it('returns NaN for an unparseable expiry', () => {
+    expect(Number.isNaN(calendarDaysUntilExpiry(cert('not-a-date'), NOW))).toBe(true)
   })
 })
 
@@ -48,6 +61,15 @@ describe('certStatus', () => {
     expect(certStatus(cert('2026-07-01T00:00:00Z'), undefined, NOW)).toBe('warning') // 14d
     expect(certStatus(cert('2026-06-20T00:00:00Z'), undefined, NOW)).toBe('critical') // 3d
     expect(certStatus(cert('2026-06-10T00:00:00Z'), undefined, NOW)).toBe('expired') // past
+  })
+
+  it('keeps the tier on elapsed days, matching server StatusAt, at 7d 1h', () => {
+    // now 2026-12-06T23:00Z, expiry 2026-12-14T00:00Z: 7 elapsed days (critical), 8 calendar days in the label.
+    const now = new Date('2026-12-06T23:00:00Z')
+    const c = cert('2026-12-14T00:00:00Z')
+    expect(daysUntilExpiry(c, now)).toBe(7)
+    expect(calendarDaysUntilExpiry(c, now)).toBe(8)
+    expect(certStatus(c, undefined, now)).toBe('critical')
   })
 
   it('revoked takes precedence over expiry', () => {
