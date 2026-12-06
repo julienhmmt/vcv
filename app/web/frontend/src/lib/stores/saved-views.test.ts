@@ -54,6 +54,27 @@ describe('createSavedViewsStore', () => {
     expect(store.views[0].name).toBe('view-2')
   })
 
+  it('reports when saving evicts the oldest view', () => {
+    const store = createSavedViewsStore()
+    for (let i = 0; i < 10; i++) expect(store.save(`view-${i}`, snapshot)).toBe(false)
+
+    expect(store.save('view-10', snapshot)).toBe(true)
+    expect(store.save('view-10', { ...snapshot, search: 'web' })).toBe(false)
+  })
+
+  it('rejects stored snapshots with an unknown sort key or status filter', () => {
+    const entry = (snap: Partial<ViewSnapshot>) => ({ id: 'a', name: 'Bad', snapshot: { ...snapshot, ...snap } })
+    window.localStorage.setItem(
+      'vcv-saved-views',
+      JSON.stringify([
+        entry({ sortKey: 'bogus' as ViewSnapshot['sortKey'] }),
+        entry({ statusFilters: ['bogus' as ViewSnapshot['statusFilters'][number]] }),
+      ]),
+    )
+
+    expect(createSavedViewsStore().views).toEqual([])
+  })
+
   it('removes a view by id', () => {
     const store = createSavedViewsStore()
     store.save('Critical', snapshot)
