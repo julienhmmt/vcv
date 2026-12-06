@@ -43,7 +43,12 @@
   } from '$lib/utils/cert-filter'
   import { parseUrlState, writeUrlState, type UrlState } from '$lib/utils/url-state'
   import { downloadExport, type ExportFormat } from '$lib/utils/export'
-  import { expiryTier, shouldNotifyExpiry, type ExpiryTier } from '$lib/utils/expiry-notify'
+  import {
+    expiryTier,
+    nextNotifiedTier,
+    shouldNotifyExpiry,
+    type ExpiryTier,
+  } from '$lib/utils/expiry-notify'
   import { shouldRefetchInventory, type LoadTrigger } from '$lib/utils/inventory-refresh'
   import type { Certificate, CertStatus } from '$lib/types'
 
@@ -322,7 +327,10 @@
       lastNotifiedTier = 'none'
       return
     }
-    if (!shouldNotifyExpiry({ isInitial, tier, lastNotifiedTier })) return
+    if (!shouldNotifyExpiry({ isInitial, tier, lastNotifiedTier })) {
+      lastNotifiedTier = nextNotifiedTier({ tier, lastNotifiedTier })
+      return
+    }
     if (tier === 'critical') {
       toast.warning(
         i18n.t('notificationCritical', '{count} certificate(s) expiring within {threshold} days or fewer!', {
