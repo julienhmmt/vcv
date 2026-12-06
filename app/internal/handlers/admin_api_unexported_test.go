@@ -494,6 +494,17 @@ func TestMaskSecrets_BlanksWebhookURL(t *testing.T) {
 	assert.Empty(t, masked.Vaults[0].Token)
 }
 
+func TestMaskSecrets_BlanksAdminPasswordHash(t *testing.T) {
+	settings := config.SettingsFile{
+		Admin: config.AdminSettings{Password: "$2a$10$storedbcrypthashvalue"},
+	}
+
+	masked := maskSecrets(settings)
+
+	assert.Empty(t, masked.Admin.Password, "admin password hash must not be returned by GET settings")
+	assert.Equal(t, "$2a$10$storedbcrypthashvalue", settings.Admin.Password, "maskSecrets must not mutate its input")
+}
+
 func TestMergeAdminSettings_WebhookURL(t *testing.T) {
 	current := config.SettingsFile{Notifications: config.NotificationSettings{WebhookURL: "https://hooks.example.com/existing"}}
 
@@ -863,6 +874,7 @@ func TestRegisterAdminAPIRoutes_Settings(t *testing.T) {
 	// Cleartext vault tokens must never reach the browser.
 	require.Len(t, resp.Settings.Vaults, 1)
 	assert.Empty(t, resp.Settings.Vaults[0].Token, "GET /api/admin/settings must mask vault tokens")
+	assert.Empty(t, resp.Settings.Admin.Password, "GET /api/admin/settings must not return the admin password hash")
 }
 
 func TestRegisterAdminAPIRoutes_Settings_MaskedPutPreservesToken(t *testing.T) {
@@ -1185,9 +1197,16 @@ func TestMergeVaultTokens_AddressBinding(t *testing.T) {
 			wantToken: "new-token",
 		},
 		{
-			name:     "brand-new vault with blank token is allowed",
+			name:     "brand-new vault with blank token is rejected",
 			incoming: config.VaultInstance{ID: "vault9", Address: "https://new-host:8200", Token: ""},
 			existing: existing,
+			wantErr:  true,
+		},
+		{
+			name:     "brand-new vault with masked token is rejected",
+			incoming: config.VaultInstance{ID: "vault9", Address: "https://new-host:8200", Token: "***"},
+			existing: existing,
+			wantErr:  true,
 		},
 	}
 	for _, tt := range tests {
