@@ -335,14 +335,17 @@ func (collector *certificateCollector) connectionSnapshot() connectionSnapshot {
 	if collector.connSnap != nil && now.Sub(collector.connSnap.at) < scrapeConnectionCacheTTL {
 		return *collector.connSnap
 	}
-	snapshot := collector.checkVaultConnections(now)
+	snapshot := collector.checkVaultConnections()
 	collector.connSnap = &snapshot
 	return snapshot
 }
 
 // checkVaultConnections runs the overall and per-vault connection checks
 // concurrently under one deadline, so a hung Vault cannot stall the scrape.
-func (collector *certificateCollector) checkVaultConnections(now time.Time) connectionSnapshot {
+// Failed checks are cached too, so an outage is not re-probed on every scrape.
+// The snapshot is stamped after the checks finish, so a slow check cannot
+// expire its own snapshot before the queued scrapes read it.
+func (collector *certificateCollector) checkVaultConnections() connectionSnapshot {
 	ctx, cancel := context.WithTimeout(context.Background(), collector.checkTimeout)
 	defer cancel()
 	vaultIDs := make([]string, 0, len(collector.statusClients))
@@ -357,7 +360,8 @@ func (collector *certificateCollector) checkVaultConnections(now time.Time) conn
 	overallErr := make(chan error, 1)
 	go func() { overallErr <- collector.vaultClient.CheckConnection(ctx) }()
 	statuses := vault.CheckInstances(ctx, vaultIDs, collector.statusClients, 0)
-	return connectionSnapshot{at: now, overallErr: <-overallErr, statuses: statuses}
+	overall := <-overallErr
+	return connectionSnapshot{at: collector.now(), overallErr: overall, statuses: statuses}
 }
 
 func (collector *certificateCollector) countStatuses(certificates []certs.Certificate, now time.Time) (int, int, int) {
