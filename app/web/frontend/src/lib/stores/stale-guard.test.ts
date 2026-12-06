@@ -26,6 +26,7 @@ vi.mock('$lib/api', () => ({
 import { createConfigStore } from '$lib/stores/config.svelte'
 import { createStatusStore } from '$lib/stores/status.svelte'
 import { createI18nStore } from '$lib/stores/i18n.svelte'
+import type { I18nStore } from '$lib/stores/i18n.svelte'
 
 interface AsyncStore {
   readonly loading: boolean
@@ -129,11 +130,13 @@ beforeEach(() => {
   i18nFn.mockReset()
 })
 
+const i18nStub = { t: (_key: string, fallback?: string) => fallback ?? '' } as unknown as I18nStore
+
 staleGuardSuite<ReturnType<typeof createConfigStore>, PublicConfigResponse>({
   label: 'createConfigStore',
   mock: configFn,
   setup: () => {
-    const store = createConfigStore()
+    const store = createConfigStore(i18nStub)
     return { store, fetch: () => store.refresh() }
   },
   newer: { expirationThresholds: { critical: 3, warning: 14 } },
@@ -146,7 +149,7 @@ staleGuardSuite<ReturnType<typeof createStatusStore>, StatusResponse>({
   label: 'createStatusStore',
   mock: statusFn,
   setup: () => {
-    const store = createStatusStore()
+    const store = createStatusStore(i18nStub)
     return { store, fetch: () => store.refresh() }
   },
   newer: { version: 'newer', vault_connected: true, vaults: [] },

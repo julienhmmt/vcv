@@ -57,8 +57,8 @@
 
   const i18n = setI18nContext(createI18nStore())
   const certs = createCertsStore(i18n)
-  const config = createConfigStore()
-  const status = createStatusStore()
+  const config = createConfigStore(i18n)
+  const status = createStatusStore(i18n)
   const theme = createThemeStore()
   const density = createDensityStore()
   const savedViews = createSavedViewsStore()

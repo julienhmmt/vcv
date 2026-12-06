@@ -28,6 +28,8 @@ export default defineConfig({
       include: ['src/lib/utils/**/*.ts'],
       // cert-icons.ts is a thin Svelte-component lookup with no logic to cover.
       exclude: ['src/lib/utils/cert-icons.ts', 'src/**/*.{test,spec}.ts'],
+      // Modest floor; current utils coverage is ~95%. Raise as coverage grows.
+      thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
       reporter: ['text', 'html', 'lcov'],
     },
   },

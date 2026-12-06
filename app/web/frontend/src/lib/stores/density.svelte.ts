@@ -1,5 +1,4 @@
 const STORAGE_KEY = 'vcv-density'
-const COMPACT_CLASS = 'compact'
 
 export type Density = 'comfortable' | 'compact'
 
@@ -36,7 +35,7 @@ export function createDensityStore(): DensityStore {
 
   return {
     get compact() {
-      return density === COMPACT_CLASS
+      return density === 'compact'
     },
     toggle,
   }

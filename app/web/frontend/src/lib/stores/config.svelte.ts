@@ -1,4 +1,5 @@
 import { api, ApiError } from '$lib/api'
+import type { I18nStore } from '$lib/stores/i18n.svelte'
 import type { ExpirationThresholds, PublicConfigResponse } from '$lib/types'
 import { DEFAULT_THRESHOLDS } from '$lib/utils/cert-status'
 import { thresholdsFromConfig } from '$lib/utils/config-thresholds'
@@ -14,7 +15,7 @@ export interface ConfigStore {
   refresh(): Promise<void>
 }
 
-export function createConfigStore(): ConfigStore {
+export function createConfigStore(i18n: I18nStore): ConfigStore {
   let thresholds = $state<ExpirationThresholds>({ ...DEFAULT_THRESHOLDS })
   let vaults = $state<VaultEntry[]>([])
   let loading = $state(false)
@@ -33,7 +34,7 @@ export function createConfigStore(): ConfigStore {
       vaults = response.vaults ?? []
     } catch (err: unknown) {
       if (gen !== refreshGen) return
-      error = err instanceof ApiError ? err.message : 'Failed to fetch config'
+      error = err instanceof ApiError ? err.message : i18n.t('configLoadFailed', 'Failed to fetch config')
     } finally {
       if (gen === refreshGen) loading = false
     }

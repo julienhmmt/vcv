@@ -33,7 +33,8 @@ async function parseErrorMessage(response: Response, path: string, method: strin
   return message
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** Shared fetch: same-origin JSON request; throws ApiError with body.error on non-2xx. */
+async function send(path: string, init?: RequestInit): Promise<Response> {
   const { headers: initHeaders, ...restInit } = init ?? {}
   const method = init?.method ?? 'GET'
   const response = await fetch(path, {
@@ -47,24 +48,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new ApiError(response.status, await parseErrorMessage(response, path, method))
   }
+  return response
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await send(path, init)
   return (await response.json()) as T
 }
 
 /** POST/DELETE with no response body on success; still parses body.error on failure. */
 async function requestVoid(path: string, init?: RequestInit): Promise<void> {
-  const { headers: initHeaders, ...restInit } = init ?? {}
-  const method = init?.method ?? 'GET'
-  const response = await fetch(path, {
-    credentials: 'same-origin',
-    ...restInit,
-    headers: {
-      Accept: 'application/json',
-      ...initHeaders,
-    },
-  })
-  if (!response.ok) {
-    throw new ApiError(response.status, await parseErrorMessage(response, path, method))
-  }
+  await send(path, init)
 }
 
 /** Server-side list query mirroring GET /api/certs params. Page is 1-based. */
