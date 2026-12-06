@@ -51,6 +51,11 @@ func certReadPath(mount, serial string) (string, error) {
 // The hashicorp api.Client is safe for concurrent use.
 const certFetchConcurrency = 10
 
+// certListingTimeout caps one certificate listing, which runs detached from the
+// request. Generous enough for a ~3000-certificate mount, finite so a hung Vault
+// cannot pin the listing (and every waiter behind it) forever.
+const certListingTimeout = 5 * time.Minute
+
 // errParseCertificate is the format used when a certificate PEM cannot be
 // parsed for a given serial and mount.
 const errParseCertificate = "failed to parse certificate %s in mount %s: %w"
@@ -61,6 +66,10 @@ type realClient struct {
 	addr     string
 	cache    *cache.Cache
 	stopChan chan struct{}
+	stopOnce sync.Once
+	// listMu guards inflight, the certificate listing currently running, if any.
+	listMu   sync.Mutex
+	inflight *listCall
 }
 
 func decodeBase64String(value string) ([]byte, error) {
@@ -216,7 +225,15 @@ func (c *realClient) Shutdown() {
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Msg("shutting down vault client")
-	close(c.stopChan)
+	c.stopOnce.Do(func() { close(c.stopChan) })
+}
+
+// listCall is one certificate listing shared by every caller that arrives while
+// it runs. done is closed after certificates and err are set.
+type listCall struct {
+	done         chan struct{}
+	certificates []certs.Certificate
+	err          error
 }
 
 func (c *realClient) ListCertificates(ctx context.Context) ([]certs.Certificate, error) {
@@ -231,6 +248,79 @@ func (c *realClient) ListCertificates(ctx context.Context) ([]certs.Certificate,
 		}
 	}
 
+	call := c.joinListing(ctx)
+	select {
+	case <-call.done:
+		return call.certificates, call.err
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+// joinListing returns the running listing, or starts one. A cold cache with N
+// concurrent callers therefore costs one Vault listing, not N.
+func (c *realClient) joinListing(ctx context.Context) *listCall {
+	c.listMu.Lock()
+	defer c.listMu.Unlock()
+	if c.inflight != nil {
+		return c.inflight
+	}
+	// A listing may have finished between the caller's cache miss and this lock.
+	if cached, found := c.cache.Get(cacheVersion + ":certificates"); found {
+		if certificates, ok := cached.([]certs.Certificate); ok {
+			call := &listCall{done: make(chan struct{}), certificates: certificates}
+			close(call.done)
+			return call
+		}
+	}
+	call := &listCall{done: make(chan struct{})}
+	c.inflight = call
+	// Detached from the caller's ctx: a client disconnect or the server
+	// WriteTimeout must not abort the listing, or the cache never fills and
+	// every retry repeats it. It is still bounded by certListingTimeout and
+	// by Shutdown.
+	listCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), certListingTimeout)
+	go c.runListing(listCtx, cancel, call)
+	return call
+}
+
+// runListing performs the listing and publishes it to every waiting caller.
+// A panic becomes the listing error so waiters are released and the process
+// survives; this goroutine is not covered by the HTTP Recoverer middleware.
+func (c *realClient) runListing(ctx context.Context, cancel context.CancelFunc, call *listCall) {
+	defer cancel()
+	go c.cancelOnShutdown(ctx, cancel)
+	defer c.finishListing(call)
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			call.err = fmt.Errorf("certificate listing panicked: %v", recovered)
+		}
+	}()
+	call.certificates, call.err = c.listCertificates(ctx)
+}
+
+// cancelOnShutdown aborts the listing when the client is shut down. It exits
+// when ctx ends, which runListing ensures once the listing returns.
+func (c *realClient) cancelOnShutdown(ctx context.Context, cancel context.CancelFunc) {
+	select {
+	case <-c.stopChan:
+		cancel()
+	case <-ctx.Done():
+	}
+}
+
+// finishListing clears inflight before releasing waiters, so a caller that
+// retries right after receiving a result sees the cache or starts a fresh listing.
+func (c *realClient) finishListing(call *listCall) {
+	c.listMu.Lock()
+	c.inflight = nil
+	c.listMu.Unlock()
+	close(call.done)
+}
+
+// listCertificates lists every mount and caches a complete inventory. It does
+// not check the cache first: callers go through ListCertificates.
+func (c *realClient) listCertificates(ctx context.Context) ([]certs.Certificate, error) {
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Strs("mounts", c.mounts).
@@ -253,6 +343,11 @@ func (c *realClient) ListCertificates(ctx context.Context) ([]certs.Certificate,
 
 		mountCerts, mountSkipped, err := c.listCertificatesFromMount(ctx, mount)
 		if err != nil {
+			// A cancelled listing is not a partial inventory: fail it rather than
+			// let the remaining mounts turn it into a nil-error partial result.
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return nil, ctxErr
+			}
 			logger.Get().Error().
 				Str("vault_addr", c.addr).
 				Str("mount", mount).
@@ -335,6 +430,7 @@ func (c *realClient) listCertificatesFromMount(ctx context.Context, mount string
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, certFetchConcurrency)
+fetch:
 	for _, value := range rawKeys {
 		serial, ok := value.(string)
 		if !ok {
@@ -343,10 +439,15 @@ func (c *realClient) listCertificatesFromMount(ctx context.Context, mount string
 		if ctx.Err() != nil {
 			break
 		}
+		// Acquire the slot before spawning so at most certFetchConcurrency goroutines exist.
+		select {
+		case sem <- struct{}{}:
+		case <-ctx.Done():
+			break fetch
+		}
 		wg.Add(1)
 		go func(s string) {
 			defer wg.Done()
-			sem <- struct{}{}
 			defer func() { <-sem }()
 			certificate, err := c.readCertificateFromMount(ctx, mount, s)
 			if err != nil {
