@@ -1,7 +1,7 @@
 ---
 services:
   vcv:
-    image: jhmmt/vcv:1.9.1
+    image: jhmmt/vcv:1.10.0
     container_name: vcv
     restart: unless-stopped
     ports:

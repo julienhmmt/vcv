@@ -8,7 +8,7 @@ VaultCertsViewer (vcv) peut surveiller simultanément plusieurs moteurs PKI via 
 
 **Compatible avec OpenBao** : VCV fonctionne avec HashiCorp Vault et OpenBao, car ils partagent la même API PKI. Testé avec OpenBao 2.4+ et Vault 1.20+ (au 02/2026).
 
-![Mode clair](img/VaultCertsViewer-1.9.1-light.png)
+![Mode clair](img/VaultCertsViewer-1.10.0-light.png)
 
 ## ✨ Quelles sont les fonctionnalités ?
 
@@ -38,35 +38,35 @@ VaultCertsViewer permet aux équipes plateforme et sécurité d'avoir une vue ra
 
 Page principale :
 
-![Page principale](img/VaultCertsViewer-1.9.1-light.png)
+![Page principale](img/VaultCertsViewer-1.10.0-light.png)
 
 Connexion admin :
 
-![Connexion admin](img/VaultCertsViewer-1.9-login.png)
+![Connexion admin](img/VaultCertsViewer-1.10.0-login.png)
 
 Page d'administration :
 
-![Page d'administration](img/VaultCertsViewer-1.9-admin.png)
+![Page d'administration](img/VaultCertsViewer-1.10.0-admin.png)
 
 ### Mode sombre
 
 Page principale :
 
-![Page principale](img/VaultCertsViewer-1.9.1-dark.png)
+![Page principale](img/VaultCertsViewer-1.10.0-dark.png)
 
 ## Modal de détail d'un certificat
 
-![Détail du certificat](img/VaultCertsViewer-1.9.1-detail-cert.png)
+![Détail du certificat](img/VaultCertsViewer-1.10.0-detail-cert.png)
 
 Autorité de signature (CA intermédiaire ou racine), en un clic :
 
-![Vue de l'autorité de signature](img/VaultCertsViewer-1.9.1-detail-cert-ca.png)
+![Vue de l'autorité de signature](img/VaultCertsViewer-1.10.0-detail-cert-ca.png)
 
 ## Sélecteur de sources de certificats
 
 Choisissez les instances Vault/OpenBao et les montages PKI à afficher :
 
-![Sélecteur de sources de certificats](img/VaultCertsViewer-1.9.1-sources.png)
+![Sélecteur de sources de certificats](img/VaultCertsViewer-1.10.0-sources.png)
 
 ## 🚀 Comment le déployer et l'utiliser pour Hashicorp Vault ?
 
@@ -168,7 +168,7 @@ docker run -d \
   -v "$(pwd)/settings.json:/app/settings.json:rw" \
   -v "$(pwd)/logs:/var/log/app:rw" \
   --cap-drop=ALL --read-only --security-opt no-new-privileges:true \
-  -p 52000:52000 jhmmt/vcv:1.9.1
+  -p 52000:52000 jhmmt/vcv:1.10.0
 ```
 
 ## 🔐 Configuration TLS Vault/OpenBao
