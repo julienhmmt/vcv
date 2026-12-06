@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io"
 	"math/big"
@@ -744,7 +745,52 @@ func TestRealClient_ListCertificates_PartialResultNotCached(t *testing.T) {
 	}
 }
 
-func TestRealClient_ListCertificates_CancelledListingNotCached(t *testing.T) {
+func TestRealClient_ListCertificates_ConcurrentColdCallsShareOneListing(t *testing.T) {
+	logger.SetOutput(io.Discard)
+	certificatePEM := newVaultTestCertificatePEM(t)
+	var listCount atomic.Int32
+	handler := newVaultHTTPHandler(certificatePEM, []string{"aa", "bb"}, []string{"aa", "bb"})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if isVaultListRequest(r, "/v1/pki/certs") {
+			listCount.Add(1)
+			// Hold the listing open so every concurrent caller joins it.
+			time.Sleep(150 * time.Millisecond)
+		}
+		handler.ServeHTTP(w, r)
+	}))
+	defer server.Close()
+	client := newRealClientForTest(t, server.URL, []string{"pki"})
+
+	const callers = 10
+	start := make(chan struct{})
+	results := make(chan int, callers)
+	errs := make(chan error, callers)
+	for i := 0; i < callers; i++ {
+		go func() {
+			<-start
+			certificates, err := client.ListCertificates(context.Background())
+			errs <- err
+			results <- len(certificates)
+		}()
+	}
+	close(start)
+	for i := 0; i < callers; i++ {
+		if err := <-errs; err != nil {
+			t.Fatalf("expected no error, got %v", err)
+		}
+		if n := <-results; n != 2 {
+			t.Fatalf("expected 2 certificates, got %d", n)
+		}
+	}
+	if got := listCount.Load(); got != 1 {
+		t.Fatalf("expected one shared vault listing, got %d", got)
+	}
+	if size := client.CacheSize(); size != 1 {
+		t.Fatalf("expected the shared listing to fill the cache, cache size %d", size)
+	}
+}
+
+func TestRealClient_ListCertificates_CancelledCallerStillFillsCache(t *testing.T) {
 	// Concurrent skip warnings: earlier tests leave a non thread-safe buffer as output.
 	logger.SetOutput(io.Discard)
 	certificatePEM := newVaultTestCertificatePEM(t)
@@ -761,10 +807,16 @@ func TestRealClient_ListCertificates_CancelledListingNotCached(t *testing.T) {
 	defer server.Close()
 	client := newRealClientForTest(t, server.URL, []string{"pki"})
 
-	if _, err := client.ListCertificates(ctx); err == nil {
-		t.Fatalf("expected error for interrupted listing")
+	// The caller may observe either the cancellation or a finished listing.
+	if _, err := client.ListCertificates(ctx); err != nil && !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected nil or context.Canceled, got %v", err)
 	}
-	if size := client.CacheSize(); size != 0 {
-		t.Fatalf("expected nothing cached after interrupted listing, cache size %d", size)
+	// The listing runs detached from the request, so it must still fill the cache.
+	deadline := time.Now().Add(5 * time.Second)
+	for client.CacheSize() == 0 && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if size := client.CacheSize(); size != 1 {
+		t.Fatalf("expected listing to fill the cache after cancellation, cache size %d", size)
 	}
 }

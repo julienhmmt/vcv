@@ -61,6 +61,9 @@ type realClient struct {
 	addr     string
 	cache    *cache.Cache
 	stopChan chan struct{}
+	// listMu guards inflight, the certificate listing currently running, if any.
+	listMu   sync.Mutex
+	inflight *listCall
 }
 
 func decodeBase64String(value string) ([]byte, error) {
@@ -219,6 +222,14 @@ func (c *realClient) Shutdown() {
 	close(c.stopChan)
 }
 
+// listCall is one certificate listing shared by every caller that arrives while
+// it runs. done is closed after certificates and err are set.
+type listCall struct {
+	done         chan struct{}
+	certificates []certs.Certificate
+	err          error
+}
+
 func (c *realClient) ListCertificates(ctx context.Context) ([]certs.Certificate, error) {
 	// Try cache first
 	if cached, found := c.cache.Get(cacheVersion + ":certificates"); found {
@@ -231,6 +242,54 @@ func (c *realClient) ListCertificates(ctx context.Context) ([]certs.Certificate,
 		}
 	}
 
+	call := c.joinListing(ctx)
+	select {
+	case <-call.done:
+		return call.certificates, call.err
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+// joinListing returns the running listing, or starts one. A cold cache with N
+// concurrent callers therefore costs one Vault listing, not N.
+func (c *realClient) joinListing(ctx context.Context) *listCall {
+	c.listMu.Lock()
+	defer c.listMu.Unlock()
+	if c.inflight != nil {
+		return c.inflight
+	}
+	// A listing may have finished between the caller's cache miss and this lock.
+	if cached, found := c.cache.Get(cacheVersion + ":certificates"); found {
+		if certificates, ok := cached.([]certs.Certificate); ok {
+			call := &listCall{done: make(chan struct{}), certificates: certificates}
+			close(call.done)
+			return call
+		}
+	}
+	call := &listCall{done: make(chan struct{})}
+	c.inflight = call
+	// Detached from ctx: a client disconnect or the server WriteTimeout must not
+	// abort the listing, or the cache never fills and every retry repeats it.
+	// shortcut: the listing is bounded only by the Vault client's per-request timeout, add an overall deadline if Vault can hang.
+	go c.runListing(context.WithoutCancel(ctx), call)
+	return call
+}
+
+// runListing performs the listing and publishes it to every waiting caller.
+// inflight is cleared before done is closed, so a caller that retries right
+// after receiving a result sees the cache or starts a fresh listing.
+func (c *realClient) runListing(ctx context.Context, call *listCall) {
+	call.certificates, call.err = c.listCertificates(ctx)
+	c.listMu.Lock()
+	c.inflight = nil
+	c.listMu.Unlock()
+	close(call.done)
+}
+
+// listCertificates lists every mount and caches a complete inventory. It does
+// not check the cache first: callers go through ListCertificates.
+func (c *realClient) listCertificates(ctx context.Context) ([]certs.Certificate, error) {
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Strs("mounts", c.mounts).
