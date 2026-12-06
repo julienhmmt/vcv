@@ -31,5 +31,5 @@ func CountExpiring(certificates []Certificate, warningDays, criticalDays int, no
 
 func daysUntilExpiry(expiresAt, now time.Time) int {
 	diff := expiresAt.Sub(now)
-	return int(math.Ceil(diff.Hours() / 24))
+	return int(math.Floor(diff.Hours() / 24))
 }
