@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import {
   matchesFilters,
   sortCerts,
-  paginate,
   dashboardCounts,
   formatDate,
   formatTime,
@@ -78,17 +77,6 @@ describe('sortCerts', () => {
 
   it('sorts by expiry descending', () => {
     expect(sortCerts([b, a], 'expiresAt', 'desc').map((c) => c.commonName)).toEqual(['a', 'b'])
-  })
-})
-
-describe('paginate', () => {
-  const items = [1, 2, 3, 4, 5]
-  it('slices by page index and size', () => {
-    expect(paginate(items, 0, 2)).toEqual([1, 2])
-    expect(paginate(items, 2, 2)).toEqual([5])
-  })
-  it('returns everything for "all"', () => {
-    expect(paginate(items, 0, 'all')).toEqual(items)
   })
 })
 

@@ -23,6 +23,7 @@ export function certDisplayName(cert: Certificate, fallback: string): string {
  */
 export function certExpiryLabel(cert: Certificate, t: TranslateFn): string {
   const days = daysUntilExpiry(cert)
+  if (!Number.isFinite(days)) return t('expiryUnknown', 'Unknown')
   if (days > 0) return t('daysRemainingShort', '{days}d', { days })
   if (days === 0) return t('expiringToday', 'Expires today')
   const ago = Math.abs(days)

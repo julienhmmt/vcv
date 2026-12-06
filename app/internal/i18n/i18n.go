@@ -69,6 +69,7 @@ type Messages struct {
 	ExpiredDays                 string `json:"expiredDays"`
 	ExpiredDaysSingular         string `json:"expiredDaysSingular"`
 	ExpiringToday               string `json:"expiringToday"`
+	ExpiryUnknown               string `json:"expiryUnknown"`
 	DeselectAll                 string `json:"deselectAll"`
 	DownloadPEMSuccess          string `json:"downloadPEMSuccess"`
 	AdminDocsTitle              string `json:"adminDocsTitle"`
@@ -363,6 +364,7 @@ var englishMessages = Messages{
 	ExpiredDays:                    "Expired {{days}} days ago",
 	ExpiredDaysSingular:            "Expired {{days}} day ago",
 	ExpiringToday:                  "Expires today",
+	ExpiryUnknown:                  "Unknown",
 	DeselectAll:                    "Deselect all",
 	DownloadPEMSuccess:             "Certificate PEM downloaded successfully",
 	AdminDocsTitle:                 "Admin documentation",
@@ -628,6 +630,7 @@ var frenchMessages = Messages{
 	ExpiredDays:                    "Expiré il y a {{days}} jours",
 	ExpiredDaysSingular:            "Expiré il y a {{days}} jour",
 	ExpiringToday:                  "Expire aujourd'hui",
+	ExpiryUnknown:                  "Inconnu",
 	DeselectAll:                    "Tout désélectionner",
 	DownloadPEMSuccess:             "Certificat PEM téléchargé avec succès",
 	AdminDocsTitle:                 "Documentation admin",
@@ -893,6 +896,7 @@ var spanishMessages = Messages{
 	ExpiredDays:                    "Vencido hace {{days}} días",
 	ExpiredDaysSingular:            "Vencido hace {{days}} día",
 	ExpiringToday:                  "Vence hoy",
+	ExpiryUnknown:                  "Desconocido",
 	DeselectAll:                    "Deseleccionar todo",
 	DownloadPEMSuccess:             "Certificado PEM descargado exitosamente",
 	AdminDocsTitle:                 "Documentación admin",
@@ -1158,6 +1162,7 @@ var germanMessages = Messages{
 	ExpiredDays:                    "Vor {{days}} Tagen abgelaufen",
 	ExpiredDaysSingular:            "Vor {{days}} Tag abgelaufen",
 	ExpiringToday:                  "Läuft heute ab",
+	ExpiryUnknown:                  "Unbekannt",
 	DeselectAll:                    "Alle abwählen",
 	DownloadPEMSuccess:             "Zertifikat-PEM erfolgreich heruntergeladen",
 	AdminDocsTitle:                 "Admin-dokumentation",
@@ -1423,6 +1428,7 @@ var italianMessages = Messages{
 	ExpiredDays:                    "Scaduto {{days}} giorni fa",
 	ExpiredDaysSingular:            "Scaduto {{days}} giorno fa",
 	ExpiringToday:                  "Scade oggi",
+	ExpiryUnknown:                  "Sconosciuto",
 	DeselectAll:                    "Deseleziona tutto",
 	DownloadPEMSuccess:             "Certificato PEM scaricato con successo",
 	AdminDocsTitle:                 "Documentazione admin",

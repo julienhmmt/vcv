@@ -258,7 +258,11 @@
               <div class="vcv-cd-badges">
                 <span class={statusBadgeClass(status)}>{statusLabels[status]}</span>
               </div>
-              {#if days > 0}
+              {#if !Number.isFinite(days)}
+                <strong class="vcv-cd-countdown vcv-cd-expiry-value-{expiryTone}">
+                  {i18n.t('expiryUnknown', 'Unknown')}
+                </strong>
+              {:else if days > 0}
                 <strong class="vcv-cd-countdown vcv-cd-expiry-value-{expiryTone}">
                   {i18n.t(days === 1 ? 'daysRemainingSingular' : 'daysRemaining', '{days} days remaining', { days })}
                 </strong>
@@ -331,7 +335,7 @@
                 <div class="vcv-cd-detail-row vcv-cd-detail-row-stack">
                   <span>{i18n.t('columnSan', 'SANs')}</span>
                   <div class="vcv-cd-san-list">
-                    {#each details.sans as san (san)}
+                    {#each details.sans as san, i (i)}
                       <span class="vcv-cd-san-chip"><code>{san}</code></span>
                     {/each}
                   </div>
