@@ -51,6 +51,11 @@ func certReadPath(mount, serial string) (string, error) {
 // The hashicorp api.Client is safe for concurrent use.
 const certFetchConcurrency = 10
 
+// certListingTimeout caps one certificate listing, which runs detached from the
+// request. Generous enough for a ~3000-certificate mount, finite so a hung Vault
+// cannot pin the listing (and every waiter behind it) forever.
+const certListingTimeout = 5 * time.Minute
+
 // errParseCertificate is the format used when a certificate PEM cannot be
 // parsed for a given serial and mount.
 const errParseCertificate = "failed to parse certificate %s in mount %s: %w"
@@ -269,18 +274,43 @@ func (c *realClient) joinListing(ctx context.Context) *listCall {
 	}
 	call := &listCall{done: make(chan struct{})}
 	c.inflight = call
-	// Detached from ctx: a client disconnect or the server WriteTimeout must not
-	// abort the listing, or the cache never fills and every retry repeats it.
-	// shortcut: the listing is bounded only by the Vault client's per-request timeout, add an overall deadline if Vault can hang.
-	go c.runListing(context.WithoutCancel(ctx), call)
+	// Detached from the caller's ctx: a client disconnect or the server
+	// WriteTimeout must not abort the listing, or the cache never fills and
+	// every retry repeats it. It is still bounded by certListingTimeout and
+	// by Shutdown.
+	listCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), certListingTimeout)
+	go c.runListing(listCtx, cancel, call)
 	return call
 }
 
 // runListing performs the listing and publishes it to every waiting caller.
-// inflight is cleared before done is closed, so a caller that retries right
-// after receiving a result sees the cache or starts a fresh listing.
-func (c *realClient) runListing(ctx context.Context, call *listCall) {
+// A panic becomes the listing error so waiters are released and the process
+// survives; this goroutine is not covered by the HTTP Recoverer middleware.
+func (c *realClient) runListing(ctx context.Context, cancel context.CancelFunc, call *listCall) {
+	defer cancel()
+	go c.cancelOnShutdown(ctx, cancel)
+	defer c.finishListing(call)
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			call.err = fmt.Errorf("certificate listing panicked: %v", recovered)
+		}
+	}()
 	call.certificates, call.err = c.listCertificates(ctx)
+}
+
+// cancelOnShutdown aborts the listing when the client is shut down. It exits
+// when ctx ends, which runListing ensures once the listing returns.
+func (c *realClient) cancelOnShutdown(ctx context.Context, cancel context.CancelFunc) {
+	select {
+	case <-c.stopChan:
+		cancel()
+	case <-ctx.Done():
+	}
+}
+
+// finishListing clears inflight before releasing waiters, so a caller that
+// retries right after receiving a result sees the cache or starts a fresh listing.
+func (c *realClient) finishListing(call *listCall) {
 	c.listMu.Lock()
 	c.inflight = nil
 	c.listMu.Unlock()

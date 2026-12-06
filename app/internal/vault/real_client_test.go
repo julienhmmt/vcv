@@ -812,11 +812,93 @@ func TestRealClient_ListCertificates_CancelledCallerStillFillsCache(t *testing.T
 		t.Fatalf("expected nil or context.Canceled, got %v", err)
 	}
 	// The listing runs detached from the request, so it must still fill the cache.
-	deadline := time.Now().Add(5 * time.Second)
-	for client.CacheSize() == 0 && time.Now().Before(deadline) {
-		time.Sleep(10 * time.Millisecond)
-	}
+	// Wait for the flight to fully finish, including its logging, before returning.
+	waitForListingIdle(t, client)
 	if size := client.CacheSize(); size != 1 {
 		t.Fatalf("expected listing to fill the cache after cancellation, cache size %d", size)
+	}
+}
+
+// waitForListingIdle blocks until no certificate listing is in flight, so a
+// detached listing cannot log after its test has returned.
+func waitForListingIdle(t *testing.T, client *realClient) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		client.listMu.Lock()
+		idle := client.inflight == nil
+		client.listMu.Unlock()
+		if idle {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("certificate listing still in flight after 5s")
+}
+
+// callConcurrently runs n ListCertificates calls that start together and
+// returns each caller's error.
+func callConcurrently(client *realClient, n int) []error {
+	start := make(chan struct{})
+	errs := make([]error, n)
+	done := make(chan struct{}, n)
+	for i := 0; i < n; i++ {
+		go func(i int) {
+			<-start
+			_, errs[i] = client.ListCertificates(context.Background())
+			done <- struct{}{}
+		}(i)
+	}
+	close(start)
+	for i := 0; i < n; i++ {
+		<-done
+	}
+	return errs
+}
+
+func TestRealClient_ListCertificates_ListingErrorReachesAllWaiters(t *testing.T) {
+	logger.SetOutput(io.Discard)
+	var listCount atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if isVaultListRequest(r, "/v1/pki/certs") {
+			listCount.Add(1)
+			time.Sleep(150 * time.Millisecond)
+			writeVaultTestJSON(w, http.StatusForbidden, map[string]any{"errors": []string{"denied"}})
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+	client := newRealClientForTest(t, server.URL, []string{"pki"})
+
+	const callers = 5
+	for i, err := range callConcurrently(client, callers) {
+		if err == nil {
+			t.Fatalf("caller %d: expected the listing error, got nil", i)
+		}
+	}
+	if got := listCount.Load(); got != 1 {
+		t.Fatalf("expected one shared failing listing, got %d", got)
+	}
+	if size := client.CacheSize(); size != 0 {
+		t.Fatalf("expected failed listing not to be cached, cache size %d", size)
+	}
+}
+
+func TestRealClient_ListCertificates_PanickingListingReachesWaitersAndClears(t *testing.T) {
+	logger.SetOutput(io.Discard)
+	// A nil api client makes the listing panic on its first Vault request.
+	client := &realClient{mounts: []string{"pki"}, cache: cache.New(time.Minute), stopChan: make(chan struct{})}
+
+	for i, err := range callConcurrently(client, 3) {
+		if err == nil {
+			t.Fatalf("caller %d: expected an error from the panicking listing, got nil", i)
+		}
+	}
+	client.listMu.Lock()
+	inflight := client.inflight
+	client.listMu.Unlock()
+	if inflight != nil {
+		t.Fatalf("expected inflight cleared after a panicking listing")
 	}
 }
