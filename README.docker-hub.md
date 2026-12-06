@@ -8,16 +8,21 @@ OpenBao compatible: VCV works seamlessly with both HashiCorp Vault and OpenBao, 
 
 ## ✨ What it does
 
-- Discovers all certificates in Vault/OpenBao PKI mounts and shows them in a searchable, filterable table with pagination (25/50/100/all)
+- Discovers all certificates in Vault/OpenBao PKI mounts and shows them in a searchable, filterable table with server-side pagination (25/50/100/all)
 - Multi-Vault support: connect to multiple Vault/OpenBao instances simultaneously
 - Multi-PKI engine support with modal selector to choose which mounts to display
 - Shows common names (CN), SANs, and certificate details with creation/expiration dates
-- Displays status distribution (valid/expired/revoked) and upcoming expirations
+- Status overview bar with clickable filter chips (valid/warning/critical/expired/revoked), plus filters by certificate type and days-to-expiry range
 - Highlights certificates expiring soon with configurable thresholds (default: 7/30 days)
+- Saved filter views and shareable URLs: filters, sort, page and the open certificate (`?cert=`) live in the query string
+- Command palette for quick actions, row copy actions, keyboard navigation, compact row density
+- Certificate detail modal with a navigable signing chain; rendered as a sheet on mobile
 - Real-time Vault connection status with header indicator
 - Multi-language support (en, fr, es, de, it) and dark/light theme
-- Admin panel for web-based configuration management (optional, bcrypt-protected)
+- Admin panel for web-based configuration management (optional, bcrypt-protected) with audit log
+- Expiry webhooks: JSON alerts when a certificate crosses the warning or critical threshold, with routed targets per severity
 - Prometheus metrics endpoint with enhanced metrics and per-certificate options
+- OpenAPI spec served at `/api/openapi.json`
 - Security hardened: rate limiting (300 req/min), CSRF protection, security headers
 
 ## 🚀 Quick start
@@ -230,14 +235,16 @@ volumes:
 
 - **Multi-Vault support**: Connect to multiple Vault/OpenBao instances simultaneously
 - **Multi-PKI engine**: Monitor multiple PKI mounts with modal selector and certificate counts
-- **Real-time search**: Instant filtering with 300ms debouncing
-- **Status filtering**: Quick filters for valid/expired/revoked certificates
-- **Pagination**: Configurable page sizes (25/50/100/all) with navigation
+- **Server-side search/filter/sort**: Fast even with large inventories; table virtualized beyond 100 rows
+- **Status filtering**: Clickable overview chips, certificate type and days-to-expiry range filters
+- **Saved views & deep links**: Up to 10 saved filter views; shareable URLs including the open certificate
+- **Pagination**: Configurable page sizes (25/50/100/all) with first/last and page jump
 - **Sort options**: By vault, PKI mount, common name, creation/expiration dates
 - **Real-time status**: Live Vault connection monitoring with header indicator
+- **Expiry webhooks**: JSON alerts on warning/critical threshold crossings, routed per severity
 - **Internationalization**: 5 languages with URL parameter support (?lang=xx)
 - **Configurable thresholds**: Custom expiration thresholds (critical/warning)
-- **Admin panel**: Web-based configuration management (bcrypt-protected)
+- **Admin panel**: Web-based configuration management (bcrypt-protected) with audit log
 - **Prometheus metrics**: Built-in metrics endpoint with enhanced options
 - **Read-only container**: Supports running with minimal privileges
 
