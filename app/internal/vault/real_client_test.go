@@ -18,8 +18,10 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -805,5 +807,75 @@ func TestRealClient_ListCertificates_UnparsableSerialStillCached(t *testing.T) {
 	}
 	if got := requestCount.Load(); got != countAfterFirst {
 		t.Fatalf("expected second call served from cache with no vault requests, got %d additional", got-countAfterFirst)
+	}
+}
+
+func TestListCertificatesFromMount_BoundsGoroutinesToConcurrency(t *testing.T) {
+	// Concurrent skip warnings: earlier tests leave a non thread-safe buffer as output.
+	logger.SetOutput(io.Discard)
+	certificatePEM := newVaultTestCertificatePEM(t)
+	const serialCount = 1000
+	keys := make([]any, 0, serialCount)
+	for i := 0; i < serialCount; i++ {
+		keys = append(keys, fmt.Sprintf("%04x", i))
+	}
+	var inFlight atomic.Int32
+	arrived := make(chan struct{}, serialCount)
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	unblock := func() { releaseOnce.Do(func() { close(release) }) }
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case isVaultListRequest(r, "/v1/pki/certs"):
+			writeVaultTestJSON(w, http.StatusOK, map[string]any{"data": map[string]any{"keys": keys}})
+		case isVaultListRequest(r, "/v1/pki/certs/revoked"):
+			writeVaultTestJSON(w, http.StatusOK, map[string]any{"data": map[string]any{"keys": []string{}}})
+		case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/pki/cert/"):
+			inFlight.Add(1)
+			arrived <- struct{}{}
+			<-release
+			inFlight.Add(-1)
+			writeVaultTestJSON(w, http.StatusOK, map[string]any{"data": map[string]any{"certificate": certificatePEM}})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer server.Close()
+	defer unblock()
+	client := newRealClientForTest(t, server.URL, []string{"pki"})
+
+	type listResult struct {
+		count int
+		err   error
+	}
+	done := make(chan listResult, 1)
+	baseline := runtime.NumGoroutine()
+	go func() {
+		certificates, _, err := client.listCertificatesFromMount(context.Background(), "pki")
+		done <- listResult{count: len(certificates), err: err}
+	}()
+
+	for i := 0; i < certFetchConcurrency; i++ {
+		select {
+		case <-arrived:
+		case <-time.After(10 * time.Second):
+			t.Fatalf("timed out waiting for read %d to reach the server", i)
+		}
+	}
+	time.Sleep(100 * time.Millisecond)
+	if got := inFlight.Load(); got > certFetchConcurrency {
+		t.Fatalf("expected at most %d in-flight reads, got %d", certFetchConcurrency, got)
+	}
+	if extra := runtime.NumGoroutine() - baseline; extra >= serialCount/2 {
+		t.Fatalf("expected goroutines bounded by concurrency, got %d extra for %d serials", extra, serialCount)
+	}
+	unblock()
+
+	result := <-done
+	if result.err != nil {
+		t.Fatalf("expected no error, got %v", result.err)
+	}
+	if result.count != serialCount {
+		t.Fatalf("expected %d certificates, got %d", serialCount, result.count)
 	}
 }

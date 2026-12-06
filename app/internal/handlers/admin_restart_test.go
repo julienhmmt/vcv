@@ -34,7 +34,7 @@ func TestRestartRequired(t *testing.T) {
 	}{
 		{name: "no change", mutate: func(*config.SettingsFile) {}, want: false},
 		{name: "enabled toggle only", mutate: func(s *config.SettingsFile) { s.Vaults[0].Enabled = &disabled }, want: false},
-		{name: "display name only", mutate: func(s *config.SettingsFile) { s.Vaults[0].DisplayName = "Prod" }, want: false},
+		{name: "display name changed", mutate: func(s *config.SettingsFile) { s.Vaults[0].DisplayName = "Prod" }, want: true},
 		{name: "vault added", mutate: func(s *config.SettingsFile) {
 			s.Vaults = append(s.Vaults, config.VaultInstance{ID: "v3", Address: "https://v3.example.test:8200", Token: "t"})
 		}, want: true},
@@ -53,6 +53,9 @@ func TestRestartRequired(t *testing.T) {
 		{name: "tls server name changed", mutate: func(s *config.SettingsFile) { s.Vaults[0].TLSServerName = "vault" }, want: true},
 		{name: "thresholds changed", mutate: func(s *config.SettingsFile) { s.Certificates.ExpirationThresholds.Warning = 60 }, want: true},
 		{name: "webhook change is live", mutate: func(s *config.SettingsFile) { s.Notifications.WebhookURL = "https://hook.example.test" }, want: false},
+		{name: "pinned certificates changed", mutate: func(s *config.SettingsFile) { s.Metrics.PinnedCertificates = []string{"pki/cert"} }, want: true},
+		{name: "cors allowed origins changed", mutate: func(s *config.SettingsFile) { s.CORS.AllowedOrigins = []string{"https://ui.example.test"} }, want: true},
+		{name: "cors allow credentials changed", mutate: func(s *config.SettingsFile) { s.CORS.AllowCredentials = true }, want: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

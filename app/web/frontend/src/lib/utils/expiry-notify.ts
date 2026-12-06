@@ -26,3 +26,11 @@ export function shouldNotifyExpiry(args: {
   if (args.isInitial) return true
   return TIER_RANK[args.tier] > TIER_RANK[args.lastNotifiedTier]
 }
+
+/**
+ * Baseline for the next load's toast check. A drop below the last notified tier
+ * re-arms it, so a later rise (warning → critical) toasts again.
+ */
+export function nextNotifiedTier(args: { tier: ExpiryTier; lastNotifiedTier: ExpiryTier }): ExpiryTier {
+  return TIER_RANK[args.tier] < TIER_RANK[args.lastNotifiedTier] ? args.tier : args.lastNotifiedTier
+}
