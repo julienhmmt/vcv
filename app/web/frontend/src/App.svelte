@@ -44,7 +44,7 @@
   import { parseUrlState, writeUrlState, type UrlState } from '$lib/utils/url-state'
   import { downloadExport, type ExportFormat } from '$lib/utils/export'
   import { expiryTier, shouldNotifyExpiry, type ExpiryTier } from '$lib/utils/expiry-notify'
-  import { refetchesInventory, type LoadTrigger } from '$lib/utils/inventory-refresh'
+  import { shouldRefetchInventory, type LoadTrigger } from '$lib/utils/inventory-refresh'
   import type { Certificate, CertStatus } from '$lib/types'
 
   // Same breakpoint as the mobile card CSS (≤768px); only one certificate list is mounted.
@@ -274,12 +274,19 @@
     return () => clearTimeout(id)
   })
 
-  async function load(trigger: LoadTrigger = 'auto'): Promise<void> {
+  async function load(trigger: LoadTrigger): Promise<void> {
     const initial = trigger === 'initial'
     // Always reload public config so admin threshold edits land without a full page reload.
     const tableQ = tableQuery(safePage)
     lastTableKey = JSON.stringify(tableQ)
-    const fetchInventory = refetchesInventory(trigger)
+    const fetchInventory = shouldRefetchInventory({
+      trigger,
+      lastInventoryAt: certs.inventoryFetchedAt,
+      now: Date.now(),
+      intervalSec: autoRefreshSec,
+      hasInventoryError: certs.inventoryError !== null,
+      inventoryEmpty: certs.inventory.length === 0,
+    })
     if (fetchInventory) lastInventoryKey = JSON.stringify(mountFilter)
     const promises: Promise<void>[] = [
       certs.refreshTable(tableQ),
@@ -299,7 +306,8 @@
     // Config failure keeps last-good thresholds (config store). Cert hard-fail rejects for toast.
     if (certs.error) throw new Error(certs.error)
     lastUpdated = new Date()
-    notifyExpiry(initial)
+    // Expiry counts come from the inventory; a tick that skipped it has nothing new to judge.
+    if (fetchInventory) notifyExpiry(initial)
   }
 
   /**
