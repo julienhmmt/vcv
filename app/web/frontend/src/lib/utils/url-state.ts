@@ -16,6 +16,9 @@ export interface UrlState {
   /** Inclusive days-to-expiry range; null = unbounded. */
   minDays: number | null
   maxDays: number | null
+  issuer: string
+  keyAlgorithm: string
+  keySize: number | null
 }
 
 export const VALID_STATUS: ReadonlySet<CertStatus> = new Set(['valid', 'warning', 'critical', 'expired', 'revoked'])
@@ -67,6 +70,9 @@ export function parseUrlState(defaults: UrlState, searchString = globalThis.loca
     const days = Number(raw)
     return Number.isInteger(days) && days >= 0 ? days : null
   }
+  const rawKeySize = params.get('key_size')
+  const parsedKeySize = rawKeySize && /^[1-9]\d*$/.test(rawKeySize) ? Number(rawKeySize) : null
+  const keySize = parsedKeySize !== null && Number.isSafeInteger(parsedKeySize) ? parsedKeySize : null
 
   return {
     search: params.get('q') ?? defaults.search,
@@ -80,6 +86,9 @@ export function parseUrlState(defaults: UrlState, searchString = globalThis.loca
     certId: certRaw || null,
     minDays: parseDays(params.get('min_days')),
     maxDays: parseDays(params.get('max_days')),
+    issuer: params.get('issuer') ?? defaults.issuer,
+    keyAlgorithm: params.get('key_algorithm') ?? defaults.keyAlgorithm,
+    keySize,
   }
 }
 
@@ -98,6 +107,9 @@ export function serializeUrlState(state: UrlState, defaults: UrlState): string {
   if (state.certId) params.set('cert', state.certId)
   if (state.minDays !== null) params.set('min_days', String(state.minDays))
   if (state.maxDays !== null) params.set('max_days', String(state.maxDays))
+  if (state.issuer) params.set('issuer', state.issuer)
+  if (state.keyAlgorithm) params.set('key_algorithm', state.keyAlgorithm)
+  if (state.keySize !== null) params.set('key_size', String(state.keySize))
 
   return params.toString()
 }

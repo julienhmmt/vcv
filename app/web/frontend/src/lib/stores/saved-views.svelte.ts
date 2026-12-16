@@ -16,6 +16,9 @@ export interface ViewSnapshot {
   pageSize: number | 'all'
   minDays: number | null
   maxDays: number | null
+  issuer: string
+  keyAlgorithm: string
+  keySize: number | null
 }
 
 export interface SavedView {
@@ -44,7 +47,12 @@ function isSnapshot(value: unknown): value is ViewSnapshot {
     typeof snapshot.sortDir === 'string' &&
     (typeof snapshot.pageSize === 'number' || snapshot.pageSize === 'all') &&
     (snapshot.minDays === null || typeof snapshot.minDays === 'number') &&
-    (snapshot.maxDays === null || typeof snapshot.maxDays === 'number')
+    (snapshot.maxDays === null || typeof snapshot.maxDays === 'number') &&
+    (snapshot.issuer === undefined || typeof snapshot.issuer === 'string') &&
+    (snapshot.keyAlgorithm === undefined || typeof snapshot.keyAlgorithm === 'string') &&
+    (snapshot.keySize === undefined ||
+      snapshot.keySize === null ||
+      (Number.isSafeInteger(snapshot.keySize) && snapshot.keySize > 0))
   )
 }
 
@@ -55,14 +63,24 @@ function readStoredViews(): SavedView[] {
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    return parsed.filter(
-      (entry): entry is SavedView =>
-        typeof entry === 'object' &&
-        entry !== null &&
-        typeof (entry as SavedView).id === 'string' &&
-        typeof (entry as SavedView).name === 'string' &&
-        isSnapshot((entry as SavedView).snapshot),
-    )
+    return parsed
+      .filter(
+        (entry): entry is SavedView =>
+          typeof entry === 'object' &&
+          entry !== null &&
+          typeof (entry as SavedView).id === 'string' &&
+          typeof (entry as SavedView).name === 'string' &&
+          isSnapshot((entry as SavedView).snapshot),
+      )
+      .map((view) => ({
+        ...view,
+        snapshot: {
+          ...view.snapshot,
+          issuer: view.snapshot.issuer ?? '',
+          keyAlgorithm: view.snapshot.keyAlgorithm ?? '',
+          keySize: view.snapshot.keySize ?? null,
+        },
+      }))
   } catch {
     return []
   }

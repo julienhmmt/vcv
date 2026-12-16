@@ -91,6 +91,9 @@
   let pageSize = $state<number | 'all'>(25)
   let minDays = $state<number | null>(null)
   let maxDays = $state<number | null>(null)
+  let issuerFilter = $state('')
+  let keyAlgorithmFilter = $state('')
+  let keySizeFilter = $state<number | null>(null)
 
   const urlDefaults: UrlState = {
     search: '',
@@ -104,6 +107,9 @@
     certId: null,
     minDays: null,
     maxDays: null,
+    issuer: '',
+    keyAlgorithm: '',
+    keySize: null,
   }
 
   let selected = $state<Certificate | null>(null)
@@ -139,6 +145,9 @@
       pageSize,
       ...(minDays !== null ? { minDays } : {}),
       ...(maxDays !== null ? { maxDays } : {}),
+      ...(issuerFilter ? { issuer: issuerFilter } : {}),
+      ...(keyAlgorithmFilter ? { keyAlgorithm: keyAlgorithmFilter } : {}),
+      ...(keySizeFilter !== null ? { keySize: keySizeFilter } : {}),
     }
   }
   /** Serialized table/inventory queries already fetched; effects skip re-fetching them. */
@@ -149,7 +158,7 @@
   }
   const counts = $derived(currentCounts())
   const hasActiveFilters = $derived(
-    !!search || statusFilters.length > 0 || certTypeFilter !== 'all' || mountFilter !== null,
+    !!search || statusFilters.length > 0 || certTypeFilter !== 'all' || mountFilter !== null || !!issuerFilter || !!keyAlgorithmFilter || keySizeFilter !== null,
   )
 
   // Configured mounts come from /api/config so the selector lists every mount even
@@ -162,6 +171,15 @@
     }
     return Array.from(set).sort()
   })
+  const issuers = $derived(
+    [...new Set([...certs.inventory.map((c) => c.issuerCN), issuerFilter].filter((v): v is string => !!v))].sort(),
+  )
+  const keyAlgorithms = $derived(
+    [...new Set([...certs.inventory.map((c) => c.keyAlgorithm), keyAlgorithmFilter].filter((v): v is string => !!v))].sort(),
+  )
+  const keySizes = $derived(
+    [...new Set([...certs.inventory.map((c) => c.keySize), keySizeFilter].filter((v): v is number => typeof v === 'number' && v > 0))].sort((a, b) => a - b),
+  )
   const showVaultMount = $derived(allMounts.length > 1 || sortKey === 'vault' || sortKey === 'pki')
   // First-run guidance only after /api/status resolves, so it never flashes on load.
   const noVaultsConfigured = $derived(status.status !== null && status.status.vaults.length === 0)
@@ -187,6 +205,9 @@
     pageIndex = restored.pageIndex
     minDays = restored.minDays
     maxDays = restored.maxDays
+    issuerFilter = restored.issuer
+    keyAlgorithmFilter = restored.keyAlgorithm
+    keySizeFilter = restored.keySize
     urlHydrated = true
 
     void (async () => {
@@ -271,6 +292,9 @@
       certId: selected?.id ?? null,
       minDays,
       maxDays,
+      issuer: issuerFilter,
+      keyAlgorithm: keyAlgorithmFilter,
+      keySize: keySizeFilter,
     }
     if (!urlHydrated) return
     // Read the reactive deps above; defer the history write so a burst of
@@ -376,6 +400,9 @@
             mounts: mountFilter,
             minDays,
             maxDays,
+            issuer: issuerFilter,
+            keyAlgorithm: keyAlgorithmFilter,
+            keySize: keySizeFilter,
           },
           thresholds,
         ),
@@ -461,7 +488,7 @@
   }
 
   function currentSnapshot(): ViewSnapshot {
-    return { search, statusFilters, certTypeFilter, mountFilter, sortKey, sortDir, pageSize, minDays, maxDays }
+    return { search, statusFilters, certTypeFilter, mountFilter, sortKey, sortDir, pageSize, minDays, maxDays, issuer: issuerFilter, keyAlgorithm: keyAlgorithmFilter, keySize: keySizeFilter }
   }
 
   function applyView(snapshot: ViewSnapshot): void {
@@ -475,6 +502,9 @@
     pageSize = snapshot.pageSize
     minDays = snapshot.minDays
     maxDays = snapshot.maxDays
+    issuerFilter = snapshot.issuer
+    keyAlgorithmFilter = snapshot.keyAlgorithm
+    keySizeFilter = snapshot.keySize
     pageIndex = 0
   }
 
@@ -486,6 +516,9 @@
     mountFilter = null
     minDays = null
     maxDays = null
+    issuerFilter = ''
+    keyAlgorithmFilter = ''
+    keySizeFilter = null
     pageIndex = 0
   }
 
@@ -612,6 +645,15 @@
         pageIndex = 0
       }}
       onOpenMountModal={() => (mountModalOpen = true)}
+      issuer={issuerFilter}
+      keyAlgorithm={keyAlgorithmFilter}
+      keySize={keySizeFilter}
+      {issuers}
+      algorithms={keyAlgorithms}
+      {keySizes}
+      onIssuerChange={(v) => { issuerFilter = v; pageIndex = 0 }}
+      onAlgorithmChange={(v) => { keyAlgorithmFilter = v; pageIndex = 0 }}
+      onKeySizeChange={(v) => { keySizeFilter = v; pageIndex = 0 }}
     />
   </header>
 
@@ -666,20 +708,26 @@
           {mountFilter}
           {minDays}
           {maxDays}
+          issuer={issuerFilter}
+          keyAlgorithm={keyAlgorithmFilter}
+          keySize={keySizeFilter}
           allMountsCount={allMounts.length}
           onClearSearch={() => {
             search = ''
             searchForFilter = ''
             pageIndex = 0
           }}
-          onRemoveStatus={removeStatus}
-          onClearCertType={() => (certTypeFilter = 'all')}
-          onClearMounts={() => (mountFilter = null)}
+          onRemoveStatus={(status) => { removeStatus(status); pageIndex = 0 }}
+          onClearCertType={() => { certTypeFilter = 'all'; pageIndex = 0 }}
+          onClearMounts={() => { mountFilter = null; pageIndex = 0 }}
           onClearExpiry={() => {
             minDays = null
             maxDays = null
             pageIndex = 0
           }}
+          onClearIssuer={() => { issuerFilter = ''; pageIndex = 0 }}
+          onClearKeyAlgorithm={() => { keyAlgorithmFilter = ''; pageIndex = 0 }}
+          onClearKeySize={() => { keySizeFilter = null; pageIndex = 0 }}
           onClearAll={clearAllFilters}
         />
       </div>

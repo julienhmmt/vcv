@@ -27,16 +27,19 @@ const (
 
 // certsQuery is the parsed GET /api/certs query string.
 type certsQuery struct {
-	search    string
-	statuses  map[string]struct{} // empty = all statuses
-	certType  string              // "all" = all types
-	sortKey   string              // "" keeps backend default order
-	ascending bool
-	page      int  // 1-based
-	pageSize  int  // <= 0 = all
-	paged     bool // pagination explicitly requested
-	minDays   int  // -1 = unset, inclusive lower bound on days-to-expiry
-	maxDays   int  // -1 = unset, inclusive upper bound on days-to-expiry
+	search       string
+	statuses     map[string]struct{} // empty = all statuses
+	certType     string              // "all" = all types
+	sortKey      string              // "" keeps backend default order
+	ascending    bool
+	page         int  // 1-based
+	pageSize     int  // <= 0 = all
+	paged        bool // pagination explicitly requested
+	minDays      int  // -1 = unset, inclusive lower bound on days-to-expiry
+	maxDays      int  // -1 = unset, inclusive upper bound on days-to-expiry
+	issuer       string
+	keyAlgorithm string
+	keySize      int
 }
 
 // parseCertsQuery parses and validates the list query, failing fast with a
@@ -45,6 +48,15 @@ func parseCertsQuery(query url.Values) (certsQuery, error) {
 	parsed := certsQuery{certType: "all", ascending: true, page: 1, pageSize: maxCertsPageSize, minDays: -1, maxDays: -1}
 	if raw := strings.TrimSpace(query.Get("search")); raw != "" {
 		parsed.search = strings.ToLower(raw)
+	}
+	parsed.issuer = query.Get("issuer")
+	parsed.keyAlgorithm = query.Get("key_algorithm")
+	if raw := strings.TrimSpace(query.Get("key_size")); raw != "" {
+		size, err := strconv.Atoi(raw)
+		if err != nil || size <= 0 {
+			return certsQuery{}, fmt.Errorf("invalid key_size %q: want a positive integer", raw)
+		}
+		parsed.keySize = size
 	}
 	if raw := strings.TrimSpace(query.Get("status")); raw != "" {
 		parsed.statuses = make(map[string]struct{})
@@ -186,6 +198,15 @@ func applyCertsQuery(all []certs.Certificate, query certsQuery, criticalDays, wa
 	counts := certsStatusCounts{}
 	for _, certificate := range all {
 		if query.certType != "all" && certificate.CertType != query.certType {
+			continue
+		}
+		if query.issuer != "" && certificate.IssuerCN != query.issuer {
+			continue
+		}
+		if query.keyAlgorithm != "" && certificate.KeyAlgorithm != query.keyAlgorithm {
+			continue
+		}
+		if query.keySize > 0 && certificate.KeySize != query.keySize {
 			continue
 		}
 		if !matchCertsSearch(certificate, query.search) {

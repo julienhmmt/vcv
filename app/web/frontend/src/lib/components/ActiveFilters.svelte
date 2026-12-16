@@ -18,6 +18,12 @@
     onClearMounts: () => void
     onClearExpiry: () => void
     onClearAll: () => void
+    issuer?: string
+    keyAlgorithm?: string
+    keySize?: number | null
+    onClearIssuer?: () => void
+    onClearKeyAlgorithm?: () => void
+    onClearKeySize?: () => void
   }
 
   const {
@@ -34,6 +40,7 @@
     onClearMounts,
     onClearExpiry,
     onClearAll,
+    issuer = '', keyAlgorithm = '', keySize = null, onClearIssuer = () => {}, onClearKeyAlgorithm = () => {}, onClearKeySize = () => {},
   }: Props = $props()
 
   const i18n = getI18n()
@@ -59,7 +66,7 @@
       statusFilters.length > 0 ||
       certTypeFilter !== 'all' ||
       hasMountFilter ||
-      hasExpiryRange,
+      hasExpiryRange || !!issuer || !!keyAlgorithm || keySize !== null,
   )
 
   const expiryLabel = $derived.by(() => {
@@ -79,6 +86,21 @@
       <button type="button" class="vcv-filter-tag" onclick={onClearSearch}>
         {i18n.t('filterChipSearch', 'Search')}: <strong>{search}</strong>
         <X class="h-2.5 w-2.5" />
+      </button>
+    {/if}
+    {#if issuer}
+      <button type="button" class="vcv-filter-tag" onclick={onClearIssuer}>
+        {i18n.t('filterIssuer', 'Issuer')}: <strong class="max-w-[min(28ch,42vw)] truncate" title={issuer}>{issuer}</strong><X class="h-2.5 w-2.5" />
+      </button>
+    {/if}
+    {#if keyAlgorithm}
+      <button type="button" class="vcv-filter-tag" onclick={onClearKeyAlgorithm}>
+        {i18n.t('filterKeyAlgorithm', 'Key algorithm')}: <strong class="max-w-[min(28ch,42vw)] truncate" title={keyAlgorithm}>{keyAlgorithm}</strong><X class="h-2.5 w-2.5" />
+      </button>
+    {/if}
+    {#if keySize !== null}
+      <button type="button" class="vcv-filter-tag" onclick={onClearKeySize}>
+        {i18n.t('filterKeySize', 'Key size')}: <strong>{i18n.t('filterKeySizeBits', '{size} bits', { size: keySize })}</strong><X class="h-2.5 w-2.5" />
       </button>
     {/if}
     {#each statusFilters as status (status)}

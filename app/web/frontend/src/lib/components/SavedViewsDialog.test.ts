@@ -19,6 +19,7 @@ const snapshot: ViewSnapshot = {
   pageSize: 25,
   minDays: 0,
   maxDays: 7,
+  issuer: '', keyAlgorithm: '', keySize: null,
 }
 
 const view: SavedView = { id: 'v1', name: 'Critical', snapshot }

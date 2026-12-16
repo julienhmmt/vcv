@@ -13,6 +13,9 @@ const defaults: UrlState = {
   certId: null,
   minDays: null,
   maxDays: null,
+  issuer: '',
+  keyAlgorithm: '',
+  keySize: null,
 }
 
 describe('parseUrlState', () => {
@@ -23,7 +26,7 @@ describe('parseUrlState', () => {
   it('parses each supported param', () => {
     const result = parseUrlState(
       defaults,
-      '?q=acme&status=critical,expired&type=machine&mounts=pki%2Fa,pki%2Fb&sort=commonName&dir=desc&size=50&page=3&cert=vault1%7Cpki%3Aaa&min_days=8&max_days=30',
+      '?q=acme&status=critical,expired&type=machine&mounts=pki%2Fa,pki%2Fb&sort=commonName&dir=desc&size=50&page=3&cert=vault1%7Cpki%3Aaa&min_days=8&max_days=30&issuer=Acme%20CA&key_algorithm=RSA&key_size=2048',
     )
     expect(result).toEqual({
       search: 'acme',
@@ -37,6 +40,9 @@ describe('parseUrlState', () => {
       certId: 'vault1|pki:aa',
       minDays: 8,
       maxDays: 30,
+      issuer: 'Acme CA',
+      keyAlgorithm: 'RSA',
+      keySize: 2048,
     })
   })
 
@@ -53,6 +59,13 @@ describe('parseUrlState', () => {
     const result = parseUrlState(defaults, '?size=all&mounts=')
     expect(result.pageSize).toBe('all')
     expect(result.mountFilter).toEqual([])
+  })
+
+  it('accepts only positive safe integer key sizes', () => {
+    expect(parseUrlState(defaults, '?key_size=0').keySize).toBeNull()
+    expect(parseUrlState(defaults, '?key_size=2.5').keySize).toBeNull()
+    expect(parseUrlState(defaults, '?key_size=9007199254740992').keySize).toBeNull()
+    expect(parseUrlState(defaults, '?key_size=2048').keySize).toBe(2048)
   })
 
   it('clamps a non-positive page to the default index', () => {
@@ -108,6 +121,9 @@ describe('serializeUrlState', () => {
       certId: 'vault1|pki:aa',
       minDays: 8,
       maxDays: 30,
+      issuer: 'Issuer',
+      keyAlgorithm: 'ECDSA',
+      keySize: 256,
     }
     const query = serializeUrlState(state, defaults)
     expect(parseUrlState(defaults, `?${query}`)).toEqual(state)

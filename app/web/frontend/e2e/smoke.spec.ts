@@ -36,6 +36,29 @@ test('sorts by expiration date from the column header', async ({ page }) => {
     .not.toBe(before)
 })
 
+test('restores issuer and key filters from the URL and clears them together', async ({ page }) => {
+  const filters = [
+    { control: page.getByLabel('Issuer', { exact: true }), param: 'issuer' },
+    { control: page.getByLabel('Key algorithm', { exact: true }), param: 'key_algorithm' },
+    { control: page.getByLabel('Key size', { exact: true }), param: 'key_size' },
+  ]
+  for (const { control, param } of filters) {
+    const [value] = await control.selectOption({ index: 1 })
+    expect(value).toBeTruthy()
+    await expect(page).toHaveURL((url) => url.searchParams.get(param) === value)
+  }
+  const selected = new URL(page.url()).searchParams
+  await page.reload()
+  for (const { control, param } of filters) {
+    await expect(control).toHaveValue(selected.get(param)!)
+  }
+  await page.locator('.vcv-filter-tag-clear').click()
+  for (const { control, param } of filters) {
+    await expect(control).toHaveValue('')
+    await expect(page).toHaveURL((url) => !url.searchParams.has(param))
+  }
+})
+
 test('opens the certificate detail modal with issuer info', async ({ page }) => {
   await page.getByRole('button', { name: `${PAGE_ONE_CN}: Details` }).first().click()
 

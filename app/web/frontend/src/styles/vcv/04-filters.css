@@ -21,6 +21,7 @@
   gap: 0.75rem;
   flex-wrap: wrap;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .vcv-palette-item {
@@ -28,6 +29,20 @@
   align-items: center;
   gap: 0.375rem;
   min-width: 0;
+  max-width: 100%;
+}
+
+.vcv-filter-issuer-select {
+  width: min(22rem, 32vw);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vcv-palette-item .vcv-select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .vcv-palette-label {
@@ -195,6 +210,11 @@
     align-items: flex-start;
     flex-direction: column;
     width: 100%;
+  }
+
+  .vcv-filter-issuer-select {
+    width: 100%;
+    min-width: 12rem;
   }
 
   .vcv-palette-separator {

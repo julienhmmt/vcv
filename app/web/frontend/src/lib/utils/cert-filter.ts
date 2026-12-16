@@ -12,6 +12,9 @@ export interface FilterState {
   mounts: string[] | null // null = all
   minDays?: number | null
   maxDays?: number | null
+  issuer?: string
+  keyAlgorithm?: string
+  keySize?: number | null
 }
 
 export function matchesFilters(
@@ -23,6 +26,9 @@ export function matchesFilters(
   const status = certStatus(cert, thresholds, now)
   if (state.statuses.length > 0 && !state.statuses.includes(status)) return false
   if (state.certType !== 'all' && cert.certType !== state.certType) return false
+  if (state.issuer && cert.issuerCN !== state.issuer) return false
+  if (state.keyAlgorithm && cert.keyAlgorithm !== state.keyAlgorithm) return false
+  if (state.keySize != null && cert.keySize !== state.keySize) return false
 
   if (state.search.trim()) {
     const q = state.search.toLowerCase()
