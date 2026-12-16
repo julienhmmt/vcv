@@ -36,6 +36,18 @@ test('sorts by expiration date from the column header', async ({ page }) => {
     .not.toBe(before)
 })
 
+test('filters by issuer and restores it from the URL', async ({ page }) => {
+  const issuer = page.getByLabel('Issuer')
+  const value = await issuer.locator('option:not([value=""])').first().getAttribute('value')
+  expect(value).toBeTruthy()
+  await issuer.selectOption(value!)
+  await expect(page).toHaveURL(/issuer=/)
+  await page.reload()
+  await expect(page.getByLabel('Issuer')).toHaveValue(value!)
+  await page.locator('.vcv-filter-tag-clear').click()
+  await expect(page.getByLabel('Issuer')).toHaveValue('')
+})
+
 test('opens the certificate detail modal with issuer info', async ({ page }) => {
   await page.getByRole('button', { name: `${PAGE_ONE_CN}: Details` }).first().click()
 

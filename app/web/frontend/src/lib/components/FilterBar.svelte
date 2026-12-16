@@ -12,9 +12,18 @@
     onSearchInput: (value: string) => void
     onCertTypeChange: (value: CertTypeFilter) => void
     onOpenMountModal: () => void
+    issuer: string
+    keyAlgorithm: string
+    keySize: number | null
+    issuers: string[]
+    algorithms: string[]
+    keySizes: number[]
+    onIssuerChange: (value: string) => void
+    onAlgorithmChange: (value: string) => void
+    onKeySizeChange: (value: number | null) => void
   }
 
-  const { search, certTypeFilter, mountFilter, allMountsCount, onSearchInput, onCertTypeChange, onOpenMountModal }: Props =
+  const { search, certTypeFilter, mountFilter, allMountsCount, onSearchInput, onCertTypeChange, onOpenMountModal, issuer, keyAlgorithm, keySize, issuers, algorithms, keySizes, onIssuerChange, onAlgorithmChange, onKeySizeChange }: Props =
     $props()
   const i18n = getI18n()
 </script>
@@ -35,6 +44,48 @@
           {/if}
         </button>
       </div>
+      <label class="vcv-palette-item">
+        <span class="vcv-palette-label">{i18n.t('filterIssuer', 'Issuer')}</span>
+        <select
+          class="vcv-select h-9 vcv-filter-issuer-select"
+          aria-label={i18n.t('filterIssuer', 'Issuer')}
+          value={issuer}
+          onchange={(e) => onIssuerChange(e.currentTarget.value)}
+        >
+          <option value="">{i18n.t('filterAll', 'All')}</option>
+          {#each issuers as option (option)}
+            <option value={option} title={option}>{option}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="vcv-palette-item">
+        <span class="vcv-palette-label">{i18n.t('filterKeyAlgorithm', 'Key algorithm')}</span>
+        <select
+          class="vcv-select h-9"
+          aria-label={i18n.t('filterKeyAlgorithm', 'Key algorithm')}
+          value={keyAlgorithm}
+          onchange={(e) => onAlgorithmChange(e.currentTarget.value)}
+        >
+          <option value="">{i18n.t('filterAll', 'All')}</option>
+          {#each algorithms as option (option)}
+            <option value={option}>{option}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="vcv-palette-item">
+        <span class="vcv-palette-label">{i18n.t('filterKeySize', 'Key size')}</span>
+        <select
+          class="vcv-select h-9"
+          aria-label={i18n.t('filterKeySize', 'Key size')}
+          value={keySize ?? ''}
+          onchange={(e) => onKeySizeChange(e.currentTarget.value ? Number(e.currentTarget.value) : null)}
+        >
+          <option value="">{i18n.t('filterAll', 'All')}</option>
+          {#each keySizes as option (option)}
+            <option value={option}>{i18n.t('filterKeySizeBits', '{size} bits', { size: option })}</option>
+          {/each}
+        </select>
+      </label>
       <span class="vcv-palette-separator" aria-hidden="true"></span>
       <div class="vcv-palette-item">
         <span class="vcv-palette-label">{i18n.t('filterChipCertType', 'Type')}</span>

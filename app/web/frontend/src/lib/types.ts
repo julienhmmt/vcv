@@ -9,6 +9,9 @@ export interface Certificate {
   createdAt: string
   expiresAt: string
   revoked: boolean
+  issuerCN?: string
+  keyAlgorithm?: string
+  keySize?: number
 }
 
 export interface DetailedCertificate extends Certificate {

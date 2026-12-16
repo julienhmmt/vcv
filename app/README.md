@@ -56,7 +56,7 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 | `/api/admin/vault/{id}`   | DELETE  | Remove a Vault instance (requires auth)                  |
 | `/api/cache/invalidate`   | POST    | Invalidate the certificate cache (requires auth)         |
 
-Without paging params, `/api/certs` returns at most 1000 items (`page_size` defaults to 1000); `page_size=all` is uncapped.
+`/api/certs` supports exact, case-sensitive `issuer` (issuer CN) and `key_algorithm` filters, plus positive integer `key_size` (bits). These filters apply before pagination and totals. Without paging params, it returns at most 1000 items (`page_size` defaults to 1000); `page_size=all` is uncapped.
 
 ## Configuration (settings.json)
 

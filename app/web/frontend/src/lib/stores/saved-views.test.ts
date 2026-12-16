@@ -12,6 +12,9 @@ const snapshot: ViewSnapshot = {
   pageSize: 25,
   minDays: 0,
   maxDays: 7,
+  issuer: 'Acme CA',
+  keyAlgorithm: 'RSA',
+  keySize: 2048,
 }
 
 beforeEach(() => {
@@ -68,7 +71,38 @@ describe('createSavedViewsStore', () => {
       'vcv-saved-views',
       JSON.stringify([
         entry({ sortKey: 'bogus' as ViewSnapshot['sortKey'] }),
-        entry({ statusFilters: ['bogus' as ViewSnapshot['statusFilters'][number]] }),
+        entry({
+          statusFilters: ['bogus' as ViewSnapshot['statusFilters'][number]],
+        }),
+      ]),
+    )
+
+    expect(createSavedViewsStore().views).toEqual([])
+  })
+
+  it('restores legacy views with defaults for filters added later', () => {
+    const legacySnapshot = { ...snapshot, issuer: undefined, keyAlgorithm: undefined, keySize: undefined }
+    window.localStorage.setItem(
+      'vcv-saved-views',
+      JSON.stringify([{ id: 'legacy', name: 'Legacy', snapshot: legacySnapshot }]),
+    )
+
+    expect(createSavedViewsStore().views[0].snapshot).toMatchObject({
+      issuer: '',
+      keyAlgorithm: '',
+      keySize: null,
+    })
+  })
+
+  it('rejects unsafe saved key sizes', () => {
+    window.localStorage.setItem(
+      'vcv-saved-views',
+      JSON.stringify([
+        {
+          id: 'bad',
+          name: 'Bad',
+          snapshot: { ...snapshot, keySize: Number.MAX_SAFE_INTEGER + 1 },
+        },
       ]),
     )
 

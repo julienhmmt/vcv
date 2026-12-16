@@ -144,6 +144,11 @@ type Messages struct {
 	FilterChipSources           string `json:"filterChipSources"`
 	FilterChipExpiry            string `json:"filterChipExpiry"`
 	FilterChipReset             string `json:"filterChipReset"`
+	FilterIssuer                string `json:"filterIssuer"`
+	FilterKeyAlgorithm          string `json:"filterKeyAlgorithm"`
+	FilterKeySize               string `json:"filterKeySize"`
+	FilterAll                   string `json:"filterAll"`
+	FilterKeySizeBits           string `json:"filterKeySizeBits"`
 	SourcesButtonAll            string `json:"sourcesButtonAll"`
 	SourcesButtonPartial        string `json:"sourcesButtonPartial"`
 	StatusLabelExpired          string `json:"statusLabelExpired"`
@@ -441,6 +446,11 @@ var englishMessages = Messages{
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Expiry",
 	FilterChipReset:                msgResetFilters,
+	FilterIssuer:                   "Issuer",
+	FilterKeyAlgorithm:             "Key algorithm",
+	FilterKeySize:                  "Key size",
+	FilterAll:                      "All",
+	FilterKeySizeBits:              "{size} bits",
 	SourcesButtonAll:               msgSourcesAll,
 	SourcesButtonPartial:           msgSourcesPartial,
 	StatusLabelExpired:             "Expired",
@@ -709,6 +719,11 @@ var frenchMessages = Messages{
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Expiration",
 	FilterChipReset:                "Réinitialiser les filtres",
+	FilterIssuer:                   "Émetteur",
+	FilterKeyAlgorithm:             "Algorithme de clé",
+	FilterKeySize:                  "Taille de clé",
+	FilterAll:                      "Tous",
+	FilterKeySizeBits:              "{size} bits",
 	SourcesButtonAll:               "Sources : {total}/{total}",
 	SourcesButtonPartial:           "Sources : {selected}/{total}",
 	StatusLabelExpired:             "Expiré",
@@ -977,6 +992,11 @@ var spanishMessages = Messages{
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Caducidad",
 	FilterChipReset:                msgResetFilters,
+	FilterIssuer:                   "Emisor",
+	FilterKeyAlgorithm:             "Algoritmo de clave",
+	FilterKeySize:                  "Tamaño de clave",
+	FilterAll:                      "Todos",
+	FilterKeySizeBits:              "{size} bits",
 	SourcesButtonAll:               msgSourcesAll,
 	SourcesButtonPartial:           msgSourcesPartial,
 	StatusLabelExpired:             "Caducado",
@@ -1245,6 +1265,11 @@ var germanMessages = Messages{
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Ablauf",
 	FilterChipReset:                msgResetFilters,
+	FilterIssuer:                   "Aussteller",
+	FilterKeyAlgorithm:             "Schlüsselalgorithmus",
+	FilterKeySize:                  "Schlüsselgröße",
+	FilterAll:                      "Alle",
+	FilterKeySizeBits:              "{size} Bit",
 	SourcesButtonAll:               msgSourcesAll,
 	SourcesButtonPartial:           msgSourcesPartial,
 	StatusLabelExpired:             "Abgelaufen",
@@ -1513,6 +1538,11 @@ var italianMessages = Messages{
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Scadenza",
 	FilterChipReset:                msgResetFilters,
+	FilterIssuer:                   "Emittente",
+	FilterKeyAlgorithm:             "Algoritmo della chiave",
+	FilterKeySize:                  "Dimensione della chiave",
+	FilterAll:                      "Tutti",
+	FilterKeySizeBits:              "{size} bit",
 	SourcesButtonAll:               msgSourcesAll,
 	SourcesButtonPartial:           msgSourcesPartial,
 	StatusLabelExpired:             "Scaduto",

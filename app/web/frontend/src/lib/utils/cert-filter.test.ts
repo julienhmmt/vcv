@@ -42,6 +42,30 @@ describe('matchesFilters', () => {
     expect(matchesFilters(cert(), { ...noFilters, certType: 'machine' }, undefined, NOW)).toBe(true)
   })
 
+  it('filters by issuer, algorithm, and exact key size', () => {
+    const item = cert({
+      issuerCN: 'Example CA',
+      keyAlgorithm: 'RSA',
+      keySize: 2048,
+    })
+    expect(
+      matchesFilters(
+        item,
+        {
+          ...noFilters,
+          issuer: 'Example CA',
+          keyAlgorithm: 'RSA',
+          keySize: 2048,
+        },
+        undefined,
+        NOW,
+      ),
+    ).toBe(true)
+    expect(matchesFilters(item, { ...noFilters, issuer: 'Other CA' }, undefined, NOW)).toBe(false)
+    expect(matchesFilters(item, { ...noFilters, keyAlgorithm: 'ECDSA' }, undefined, NOW)).toBe(false)
+    expect(matchesFilters(item, { ...noFilters, keySize: 4096 }, undefined, NOW)).toBe(false)
+  })
+
   it('searches CN, serial, and SANs case-insensitively', () => {
     expect(matchesFilters(cert(), { ...noFilters, search: 'API' }, undefined, NOW)).toBe(true)
     expect(matchesFilters(cert(), { ...noFilters, search: 'AA:BB' }, undefined, NOW)).toBe(true)

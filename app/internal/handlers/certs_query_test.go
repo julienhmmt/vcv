@@ -297,6 +297,24 @@ func TestListCertsQuery_DaysRange(t *testing.T) {
 	}
 }
 
+func TestListCertsQuery_KeyAndIssuer(t *testing.T) {
+	fixture := queryFixtureCerts(time.Now())
+	fixture[0].IssuerCN, fixture[0].KeyAlgorithm, fixture[0].KeySize = "Root CA", "RSA", 2048
+	fixture[1].IssuerCN, fixture[1].KeyAlgorithm, fixture[1].KeySize = "root CA", "RSA", 4096
+	for _, tc := range []struct {
+		query string
+		want  []string
+	}{
+		{"issuer=Root+CA", []string{"vault-a|pki:1"}}, {"key_algorithm=RSA", []string{"vault-a|pki:1", "vault-a|pki:2"}},
+		{"key_size=2048&page_size=1", []string{"vault-a|pki:1"}},
+	} {
+		code, got, _ := serveCertsFixture(t, fixture, "/api/certs?"+tc.query)
+		assert.Equal(t, http.StatusOK, code)
+		assert.Equal(t, tc.want, certIDs(got.Certificates))
+		assert.Equal(t, len(tc.want), got.Total)
+	}
+}
+
 func TestListCertsQuery_Invalid(t *testing.T) {
 	for _, target := range []string{
 		"/api/certs?status=bogus",
@@ -309,6 +327,8 @@ func TestListCertsQuery_Invalid(t *testing.T) {
 		"/api/certs?page_size=abc",
 		"/api/certs?min_days=-1",
 		"/api/certs?max_days=abc",
+		"/api/certs?key_size=0",
+		"/api/certs?key_size=abc",
 		"/api/certs?min_days=31&max_days=30",
 	} {
 		t.Run(target, func(t *testing.T) {

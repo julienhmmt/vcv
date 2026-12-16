@@ -73,6 +73,9 @@ export interface CertsQuery {
   pageSize?: number | 'all'
   minDays?: number
   maxDays?: number
+  issuer?: string
+  keyAlgorithm?: string
+  keySize?: number
 }
 
 export const api = {
@@ -88,6 +91,9 @@ export const api = {
     if (query.pageSize !== undefined) params.set('page_size', String(query.pageSize))
     if (query.minDays !== undefined) params.set('min_days', String(query.minDays))
     if (query.maxDays !== undefined) params.set('max_days', String(query.maxDays))
+    if (query.issuer) params.set('issuer', query.issuer)
+    if (query.keyAlgorithm) params.set('key_algorithm', query.keyAlgorithm)
+    if (query.keySize !== undefined) params.set('key_size', String(query.keySize))
     const qs = params.toString()
     return request<CertificatesEnvelope>(`/api/certs${qs ? `?${qs}` : ''}`)
   },

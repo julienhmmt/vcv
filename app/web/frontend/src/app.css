@@ -296,6 +296,10 @@
 .vcv-filter-tag strong {
   font-weight: 600;
   color: var(--vcv-color-text);
+  max-width: min(28ch, 42vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Status-colored tags */
