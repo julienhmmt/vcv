@@ -90,12 +90,12 @@
     {/if}
     {#if issuer}
       <button type="button" class="vcv-filter-tag" onclick={onClearIssuer}>
-        {i18n.t('filterIssuer', 'Issuer')}: <strong title={issuer}>{issuer}</strong><X class="h-2.5 w-2.5" />
+        {i18n.t('filterIssuer', 'Issuer')}: <strong class="max-w-[min(28ch,42vw)] truncate" title={issuer}>{issuer}</strong><X class="h-2.5 w-2.5" />
       </button>
     {/if}
     {#if keyAlgorithm}
       <button type="button" class="vcv-filter-tag" onclick={onClearKeyAlgorithm}>
-        {i18n.t('filterKeyAlgorithm', 'Key algorithm')}: <strong>{keyAlgorithm}</strong><X class="h-2.5 w-2.5" />
+        {i18n.t('filterKeyAlgorithm', 'Key algorithm')}: <strong class="max-w-[min(28ch,42vw)] truncate" title={keyAlgorithm}>{keyAlgorithm}</strong><X class="h-2.5 w-2.5" />
       </button>
     {/if}
     {#if keySize !== null}
