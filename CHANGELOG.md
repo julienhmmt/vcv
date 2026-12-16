@@ -7,6 +7,17 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-16
+
+### Added
+
+- Filter certificates by issuer common name, public key algorithm and exact key size in bits. Combine these filters in the inventory, saved views, shared URLs and exports (#299).
+- Use the optional `issuer`, `key_algorithm` and `key_size` parameters on `GET /api/certs` to filter results before pagination (#299).
+
+### Changed
+
+- Updated Go and frontend dependencies, including the Svelte plugin for Vite, and upgraded the Node.js setup action in CI (#296, #297, #298).
+
 ## [1.10.0] - 2026-12-06
 
 ### Added
