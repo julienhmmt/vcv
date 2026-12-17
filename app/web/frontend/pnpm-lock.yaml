@@ -15,8 +15,8 @@ importers:
         specifier: 1.89.0
         version: 1.89.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@tanstack/svelte-virtual':
-        specifier: 3.13.59
-        version: 3.13.59(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+        specifier: 3.13.60
+        version: 3.13.60(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       bits-ui:
         specifier: ^2.24.0
         version: 2.24.0(@internationalized/date@3.12.2)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
@@ -478,13 +478,13 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/svelte-virtual@3.13.59':
-    resolution: {integrity: sha512-sCm/PUCii0IF3ASxiGeOtmSokS3uoLS1EIRnWb2ZoVdLeZAkL1q/p2S0jp+pttzlIdA7CC7IcCBC8B6pfH6K1Q==}
+  '@tanstack/svelte-virtual@3.13.60':
+    resolution: {integrity: sha512-KQe79Oz+PjN2NokmCk3d4C9euHz6GJQY7tyT6bMX7/0rEOC/UBFKJq5gy9PFHchXent+VBdbf/Eei45ZxXx/Bg==}
     peerDependencies:
       svelte: ^3.48.0 || ^4.0.0 || ^5.0.0
 
-  '@tanstack/virtual-core@3.19.18':
-    resolution: {integrity: sha512-eCo0yRicea950qwaMAfBczxudYqCh0JSoBsbB0/B/U0mJVd57L2unCsynRSTB5nuiBI6gXCT79YO3tnE7hsasQ==}
+  '@tanstack/virtual-core@3.20.0':
+    resolution: {integrity: sha512-rCoZM0eKlBOwhpZu9Ai/RRyGV4E8z4IrPRYB4wikodOAm70Ty322FEILocX/ZFC8x4AwUBbD7nC4DSDO0gZ93A==}
 
   '@testing-library/dom@10.4.1':
     resolution: {integrity: sha512-o4PXJQidqJl82ckFaXUeoAW+XysPLauYI43Abki5hABd853iMhitooc6znOnczgbTYmEP6U6/y1ZyKAIsvMKGg==}
@@ -1857,12 +1857,12 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.2(@types/node@26.6.11)(jiti@2.7.0)
 
-  '@tanstack/svelte-virtual@3.13.59(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
+  '@tanstack/svelte-virtual@3.13.60(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
     dependencies:
-      '@tanstack/virtual-core': 3.19.18
+      '@tanstack/virtual-core': 3.20.0
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
-  '@tanstack/virtual-core@3.19.18': {}
+  '@tanstack/virtual-core@3.20.0': {}
 
   '@testing-library/dom@10.4.1':
     dependencies:
