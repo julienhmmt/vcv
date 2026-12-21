@@ -18,8 +18,8 @@ importers:
         specifier: 3.14.4
         version: 3.14.4(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       bits-ui:
-        specifier: ^2.24.0
-        version: 2.24.0(@internationalized/date@3.12.2)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+        specifier: ^2.24.2
+        version: 2.24.2(@internationalized/date@3.12.2)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -683,8 +683,8 @@ packages:
   bcp-47@3.0.1:
     resolution: {integrity: sha512-yQfnwU37ZGoP8z+g4rKCp9JtsrFWlWxI3xJXo/M47HX5YBibBzFjlYUUho7gtaOdZ+mtEqEpbJbw68nI6WoKqA==}
 
-  bits-ui@2.24.0:
-    resolution: {integrity: sha512-g5WmXDkmEogO1CpAsDAKroWi8hJDT6ornUTvctuAx/EYxShALY0p9LFCUe8cj1awx4k1Xe1pu9k4tmB/YeDrCA==}
+  bits-ui@2.24.2:
+    resolution: {integrity: sha512-vevgYZWHuhFCjAgvQS5KFL8OHIMzixTZDXFDp5p+abnZH+MfryjEZ5b9LH6/nizIkr9InOGt8yO50kIqv44oqA==}
     engines: {node: '>=20'}
     peerDependencies:
       '@internationalized/date': ^3.8.1
@@ -2074,7 +2074,7 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  bits-ui@2.24.0(@internationalized/date@3.12.2)(svelte@5.60.2(@typescript-eslint/types@8.75.0)):
+  bits-ui@2.24.2(@internationalized/date@3.12.2)(svelte@5.60.2(@typescript-eslint/types@8.75.0)):
     dependencies:
       '@floating-ui/core': 1.8.0
       '@floating-ui/dom': 1.8.0
