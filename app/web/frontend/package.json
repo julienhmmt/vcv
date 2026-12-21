@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@lucide/svelte": "1.89.0",
-    "@tanstack/svelte-virtual": "3.13.59",
+    "@tanstack/svelte-virtual": "3.14.4",
     "bits-ui": "^2.24.0",
     "clsx": "^2.1.1",
     "svelte-sonner": "^1.2.3",
