@@ -28,7 +28,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.0",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "tailwindcss": "^4.3.5",
