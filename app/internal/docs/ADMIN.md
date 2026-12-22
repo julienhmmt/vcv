@@ -57,7 +57,8 @@ empty to keep the API same-origin only.
 Set a **webhook URL** to get a JSON alert POSTed whenever a certificate
 crosses the warning or critical expiration threshold — no browser tab needs
 to stay open. Checked once at startup, then every 15 minutes; one alert per
-threshold crossed, not a repeat every check. Leave blank to disable.
+threshold crossed, not a repeat every check. No URL is stored by default,
+so nothing is sent until you set one.
 
 Need more than one endpoint, or only critical pages? Add **routed webhooks**
 (`notifications.webhooks` in settings): each entry takes a `url` and an

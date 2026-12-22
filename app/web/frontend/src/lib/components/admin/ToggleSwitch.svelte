@@ -3,15 +3,19 @@
     checked: boolean
     onCheckedChange: (checked: boolean) => void
     name?: string
+    /** Accessible name when the switch is not wrapped in a <label>. */
+    label?: string
     disabled?: boolean
   }
 
-  const { checked, onCheckedChange, name, disabled = false }: Props = $props()
+  const { checked, onCheckedChange, name, label, disabled = false }: Props = $props()
 </script>
 
 <span class="tgl-switch">
   <input
     type="checkbox"
+    role="switch"
+    aria-label={label}
     class="tgl-input"
     {name}
     {checked}
@@ -48,7 +52,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: var(--vcv-color-border-strong);
+    background: var(--vcv-color-revoked);
     border-radius: var(--vcv-radius-full);
     transition: background-color 0.15s;
   }
@@ -58,14 +62,14 @@
     width: 1rem;
     height: 1rem;
     margin: 0.125rem;
-    background: var(--vcv-color-surface);
+    background: #fff;
     border-radius: 50%;
     box-shadow: var(--vcv-shadow-button);
-    transition: transform 0.15s;
+    transition: transform 0.15s ease-out;
   }
 
   .tgl-input:checked + .tgl-track {
-    background: var(--vcv-color-primary);
+    background: var(--vcv-color-primary-strong);
   }
 
   .tgl-input:checked + .tgl-track .tgl-thumb {

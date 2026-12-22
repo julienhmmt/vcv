@@ -7,6 +7,16 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Redesigned the admin page: vaults come first as compact rows with their status and on/off switch, settings are grouped in panels, and language and theme can be changed from the header.
+
+### Fixed
+
+- Editing a vault ID no longer loses focus at each keystroke, and a duplicate ID no longer breaks the vault list.
+- The PKI mounts and CORS fields keep commas and the caret position while typing.
+- The admin webhook help no longer says that a blank URL disables alerts: a blank URL keeps the stored one.
+
 ## [1.11.0] - 2026-12-16
 
 ### Added
