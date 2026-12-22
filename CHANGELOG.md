@@ -15,6 +15,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Editing a vault ID no longer loses focus at each keystroke, and a duplicate ID no longer breaks the vault list.
 - The PKI mounts and CORS fields keep commas and the caret position while typing.
+- Warning and critical text meets AA contrast on tinted backgrounds in the light theme.
 - The admin webhook help no longer says that a blank URL disables alerts: a blank URL keeps the stored one.
 
 ## [1.11.0] - 2026-12-16
