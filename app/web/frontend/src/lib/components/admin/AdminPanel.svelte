@@ -19,11 +19,12 @@
   import ListInput from './ListInput.svelte'
   import VaultEditor from './VaultEditor.svelte'
   import AdminDocsModal from './AdminDocsModal.svelte'
+  import WebhookService from './WebhookService.svelte'
   import ToggleSwitch from './ToggleSwitch.svelte'
   import { getI18n } from '$lib/stores/i18n.svelte'
   import { statusIcon } from '$lib/utils/cert-icons'
-  import { validateAdminSettings } from '$lib/utils/admin-validation'
-  import type { AdminVaultStatus, SettingsFile, VaultInstance, WebhookTarget } from '$lib/types'
+  import { isHttpURL, validateAdminSettings } from '$lib/utils/admin-validation'
+  import type { AdminVaultStatus, SettingsFile, VaultInstance, WebhookFormat, WebhookTarget } from '$lib/types'
 
   interface Props {
     settings: SettingsFile
@@ -75,6 +76,7 @@
     url: string
     warning: boolean
     critical: boolean
+    format: WebhookFormat
     originalIndex?: number
   }
   function toRow(target: WebhookTarget): WebhookRow {
@@ -83,6 +85,7 @@
       url: target.url ?? '',
       warning: levels.length === 0 || levels.includes('warning'),
       critical: levels.length === 0 || levels.includes('critical'),
+      format: target.format ?? '',
       originalIndex: target.original_index,
     }
   }
@@ -94,6 +97,7 @@
     return {
       url: row.url,
       ...(levels.length === 2 || levels.length === 0 ? {} : { levels }),
+      ...(row.format === '' ? {} : { format: row.format }),
       ...(row.originalIndex === undefined ? {} : { original_index: row.originalIndex }),
     }
   }
@@ -193,13 +197,24 @@
     working = { ...working, notifications: { ...working.notifications, webhook_url_set: stored } }
   }
 
+  const webhookFormat = $derived(working.notifications?.webhook_format ?? '')
+
+  function updateWebhookFormat(format: WebhookFormat): void {
+    working = { ...working, notifications: { ...working.notifications, webhook_format: format } }
+  }
+
+  // A blank field stands for the stored URL, when there is one.
+  function canTestWebhook(url: string, stored: boolean): boolean {
+    return url.trim() === '' ? stored : isHttpURL(url)
+  }
+
   function syncWebhookRows(rows: WebhookRow[]): void {
     webhookRows = rows
     working = { ...working, notifications: { ...working.notifications, webhooks: rows.map(toTarget) } }
   }
 
   function addWebhookRow(): void {
-    syncWebhookRows([...webhookRows, { url: '', warning: true, critical: true }])
+    syncWebhookRows([...webhookRows, { url: '', warning: true, critical: true, format: '' }])
   }
 
   function updateWebhookRow(index: number, patch: Partial<WebhookRow>): void {
@@ -434,7 +449,7 @@
             <div class="adm-row adm-row--wide">
               <div class="adm-row-text">
                 <Label class="adm-row-label" for="adm-webhook">{i18n.t('adminWebhookURL', 'Webhook URL')}</Label>
-                <p class="adm-hint" id="adm-webhook-hint">{i18n.t('adminWebhookURLHint', 'Receives a JSON POST when a certificate crosses the warning or critical threshold. Leave blank to keep the stored URL.')}</p>
+                <p class="adm-hint" id="adm-webhook-hint">{i18n.t('adminWebhookURLHint', 'Receives an alert when a certificate crosses the warning or critical threshold. Leave blank to keep the stored URL.')}</p>
               </div>
               <div class="adm-field">
                 <Input
@@ -463,6 +478,12 @@
                     </Button>
                   </div>
                 {/if}
+                <WebhookService
+                  webhook={{ url: webhookInput.trim(), format: webhookFormat }}
+                  name={i18n.t('adminWebhookURL', 'Webhook URL')}
+                  testable={canTestWebhook(webhookInput, webhookStored && !webhookRemoved)}
+                  onFormatChange={updateWebhookFormat}
+                />
               </div>
             </div>
 
@@ -488,6 +509,12 @@
                     {#if issues.webhookRows.includes(index)}
                       <p id="adm-webhook-error-{index}" class="adm-error" role="alert">{i18n.t('adminErrWebhookURL', 'Enter a full http(s) URL.')}</p>
                     {/if}
+                    <WebhookService
+                      webhook={{ url: row.url.trim(), format: row.format, original_index: row.originalIndex }}
+                      name={i18n.t('adminRoutedWebhookN', 'Routed webhook {n}', { n: String(index + 1) })}
+                      testable={canTestWebhook(row.url, row.originalIndex !== undefined)}
+                      onFormatChange={(format) => updateWebhookRow(index, { format })}
+                    />
                   </div>
                   <div class="adm-webhook-options">
                     <label class="adm-check">

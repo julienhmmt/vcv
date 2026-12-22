@@ -440,8 +440,8 @@ func validateVaultInstance(vault config.VaultInstance, seen map[string]struct{})
 	return vault, nil
 }
 
-// validateWebhookTarget rejects malformed routed targets: bad URLs and
-// unknown severity levels. Empty URLs are dropped at load and never reach
+// validateWebhookTarget rejects malformed routed targets: bad URLs,
+// unknown severity levels and unknown formats. Empty URLs are dropped at load and never reach
 // validation; masked placeholders are rejected so they cannot be stored.
 func validateWebhookTarget(target config.WebhookTarget) error {
 	raw := strings.TrimSpace(target.URL)
@@ -450,6 +450,9 @@ func validateWebhookTarget(target config.WebhookTarget) error {
 	}
 	parsed, err := url.Parse(raw)
 	if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return vcverrors.ErrInvalidWebhookTarget
+	}
+	if !config.ValidWebhookFormat(config.NormalizeWebhookFormat(target.Format)) {
 		return vcverrors.ErrInvalidWebhookTarget
 	}
 	for _, level := range target.Levels {
@@ -489,6 +492,9 @@ func validateSettings(settings config.SettingsFile) error {
 		if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
 			return vcverrors.ErrInvalidWebhookURL
 		}
+	}
+	if format := settings.Notifications.WebhookFormat; format != nil && !config.ValidWebhookFormat(config.NormalizeWebhookFormat(*format)) {
+		return vcverrors.ErrInvalidWebhookURL
 	}
 	for _, target := range settings.Notifications.Webhooks {
 		if err := validateWebhookTarget(target); err != nil {

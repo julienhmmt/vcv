@@ -7,9 +7,32 @@ for teams that already have one. Use either, or both.
 ## Built-in webhook notifications
 
 Set a webhook URL (Settings → Notifications in the admin panel, or
-`notifications.webhook_url` in `settings.json`) and the server POSTs a JSON
+`notifications.webhook_url` in `settings.json`) and the server POSTs an
 alert whenever a certificate crosses the warning or critical expiration
 threshold — no browser tab needs to be open.
+**Send a test** in the admin panel checks a URL before you save it.
+
+### Services
+
+Each service expects its own message body. Choose it in the admin panel, or
+with `webhook_format` (main webhook) and `format` (routed webhooks):
+
+| Service | Value | Webhook URL |
+| --- | --- | --- |
+| Slack | `slack` | Incoming webhook. Detected on `hooks.slack.com`. |
+| Discord | `discord` | Channel webhook. Detected on `discord.com`. |
+| Microsoft Teams | `teams` | From the Workflows app. Never detected: any Power Automate flow can use the same hosts. |
+| Mattermost | `mattermost` | Incoming webhook |
+| Rocket.Chat | `rocketchat` | Incoming integration |
+| Matrix | `matrix` | Generic webhook of the [Hookshot](https://matrix-org.github.io/matrix-hookshot/latest/setup/webhooks.html) bridge. Matrix has no webhooks of its own. |
+| ntfy | `ntfy` | Topic URL. Detected on `ntfy.sh`; choose it for your own server. |
+| Anything else | `json` | Receives the generic JSON below. |
+
+With no value, the service is detected from the URL, and an unknown URL gets
+the generic JSON. Messages list up to 10 certificates with their expiry date,
+vault and mount: those not alerted yet first, then the soonest to expire.
+
+### Generic JSON
 
 ```json
 {
@@ -17,13 +40,15 @@ threshold — no browser tab needs to be open.
   "tier": "critical",
   "warning_count": 5,
   "critical_count": 3,
-  "thresholds": { "warning_days": 30, "critical_days": 7 }
+  "thresholds": { "warning_days": 30, "critical_days": 7 },
+  "certificates": [
+    { "id": "vault-main|pki:3f-a1", "common_name": "api.example.com", "expires_at": "2027-01-05T12:00:00Z" }
+  ]
 }
 ```
 
-The top-level `text` field renders as-is in Slack, Discord, and Mattermost
-incoming webhooks with no extra configuration; the structured fields are
-there for anything else (n8n, a custom script, a second Slack block).
+`certificates` holds every certificate of the current tier. A test message has
+`"tier": "test"` and no certificates.
 
 - **Cadence**: checked once on startup, then every 15 minutes.
 - **No repeats**: one alert when certificates enter the warning window, then
@@ -50,7 +75,7 @@ listed in both places delivers once):
 "notifications": {
   "webhook_url": "",
   "webhooks": [
-    { "url": "https://hooks.example.com/critical-only", "levels": ["critical"] },
+    { "url": "https://ntfy.example.com/pki", "levels": ["critical"], "format": "ntfy" },
     { "url": "https://hooks.example.com/all-tiers" }
   ]
 }

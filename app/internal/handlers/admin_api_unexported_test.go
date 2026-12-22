@@ -1385,3 +1385,95 @@ func TestRegisterAdminAPIRoutes_Settings_AddressChangeWithMaskedTokenRejected(t 
 	require.NoError(t, err)
 	assert.Equal(t, before, after, "rejected PUT must leave the stored settings unchanged")
 }
+
+func TestMergeAdminSettings_WebhookFormat(t *testing.T) {
+	slack, teams := config.WebhookFormatSlack, config.WebhookFormatTeams
+	current := config.SettingsFile{Notifications: config.NotificationSettings{
+		WebhookFormat: &slack,
+		Webhooks:      []config.WebhookTarget{{URL: "https://hooks.example.com/a", Format: "matrix"}},
+	}}
+
+	kept, err := mergeAdminSettings(current, config.SettingsFile{})
+	require.NoError(t, err)
+	assert.Equal(t, &slack, kept.Notifications.WebhookFormat)
+	assert.Equal(t, "matrix", kept.Notifications.Webhooks[0].Format)
+
+	index := 0
+	changed, err := mergeAdminSettings(current, config.SettingsFile{Notifications: config.NotificationSettings{
+		WebhookFormat: &teams,
+		Webhooks:      []config.WebhookTarget{{Format: "discord", OriginalIndex: &index}},
+	}})
+	require.NoError(t, err)
+	assert.Equal(t, &teams, changed.Notifications.WebhookFormat)
+	assert.Equal(t, config.WebhookTarget{URL: "https://hooks.example.com/a", Format: "discord"}, changed.Notifications.Webhooks[0])
+}
+
+func TestValidateSettings_RejectsUnknownWebhookFormat(t *testing.T) {
+	unknown := "pager"
+	assert.Error(t, validateSettings(config.SettingsFile{Notifications: config.NotificationSettings{WebhookFormat: &unknown}}))
+	assert.Error(t, validateSettings(config.SettingsFile{Notifications: config.NotificationSettings{
+		Webhooks: []config.WebhookTarget{{URL: "https://hooks.example.com/a", Format: unknown}},
+	}}))
+}
+
+func TestAdminWebhookTest(t *testing.T) {
+	var paths []string
+	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		if r.URL.Path == "/refused-SECRET" {
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer receiver.Close()
+
+	r, _, store, _ := setupAdminAPIRouter(t)
+	_, err := store.update(func(settings *config.SettingsFile) error {
+		settings.Notifications.WebhookURL = receiver.URL + "/main"
+		settings.Notifications.Webhooks = []config.WebhookTarget{{URL: receiver.URL + "/routed"}}
+		return nil
+	})
+	require.NoError(t, err)
+	cookie := loginAdmin(t, r)
+
+	tests := []struct {
+		name, body, wantBody, wantPath string
+		wantStatus                     int
+	}{
+		{"typed URL", `{"url":"` + receiver.URL + `/typed","format":"slack"}`, `{"delivered":true}`, "/typed", http.StatusOK},
+		{"stored main URL", `{"url":""}`, `{"delivered":true}`, "/main", http.StatusOK},
+		{"stored routed URL", `{"url":"","original_index":0}`, `{"delivered":true}`, "/routed", http.StatusOK},
+		{"refused", `{"url":"` + receiver.URL + `/refused-SECRET"}`, `{"delivered":false,"status":404}`, "/refused-SECRET", http.StatusOK},
+		{"unreachable", `{"url":"http://127.0.0.1:1/SECRET"}`, `{"delivered":false}`, "", http.StatusOK},
+		{"unknown routed index", `{"url":"","original_index":4}`, "", "", http.StatusBadRequest},
+		{"negative routed index", `{"url":"","original_index":-1}`, "", "", http.StatusBadRequest},
+		{"unknown format", `{"url":"` + receiver.URL + `/x","format":"pager"}`, "", "", http.StatusBadRequest},
+		{"not http", `{"url":"file:///etc/passwd"}`, "", "", http.StatusBadRequest},
+		{"not JSON", `{`, "", "", http.StatusBadRequest},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			paths = nil
+			req := httptest.NewRequest(http.MethodPost, "/api/admin/webhook/test", strings.NewReader(tt.body))
+			req.AddCookie(cookie)
+			w := httptest.NewRecorder()
+			r.ServeHTTP(w, req)
+
+			assert.Equal(t, tt.wantStatus, w.Code)
+			assert.NotContains(t, w.Body.String(), "SECRET")
+			if tt.wantBody != "" {
+				assert.JSONEq(t, tt.wantBody, w.Body.String())
+			}
+			if tt.wantPath == "" {
+				assert.Empty(t, paths)
+			} else {
+				assert.Equal(t, []string{tt.wantPath}, paths)
+			}
+		})
+	}
+
+	t.Run("requires a session", func(t *testing.T) {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/admin/webhook/test", strings.NewReader(`{"url":""}`)))
+		assert.Equal(t, http.StatusUnauthorized, w.Code)
+	})
+}

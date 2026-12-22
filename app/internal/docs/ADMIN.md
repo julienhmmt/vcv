@@ -54,16 +54,23 @@ empty to keep the API same-origin only.
 
 ## Notifications
 
-Set a **webhook URL** to get a JSON alert POSTed whenever a certificate
+Set a **webhook URL** to get an alert whenever a certificate
 crosses the warning or critical expiration threshold — no browser tab needs
 to stay open. Checked once at startup, then every 15 minutes; one alert for
 the warning threshold, then one for each certificate that becomes critical,
 not a repeat every check. No URL is stored by default,
 so nothing is sent until you set one.
 
+Choose the **service** that receives the alert: Discord, Matrix (through a
+Hookshot webhook), Mattermost, Microsoft Teams, ntfy, Rocket.Chat or Slack.
+**Detect from the URL** recognizes Slack, Discord and ntfy.sh, and sends generic
+JSON to any other URL. **Send a test** sends a message right away, even before
+you save.
+
 Need more than one endpoint, or only critical pages? Add **routed webhooks**
-(`notifications.webhooks` in settings): each entry takes a `url` and an
-optional `levels` list (`["warning"]`, `["critical"]`, or empty for both).
+(`notifications.webhooks` in settings): each entry takes a `url`, an
+optional `levels` list (`["warning"]`, `["critical"]`, or empty for both) and an
+optional `format`, the service.
 Delivery, sent-alert tracking, and retries are per endpoint. Routed URLs get
 the same secret treatment (masked on read; blank keeps the stored URL).
 

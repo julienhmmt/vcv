@@ -7,6 +7,11 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Expiry webhooks speak the format of Discord, Matrix (Hookshot), Mattermost, Microsoft Teams, ntfy, Rocket.Chat and Slack, and list the certificates with their expiry date, vault and mount. The generic JSON gains a `certificates` field.
+- The admin page can send a test message to a webhook before saving it.
+
 ### Changed
 
 - Redesigned the admin page: vaults come first as compact rows with their status and on/off switch, settings are grouped in panels, and language and theme can be changed from the header.

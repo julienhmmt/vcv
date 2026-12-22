@@ -17,6 +17,7 @@ import (
 	vcverrors "vcv/internal/errors"
 	"vcv/internal/logger"
 	"vcv/internal/middleware"
+	"vcv/internal/notify"
 	"vcv/internal/vault"
 )
 
@@ -170,6 +171,8 @@ func registerAdminAPIRoutes(
 
 		r.Put("/api/admin/settings", adminSettingsPut(store, vaultStatusClients, refreshRegistry, auditor))
 
+		r.Post("/api/admin/webhook/test", adminWebhookTest(store, auditor))
+
 		r.Post("/api/admin/vault", func(w http.ResponseWriter, req *http.Request) {
 			key, err := newVaultKey()
 			if err != nil {
@@ -236,6 +239,71 @@ func adminSettingsPut(store *adminSettingsStore, vaultStatusClients map[string]v
 			RestartRequired: restartRequired(before, updated),
 		})
 	}
+}
+
+// adminWebhookTestRequest names the webhook to test. A blank URL means a
+// stored one: the routed target at OriginalIndex, or the main webhook.
+type adminWebhookTestRequest struct {
+	URL           string `json:"url"`
+	Format        string `json:"format"`
+	OriginalIndex *int   `json:"original_index"`
+}
+
+// adminWebhookTestResponse reports the outcome. Status is the answer of the
+// service, 0 when it could not be reached.
+type adminWebhookTestResponse struct {
+	Delivered bool `json:"delivered"`
+	Status    int  `json:"status,omitempty"`
+}
+
+// adminWebhookTest returns the handler for POST /api/admin/webhook/test. It
+// sends one test message, so a URL can be checked before it is saved. The URL
+// never appears in the response or the audit log.
+func adminWebhookTest(store *adminSettingsStore, auditor adminAuditor) http.HandlerFunc {
+	return func(w http.ResponseWriter, req *http.Request) {
+		var body adminWebhookTestRequest
+		if err := json.NewDecoder(req.Body).Decode(&body); err != nil {
+			writeJSONError(w, http.StatusBadRequest, "invalid request body")
+			return
+		}
+		webhookURL := strings.TrimSpace(body.URL)
+		if isBlankOrMaskedSecret(webhookURL) {
+			settings, err := store.load()
+			if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, errLoadSettings)
+				return
+			}
+			webhookURL = storedWebhookURL(settings.Notifications, body.OriginalIndex)
+		}
+		target := config.WebhookTarget{URL: webhookURL, Format: config.NormalizeWebhookFormat(body.Format)}
+		if err := validateWebhookTarget(target); err != nil {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		sendErr := notify.SendTest(req.Context(), target.URL, target.Format)
+		if sendErr == nil {
+			auditor.log(req, "admin.webhook_test", true, nil)
+			writeJSON(w, http.StatusOK, adminWebhookTestResponse{Delivered: true})
+			return
+		}
+		auditor.log(req, "admin.webhook_test", false, map[string]string{"reason": sendErr.Error()})
+		response := adminWebhookTestResponse{}
+		var statusErr *notify.StatusError
+		if errors.As(sendErr, &statusErr) {
+			response.Status = statusErr.Status
+		}
+		writeJSON(w, http.StatusOK, response)
+	}
+}
+
+func storedWebhookURL(notifications config.NotificationSettings, index *int) string {
+	if index == nil {
+		return strings.TrimSpace(notifications.WebhookURL)
+	}
+	if *index < 0 || *index >= len(notifications.Webhooks) {
+		return ""
+	}
+	return strings.TrimSpace(notifications.Webhooks[*index].URL)
 }
 
 // restartRequired reports whether a saved change only takes effect after a
@@ -387,6 +455,9 @@ func mergeAdminSettings(current, incoming config.SettingsFile) (config.SettingsF
 		merged.Notifications.WebhookURL = ""
 	}
 	merged.Notifications.WebhookURLSet = nil
+	if incoming.Notifications.WebhookFormat != nil {
+		merged.Notifications.WebhookFormat = incoming.Notifications.WebhookFormat
+	}
 	merged.Notifications.Webhooks = mergeWebhookTargets(current.Notifications.Webhooks, incoming.Notifications.Webhooks)
 	if incoming.Vaults != nil {
 		vaults, err := mergeVaultTokens(incoming.Vaults, current.Vaults)
@@ -413,8 +484,8 @@ func mergeSecret(incoming, existing string) string {
 // mergeWebhookTargets merges the routed webhook list: URLs are secret-like
 // (they may embed auth tokens), so a blank or masked incoming URL restores
 // the stored URL at the target's OriginalIndex (stamped by maskSecrets), so
-// deleting or reordering rows keeps each URL with its own row. Levels are
-// taken as-is. A blank URL without a valid OriginalIndex stays blank and is
+// deleting or reordering rows keeps each URL with its own row. Levels and
+// format are taken as-is. A blank URL without a valid OriginalIndex stays blank and is
 // rejected by validation. A nil incoming list means the field was absent and
 // preserves the stored list; an explicitly empty list clears it.
 func mergeWebhookTargets(current, incoming []config.WebhookTarget) []config.WebhookTarget {
@@ -430,7 +501,7 @@ func mergeWebhookTargets(current, incoming []config.WebhookTarget) []config.Webh
 				url = current[*idx].URL
 			}
 		}
-		merged = append(merged, config.WebhookTarget{URL: url, Levels: target.Levels})
+		merged = append(merged, config.WebhookTarget{URL: url, Levels: target.Levels, Format: target.Format})
 	}
 	return merged
 }

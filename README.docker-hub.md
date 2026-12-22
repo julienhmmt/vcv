@@ -20,7 +20,7 @@ OpenBao compatible: VCV works seamlessly with both HashiCorp Vault and OpenBao, 
 - Real-time Vault connection status with header indicator
 - Multi-language support (en, fr, es, de, it) and dark/light theme
 - Admin panel for web-based configuration management (optional, bcrypt-protected) with audit log
-- Expiry webhooks: JSON alerts when a certificate crosses the warning or critical threshold, with routed targets per severity
+- Expiry webhooks for Discord, Matrix, Mattermost, Microsoft Teams, ntfy, Rocket.Chat, Slack or generic JSON, with routed targets per severity
 - Prometheus metrics endpoint with enhanced metrics and per-certificate options
 - OpenAPI spec served at `/api/openapi.json`
 - Security hardened: rate limiting (300 req/min), CSRF protection, security headers
@@ -241,7 +241,7 @@ volumes:
 - **Pagination**: Configurable page sizes (25/50/100/all) with first/last and page jump
 - **Sort options**: By vault, PKI mount, common name, creation/expiration dates
 - **Real-time status**: Live Vault connection monitoring with header indicator
-- **Expiry webhooks**: JSON alerts on warning/critical threshold crossings, routed per severity
+- **Expiry webhooks**: alerts on warning/critical threshold crossings, routed per severity
 - **Internationalization**: 5 languages with URL parameter support (?lang=xx)
 - **Configurable thresholds**: Custom expiration thresholds (critical/warning)
 - **Admin panel**: Web-based configuration management (bcrypt-protected) with audit log
