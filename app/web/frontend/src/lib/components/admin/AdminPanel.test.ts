@@ -74,6 +74,41 @@ describe('AdminPanel webhook URL field', () => {
   })
 })
 
+describe('AdminPanel stored webhook URL', () => {
+  const stored = { notifications: { webhook_url: '', webhook_url_set: true } }
+
+  it('offers no removal when nothing is stored', () => {
+    render(AdminPanel, { props: baseProps() })
+    expect(screen.queryByText('A URL is stored.')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
+  })
+
+  it('removes the stored URL on save', async () => {
+    const onSave = vi.fn()
+    render(AdminPanel, { props: { ...baseProps(stored), onSave } })
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(screen.getByText('The stored URL will be removed when you save.')).toBeInTheDocument()
+
+    await fireEvent.submit(screen.getByPlaceholderText('New webhook URL').closest('form') as HTMLFormElement)
+    const saved = onSave.mock.calls[0][0] as SettingsFile
+    expect(saved.notifications).toEqual({ webhook_url: '', webhook_url_set: false })
+  })
+
+  it('keeps the stored URL after an undo', async () => {
+    const onSave = vi.fn()
+    render(AdminPanel, { props: { ...baseProps(stored), onSave } })
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByText('A URL is stored.')).toBeInTheDocument()
+
+    await fireEvent.submit(screen.getByPlaceholderText('New webhook URL').closest('form') as HTMLFormElement)
+    const saved = onSave.mock.calls[0][0] as SettingsFile
+    expect(saved.notifications?.webhook_url_set).toBe(true)
+  })
+})
+
 describe('AdminPanel routed webhooks', () => {
   function notificationsSection(container: HTMLElement): HTMLElement {
     const section = container.querySelector('#notifications')

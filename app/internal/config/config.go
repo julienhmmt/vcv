@@ -142,6 +142,10 @@ type MetricsSettings struct {
 type NotificationSettings struct {
 	WebhookURL string          `json:"webhook_url"`
 	Webhooks   []WebhookTarget `json:"webhooks,omitempty"`
+	// WebhookURLSet exists only in the admin API, where WebhookURL is masked:
+	// GET answers true when a URL is stored, and an explicit false on PUT
+	// removes it. It is never persisted.
+	WebhookURLSet *bool `json:"webhook_url_set,omitempty"`
 }
 
 type AdminSettings struct {
