@@ -26,10 +26,12 @@ incoming webhooks with no extra configuration; the structured fields are
 there for anything else (n8n, a custom script, a second Slack block).
 
 - **Cadence**: checked once on startup, then every 15 minutes.
-- **Escalate-only**: one alert per tier (warning, then critical) — it doesn't
-  repeat every 15 minutes at the same tier. A drop re-arms the tiers above
-  it: once no certificate is critical any more, the next critical one alerts
-  again, even if others are still in the warning window.
+- **No repeats**: one alert when certificates enter the warning window, then
+  one for each certificate that becomes critical, even while another is still
+  critical. Certificates that turn critical in the same check share one alert,
+  whose counts cover every certificate. Nothing repeats while the situation
+  stays the same. Once no certificate is in the warning window any more, the
+  next one alerts again. State is kept in memory: a restart alerts again.
 - **Failure handling**: a failed delivery (timeout, non-2xx, DNS failure) is
   retried immediately (3 attempts with backoff), then logged and retried on
   the next check; it never affects the rest of the app.
@@ -56,7 +58,7 @@ listed in both places delivers once):
 
 - `levels` gates delivery to `"warning"` and/or `"critical"`; empty means
   all tiers. Unknown levels are rejected at save time.
-- Escalate-only tracking and immediate retries are per target: one failing
+- Tracking of sent alerts and immediate retries are per target: one failing
   endpoint does not delay or suppress the others, and only the failed one
   is retried on the next check.
 - Routed URLs get the same secret treatment as the legacy URL (masked on

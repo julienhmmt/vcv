@@ -21,7 +21,7 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 - `internal/i18n/` — Internationalization message bundles.
 - `internal/logger/` — zerolog initialization and structured helpers.
 - `internal/metrics/` — Prometheus collectors.
-- `internal/notify/` — expiry webhook notifier (routed targets, escalate-only dedupe).
+- `internal/notify/` — expiry webhook notifier (routed targets, one alert per new critical certificate).
 - `internal/docs/` — embedded admin docs (`ADMIN.md`), rendered to HTML.
 - `internal/middleware/` — request ID, HTTP logging, panic recovery, CORS, security headers, rate limiting, CSRF, body limit.
 - `internal/vault/` — Vault client implementations with multi-vault registry.

@@ -305,6 +305,57 @@ func TestNotifier_DropToWarning_RearmsCritical(t *testing.T) {
 	}
 }
 
+func TestNotifier_EachNewCriticalCertificate_Alerts(t *testing.T) {
+	first, second, renewing := certExpiringIn("a", 3), certExpiringIn("b", 5), certExpiringIn("b", 20)
+	steps := []struct {
+		name         string
+		certificates []certs.Certificate
+		wantCalls    int32
+	}{
+		{"first critical certificate", []certs.Certificate{first, renewing}, 1},
+		{"no change", []certs.Certificate{first, renewing}, 1},
+		{"second one while the first is still critical", []certs.Certificate{first, second}, 2},
+		{"no change", []certs.Certificate{first, second}, 2},
+		{"one missing from a listing", []certs.Certificate{second}, 2},
+		{"back again, already alerted", []certs.Certificate{first, second}, 2},
+		{"two new ones in the same check", []certs.Certificate{first, second, certExpiringIn("c", 2), certExpiringIn("d", 2)}, 3},
+	}
+	for _, levels := range [][]string{nil, {"critical"}} {
+		server, calls := countingServer(t, 0)
+		lister := &mutableCertLister{}
+		n := New(lister, func() (config.Config, error) {
+			return settingsWithTargets(config.WebhookTarget{URL: server.URL, Levels: levels}), nil
+		})
+		for i, step := range steps {
+			lister.certificates = step.certificates
+			n.Check(context.Background())
+			assert.Equal(t, step.wantCalls, calls.Load(), "levels %v, step %d: %s", levels, i+1, step.name)
+		}
+	}
+}
+
+func TestNotifier_NewWarningCertificate_DoesNotRepeat(t *testing.T) {
+	server, calls := countingServer(t, 0)
+	lister := &mutableCertLister{certificates: []certs.Certificate{certExpiringIn("a", 20)}}
+	n := New(lister, func() (config.Config, error) { return settingsWithWebhook(server.URL), nil })
+	n.Check(context.Background())
+	lister.certificates = append(lister.certificates, certExpiringIn("b", 20))
+	n.Check(context.Background())
+	assert.Equal(t, int32(1), calls.Load())
+}
+
+func TestNotifier_FailedAlertForNewCritical_IsRetried(t *testing.T) {
+	server, calls := countingServer(t, deliveryAttempts)
+	lister := &mutableCertLister{certificates: []certs.Certificate{certExpiringIn("a", 3)}}
+	n := New(lister, func() (config.Config, error) { return settingsWithWebhook(server.URL), nil })
+	n.sleep = noSleep
+	n.Check(context.Background())
+	assert.Equal(t, int32(deliveryAttempts), calls.Load())
+	n.Check(context.Background())
+	n.Check(context.Background())
+	assert.Equal(t, int32(deliveryAttempts+1), calls.Load())
+}
+
 func countingServer(t *testing.T, failFirst int) (*httptest.Server, *atomic.Int32) {
 	t.Helper()
 	var callCount atomic.Int32
