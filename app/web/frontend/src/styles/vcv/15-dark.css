@@ -26,7 +26,7 @@
 }
 
 [data-theme="dark"] .vcv-input::placeholder {
-  color: var(--vcv-color-text-subtle);
+  color: var(--vcv-color-muted);
 }
 
 [data-theme="dark"] .vcv-button-ghost:hover:not(:disabled) {

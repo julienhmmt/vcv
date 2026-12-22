@@ -27,6 +27,13 @@
   const { cert, open, onOpenChange, thresholds = DEFAULT_THRESHOLDS }: Props = $props()
   const i18n = getI18n()
 
+  const certTypeLabels = $derived<Record<string, string>>({
+    machine: i18n.t('certTypeFilterMachine', 'Machine'),
+    user: i18n.t('certTypeFilterUser', 'User'),
+    both: i18n.t('certTypeFilterBoth', 'Both'),
+    unknown: i18n.t('certTypeFilterUnknown', 'Unknown'),
+  })
+
   const statusLabels = $derived<Record<CertStatus, string>>({
     valid: i18n.t('statusLabelValid', 'Valid'),
     warning: i18n.t('statusLabelWarning', 'Warning'),
@@ -307,10 +314,6 @@
               <div>
                 <h3 class="vcv-cd-cn">{cert.commonName || '—'}</h3>
               </div>
-              <div class="vcv-cd-hero-meta">
-                <span class="vcv-cd-hero-meta-label">{i18n.t('labelCertificateType', 'Type')}</span>
-                <span class="vcv-cd-hero-meta-value">{details.certType || '—'}</span>
-              </div>
             </header>
 
             <section class="vcv-cd-detail-list">
@@ -324,6 +327,11 @@
               <div class="vcv-cd-detail-row">
                 <span>{i18n.t('labelIssuer', 'Issuer')}</span>
                 <strong title={details.issuer}>{details.issuer || '—'}</strong>
+              </div>
+
+              <div class="vcv-cd-detail-row">
+                <span>{i18n.t('labelCertificateType', 'Type')}</span>
+                <strong>{details.certType ? (certTypeLabels[details.certType] ?? details.certType) : '—'}</strong>
               </div>
 
               <div class="vcv-cd-detail-row">

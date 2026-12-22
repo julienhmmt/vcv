@@ -33,7 +33,7 @@
 }
 
 .vcv-vault-error-banner {
-  margin: 0.75rem 1.5rem 0;
+  margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
   border-radius: var(--vcv-radius-md);
   border: 1px solid var(--vcv-color-warning-strong);
@@ -64,7 +64,7 @@
 }
 
 .vcv-error-banner {
-  margin: 0.75rem 1.5rem 0;
+  margin: 0 0 1.25rem;
   padding: 0.625rem 0.875rem;
   border-radius: var(--vcv-radius-md);
   font-size: 0.875rem;
@@ -109,7 +109,7 @@
   opacity: 0.7;
 }
 
-/* MountSelectorDialog styles moved to MountSelectorDialog.svelte \3c style> block */
+/* MountSelectorDialog styles moved to MountSelectorDialog.svelte */
 
 [data-theme="dark"] .vcv-ca-passport .vcv-cd-passport-sidebar {
   background:
@@ -216,6 +216,10 @@
 
 /* Touch targets: 44px on coarse pointers (WCAG 2.5.8 / platform guidance). */
 @media (pointer: coarse) {
+  .vcv-button {
+    min-height: 2.75rem;
+  }
+
   .vcv-button-icon,
   .vcv-select-compact,
   .vcv-clear-filter,

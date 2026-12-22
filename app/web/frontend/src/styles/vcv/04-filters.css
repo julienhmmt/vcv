@@ -46,10 +46,8 @@
 }
 
 .vcv-palette-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--vcv-color-muted);
   white-space: nowrap;
 }
@@ -93,7 +91,7 @@
 
 .vcv-input.vcv-input-search::placeholder {
   color: var(--vcv-color-muted);
-  opacity: 0.7;
+  opacity: 1;
 }
 
 .vcv-input.vcv-input-search:focus {
@@ -143,8 +141,10 @@
   }
 
   .vcv-cert-card .vcv-cn-name {
-    font-size: 1.0625rem;
+    font-size: 1rem;
+    font-weight: 600;
     white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .vcv-cert-card .vcv-san-row {
@@ -201,9 +201,17 @@
   }
 
   .vcv-filter-palette {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .vcv-palette-item .vcv-select {
+    width: 100%;
+  }
+
+  .vcv-palette-item-wide {
+    grid-column: 1 / -1;
   }
 
   .vcv-palette-item {
@@ -214,7 +222,6 @@
 
   .vcv-filter-issuer-select {
     width: 100%;
-    min-width: 12rem;
   }
 
   .vcv-palette-separator {

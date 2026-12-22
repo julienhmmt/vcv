@@ -335,3 +335,20 @@ describe('App', () => {
 function mockDown(): void {
   listCertificates.mockImplementation(() => Promise.reject(new Error('backend down')))
 }
+
+describe('first load', () => {
+  it('shows dashes instead of zeros until the first response arrives', async () => {
+    let resolve: (value: CertificatesEnvelope) => void = () => {}
+    listCertificates.mockImplementation(() => new Promise<CertificatesEnvelope>((r) => (resolve = r)))
+    const { container } = render(App)
+    const counts = () => Array.from(container.querySelectorAll('.vcv-stat-count'), (node) => node.textContent)
+
+    await vi.waitFor(() => expect(listCertificates).toHaveBeenCalled())
+    expect(counts()).toEqual(['–', '–', '–', '–', '–'])
+    expect(screen.queryByText('0 certificates')).toBeNull()
+
+    listCertificates.mockImplementation(() => Promise.resolve(envelopeFor([cert()], 1, 25)))
+    resolve(envelopeFor([cert()], 1, 25))
+    await vi.waitFor(() => expect(counts()[0]).toBe('1'))
+  })
+})

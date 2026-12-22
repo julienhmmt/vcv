@@ -541,6 +541,7 @@
 
   :global(.vcv-msd-foot-actions) {
     display: flex;
+    margin-left: auto;
     gap: 0.5rem;
   }
 
