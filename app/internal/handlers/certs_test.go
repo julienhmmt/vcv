@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -328,7 +329,7 @@ func TestGetIntermediateCA_Success(t *testing.T) {
 			ExpiresAt:    time.Now(),
 		},
 	}
-	mockVault.On("GetIntermediateCA", mock.Anything, "vault1|pki").Return(expected, nil)
+	mockVault.On("GetIntermediateCA", mock.Anything, "vault1|pki:serial").Return(expected, nil)
 	router := setupRouter(mockVault)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/certs/vault1%7Cpki%3Aserial/ca", nil)
@@ -357,7 +358,7 @@ func TestGetIntermediateCA_BadRequest(t *testing.T) {
 
 func TestGetIntermediateCA_Error(t *testing.T) {
 	mockVault := new(vault.MockClient)
-	mockVault.On("GetIntermediateCA", mock.Anything, "vault1|pki").Return(certs.DetailedCertificate{}, errors.New("fail"))
+	mockVault.On("GetIntermediateCA", mock.Anything, "vault1|pki:serial").Return(certs.DetailedCertificate{}, errors.New("fail"))
 	router := setupRouter(mockVault)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/certs/vault1%7Cpki%3Aserial/ca", nil)
@@ -369,10 +370,24 @@ func TestGetIntermediateCA_Error(t *testing.T) {
 	mockVault.AssertExpectations(t)
 }
 
+func TestGetIntermediateCA_IssuerOutsideVault(t *testing.T) {
+	mockVault := new(vault.MockClient)
+	mockVault.On("GetIntermediateCA", mock.Anything, "vault1|pki:serial").Return(certs.DetailedCertificate{}, fmt.Errorf("wrapped: %w", vault.ErrIssuerNotFound))
+	router := setupRouter(mockVault)
+
+	req := httptest.NewRequest(http.MethodGet, "/api/certs/vault1%7Cpki%3Aserial/ca", nil)
+	rec := httptest.NewRecorder()
+
+	router.ServeHTTP(rec, req)
+
+	assert.Equal(t, http.StatusNotFound, rec.Code)
+	mockVault.AssertExpectations(t)
+}
+
 func TestGetCertificateCA_EncodingError_DoesNotPanic(t *testing.T) {
 	mockVault := new(vault.MockClient)
 	expected := certs.DetailedCertificate{Certificate: certs.Certificate{ID: "ca-id", SerialNumber: "ca-serial", CommonName: "ca-cn"}}
-	mockVault.On("GetIntermediateCA", mock.Anything, "vault1|pki").Return(expected, nil)
+	mockVault.On("GetIntermediateCA", mock.Anything, "vault1|pki:serial").Return(expected, nil)
 	router := setupRouter(mockVault)
 	req := httptest.NewRequest(http.MethodGet, "/api/certs/vault1%7Cpki%3Aserial/ca", nil)
 	w := &failingResponseWriter{}
