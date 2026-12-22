@@ -64,7 +64,7 @@
   --muted-foreground: var(--vcv-color-muted);
   --accent: var(--vcv-color-bg-hover);
   --accent-foreground: var(--vcv-color-text-strong);
-  --destructive: var(--vcv-color-danger);
+  --destructive: var(--vcv-status-critical-text);
   --destructive-foreground: var(--vcv-color-on-accent);
   --border: var(--vcv-color-border);
   --input: var(--vcv-color-border-strong);
