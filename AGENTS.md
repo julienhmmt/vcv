@@ -159,7 +159,7 @@ VCV_TAG=1.10.0 make docker-build
 - **Router middleware order** (always registered): RequestID → Logger → Recoverer → SecurityHeaders → CORS → **RateLimit (always on)** → BodyLimit → CSRFProtection. Rate limit exempts `/api/health`, `/api/ready`, `/metrics`, and `/assets/`.
 - **Static**: `RegisterStaticRoutes` serves `/` → `dist/index.html`, `/admin` → `dist/admin.html`, hashed `/assets/*`. Client-rendered SPA; backend is JSON API only. Old HTMX `/ui/*` and `html/template` rendering are gone.
 - **Vault clients**: `Client` interface, `NewClientFromConfig`, `NewMultiClient`, `NewRegistry` (runtime enable/disable). `DisabledClient` as fallback. Per-vault status via `CheckInstances`.
-- **Config resolution** (first file found): `settings.dev.json` → `settings.prod.json` → `settings.json` → `./settings.json` → `/app/config/settings.json`. **No Vault env-var-only config path** — a settings file is required. Logger env vars are still used and are set from the file by `config.Load`.
+- **Config resolution** (first file found): `settings.dev.json` → `settings.prod.json` → `settings.json` → `./settings.json` → `/app/config/settings.json`. **No Vault env-var-only config path** — a settings file is required. `app.logging` comes from the file; `LOG_OUTPUT` / `LOG_FORMAT` / `LOG_FILE_PATH` override it when set.
 - **Handler registration**: `RegisterStaticRoutes`, `RegisterCertRoutes`, `RegisterAdminRoutes`, `RegisterI18nRoutes`; health/ready/status/version/config/metrics wired in `main.go`.
 - **Cert routes**: `GET /api/certs` (partial-success envelope), `/api/certs/{id}/details`, `/api/certs/{id}/ca`, `/api/certs/{id}/pem`. Optional `?mounts=` filter.
 - **Admin API** (session cookie): `/api/admin/session`, `login`, `logout`, `docs`, `settings` GET/PUT, `POST /api/admin/vault`, `DELETE /api/admin/vault/{id}`; optional `POST /api/cache/invalidate`.
@@ -406,6 +406,7 @@ Task-specific checklists live in `.claude/skills/<name>/SKILL.md` (Claude Code a
 | `vcv-high-coverage-tests` | adding Go coverage or fixing a Go test |
 | `vcv-security-check` | before shipping handler/middleware/config changes |
 | `vcv-debug-investigate` | investigating a bug, regression, or flaky test |
+| `impeccable` | designing, auditing or polishing the UI (vendored from pbakaus/impeccable, do not edit) |
 
 Follow the skill's verification steps. Keep the skills and this file in sync when workflows drift; see `.claude/skills/README.md` for how to write one.
 

@@ -72,9 +72,11 @@ type realClient struct {
 	cache    *cache.Cache
 	stopChan chan struct{}
 	stopOnce sync.Once
-	// listMu guards inflight, the certificate listing currently running, if any.
-	listMu   sync.Mutex
-	inflight *listCall
+	// listMu guards inflight, the certificate listing currently running, if any,
+	// and generation, which InvalidateCache bumps.
+	listMu     sync.Mutex
+	inflight   *listCall
+	generation uint64
 }
 
 func decodeBase64String(value string) ([]byte, error) {
@@ -237,6 +239,7 @@ func (c *realClient) Shutdown() {
 // it runs. done is closed after certificates and err are set.
 type listCall struct {
 	done         chan struct{}
+	generation   uint64
 	certificates []certs.Certificate
 	err          error
 }
@@ -278,7 +281,7 @@ func (c *realClient) joinListing(ctx context.Context) *listCall {
 			return call
 		}
 	}
-	call := &listCall{done: make(chan struct{})}
+	call := &listCall{done: make(chan struct{}), generation: c.generation}
 	c.inflight = call
 	// Detached from the caller's ctx: a client disconnect or the server
 	// WriteTimeout must not abort the listing, or the cache never fills and
@@ -301,7 +304,7 @@ func (c *realClient) runListing(ctx context.Context, cancel context.CancelFunc, 
 			call.err = fmt.Errorf("certificate listing panicked: %v", recovered)
 		}
 	}()
-	call.certificates, call.err = c.listCertificates(ctx)
+	call.certificates, call.err = c.listCertificates(ctx, call.generation)
 }
 
 // cancelOnShutdown aborts the listing when the client is shut down. It exits
@@ -318,14 +321,17 @@ func (c *realClient) cancelOnShutdown(ctx context.Context, cancel context.Cancel
 // retries right after receiving a result sees the cache or starts a fresh listing.
 func (c *realClient) finishListing(call *listCall) {
 	c.listMu.Lock()
-	c.inflight = nil
+	// InvalidateCache may have dropped this listing and another one started.
+	if c.inflight == call {
+		c.inflight = nil
+	}
 	c.listMu.Unlock()
 	close(call.done)
 }
 
 // listCertificates lists every mount and caches a complete inventory. It does
 // not check the cache first: callers go through ListCertificates.
-func (c *realClient) listCertificates(ctx context.Context) ([]certs.Certificate, error) {
+func (c *realClient) listCertificates(ctx context.Context, generation uint64) ([]certs.Certificate, error) {
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Strs("mounts", c.mounts).
@@ -398,7 +404,7 @@ func (c *realClient) listCertificates(ctx context.Context) ([]certs.Certificate,
 			Msg("certificate listing incomplete, result not cached")
 		return allCertificates, nil
 	}
-	c.cache.Set(cacheVersion+":certificates", allCertificates)
+	c.cacheSet(generation, cacheVersion+":certificates", allCertificates)
 
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
@@ -644,6 +650,7 @@ func (c *realClient) GetCertificateDetails(ctx context.Context, serialNumber str
 		}
 	}
 
+	generation := c.cacheGeneration()
 	certificatePEM, err := c.fetchCertificatePEM(ctx, mount, serial)
 	if err != nil {
 		return certs.DetailedCertificate{}, err
@@ -694,7 +701,7 @@ func (c *realClient) GetCertificateDetails(ctx context.Context, serialNumber str
 	}
 
 	// Cache the full detailed certificate
-	c.cache.Set(cacheKey, details)
+	c.cacheSet(generation, cacheKey, details)
 
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
@@ -750,128 +757,35 @@ func (c *realClient) GetCertificatePEM(ctx context.Context, serialNumber string)
 	}, nil
 }
 
-func (c *realClient) GetIntermediateCA(ctx context.Context, mount string) (certs.DetailedCertificate, error) {
-	logger.Get().Debug().
-		Str("vault_addr", c.addr).
-		Str("mount", mount).
-		Msg("getting intermediate CA certificate")
-
-	if mount == "" {
-		return certs.DetailedCertificate{}, fmt.Errorf("mount cannot be empty")
-	}
-	if !slices.Contains(c.mounts, mount) {
-		return certs.DetailedCertificate{}, fmt.Errorf("mount %s is not configured", mount)
-	}
-
-	// Try cache first
-	cacheKey := fmt.Sprintf("%s:ca_%s", cacheVersion, mount)
-	if cached, found := c.cache.Get(cacheKey); found {
-		if details, ok := cached.(certs.DetailedCertificate); ok {
-			logger.Get().Debug().
-				Str("vault_addr", c.addr).
-				Str("mount", mount).
-				Msg("serving CA from cache")
-			return details, nil
-		}
-	}
-
-	// Vault PKI exposes the issuing CA cert as JSON at <mount>/cert/ca.
-	// The <mount>/ca endpoint returns raw DER and cannot be read via Logical().
-	path := fmt.Sprintf("%s/cert/ca", mount)
-	secret, err := c.client.Logical().ReadWithContext(ctx, path)
-	if err != nil {
-		logger.Get().Error().
-			Str("vault_addr", c.addr).
-			Str("mount", mount).
-			Str("path", path).
-			Err(err).
-			Msg("failed to read CA certificate from vault")
-		return certs.DetailedCertificate{}, fmt.Errorf("failed to read CA for mount %s: %w", mount, err)
-	}
-	if secret == nil || secret.Data == nil {
-		logger.Get().Warn().
-			Str("vault_addr", c.addr).
-			Str("mount", mount).
-			Str("path", path).
-			Msg("CA endpoint returned nil data")
-		return certs.DetailedCertificate{}, fmt.Errorf("CA not found in mount %s", mount)
-	}
-
-	caPEM, _ := secret.Data["certificate"].(string)
-	if caPEM == "" {
-		logger.Get().Warn().
-			Str("vault_addr", c.addr).
-			Str("mount", mount).
-			Str("path", path).
-			Interface("data_keys", getMapKeys(secret.Data)).
-			Msg("certificate field missing in CA response")
-		return certs.DetailedCertificate{}, fmt.Errorf("certificate field missing in CA response (keys: %v)", getMapKeys(secret.Data))
-	}
-
-	block, _ := pem.Decode([]byte(caPEM))
-	if block == nil {
-		return certs.DetailedCertificate{}, fmt.Errorf("failed to decode PEM for CA in mount %s", mount)
-	}
-
-	x509Certificate, parseError := x509.ParseCertificate(block.Bytes)
-	if parseError != nil {
-		return certs.DetailedCertificate{}, fmt.Errorf("failed to parse CA in mount %s: %w", mount, parseError)
-	}
-
-	caType := "intermediate"
-	if x509Certificate.Subject.String() == x509Certificate.Issuer.String() {
-		caType = "root"
-	}
-
-	// Calculate fingerprints
-	sha1Fingerprint := sha1.Sum(x509Certificate.Raw)
-	sha256Fingerprint := sha256.Sum256(x509Certificate.Raw)
-
-	algo, keySize := certs.KeyAlgoAndSize(x509Certificate)
-	details := certs.DetailedCertificate{
-		Certificate: certs.Certificate{
-			ID:           fmt.Sprintf("%s:ca", mount),
-			SerialNumber: x509Certificate.SerialNumber.String(),
-			CommonName:   x509Certificate.Subject.CommonName,
-			Sans:         append([]string(nil), x509Certificate.DNSNames...),
-			CertType:     certs.InferCertType(x509Certificate),
-			CreatedAt:    x509Certificate.NotBefore.UTC(),
-			ExpiresAt:    x509Certificate.NotAfter.UTC(),
-			Revoked:      false,
-			IssuerCN:     x509Certificate.Issuer.CommonName,
-			KeyAlgorithm: algo,
-			KeySize:      keySize,
-		},
-		Issuer:            x509Certificate.Issuer.String(),
-		Subject:           x509Certificate.Subject.String(),
-		KeyAlgorithm:      algo,
-		KeySize:           keySize,
-		FingerprintSHA1:   hex.EncodeToString(sha1Fingerprint[:]),
-		FingerprintSHA256: hex.EncodeToString(sha256Fingerprint[:]),
-		PEM:               caPEM,
-		CAType:            caType,
-	}
-
-	// Cache the result
-	c.cache.Set(cacheKey, details)
-
-	logger.Get().Debug().
-		Str("vault_addr", c.addr).
-		Str("mount", mount).
-		Str("common_name", x509Certificate.Subject.CommonName).
-		Msg("successfully retrieved and cached intermediate CA")
-
-	return details, nil
-}
-
 func (c *realClient) InvalidateCache() {
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Msg("invalidating vault client cache")
+	c.listMu.Lock()
+	c.generation++
+	c.inflight = nil
 	c.cache.Clear()
+	c.listMu.Unlock()
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Msg("cache invalidated successfully")
+}
+
+// cacheGeneration identifies the cache content a Vault read started from.
+func (c *realClient) cacheGeneration() uint64 {
+	c.listMu.Lock()
+	defer c.listMu.Unlock()
+	return c.generation
+}
+
+// cacheSet stores data read from Vault, unless the cache was invalidated since
+// the read started: that data may predate what the user asked to refresh.
+func (c *realClient) cacheSet(generation uint64, key string, data any) {
+	c.listMu.Lock()
+	defer c.listMu.Unlock()
+	if generation == c.generation {
+		c.cache.Set(key, data)
+	}
 }
 
 func (c *realClient) CacheSize() int {
@@ -881,21 +795,16 @@ func (c *realClient) CacheSize() int {
 	return c.cache.Size()
 }
 
-func getMapKeys(m map[string]any) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	return keys
-}
-
-// buildSANs collects the subject alternative names (DNS, IP, email) from a certificate.
+// buildSANs collects the subject alternative names (DNS, IP, email, URI) from a certificate.
 func buildSANs(cert *x509.Certificate) []string {
-	sans := make([]string, 0, len(cert.DNSNames)+len(cert.IPAddresses)+len(cert.EmailAddresses))
+	sans := make([]string, 0, len(cert.DNSNames)+len(cert.IPAddresses)+len(cert.EmailAddresses)+len(cert.URIs))
 	sans = append(sans, cert.DNSNames...)
 	for _, address := range cert.IPAddresses {
 		sans = append(sans, address.String())
 	}
 	sans = append(sans, cert.EmailAddresses...)
+	for _, uri := range cert.URIs {
+		sans = append(sans, uri.String())
+	}
 	return sans
 }

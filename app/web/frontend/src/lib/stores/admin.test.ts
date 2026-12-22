@@ -126,7 +126,14 @@ describe('createAdminStore', () => {
     adminLogin.mockRejectedValueOnce(new ApiError(401, 'bad credentials'))
     expect(await store.login('admin', 'wrong')).toBe(false)
     expect(store.authenticated).toBe(false)
-    expect(store.error).toBe('bad credentials')
+    expect(store.error).toBe('Wrong username or password.')
+  })
+
+  it('login reports the rate limit in the UI language', async () => {
+    const store = createAdminStore(i18n)
+    adminLogin.mockRejectedValueOnce(new ApiError(429, 'Too many attempts'))
+    expect(await store.login('admin', 'wrong')).toBe(false)
+    expect(store.error).toBe('Too many attempts. Try again in a few minutes.')
   })
 
   it('loadSettings stamps original_id on vaults', async () => {
@@ -241,11 +248,11 @@ describe('createAdminStore', () => {
     expect(store.error).toBe('Your session expired. Sign in again.')
   })
 
-  it('a 401 on login keeps the server message, not the expiry one', async () => {
+  it('a 401 on login reports bad credentials, not an expired session', async () => {
     adminLogin.mockRejectedValue(new ApiError(401, 'bad credentials'))
     const store = createAdminStore(i18n)
     await store.login('a', 'b')
-    expect(store.error).toBe('bad credentials')
+    expect(store.error).toBe('Wrong username or password.')
   })
 
   it('invalidateCache clears earlier feedback before reporting', async () => {

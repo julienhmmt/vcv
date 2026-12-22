@@ -71,7 +71,7 @@ Or via environment variables (legacy):
 
 | Metric                                         | Type  | Labels     | Description                                                                 |
 | ---------------------------------------------- | ----- | ---------- | --------------------------------------------------------------------------- |
-| `vcv_vault_connected`                          | Gauge | `vault_id` | Vault connection status (1=connected, 0=disconnected)                       |
+| `vcv_vault_connected`                          | Gauge | `vault_id` | Vault connection status (1=connected, 0=disconnected), enabled vaults only  |
 | `vcv_vault_list_certificates_success`          | Gauge | `vault_id` | Whether last certificate listing succeeded (1=success, 0=failure)           |
 | `vcv_vault_list_certificates_error`            | Gauge | `vault_id` | Whether last certificate listing errored (1=error, 0=no error)              |
 | `vcv_vault_list_certificates_duration_seconds` | Gauge | `vault_id` | Duration of last certificate listing operation                              |
@@ -132,29 +132,25 @@ Or via environment variables (legacy):
 
 ## Certificate issuer metrics (enhanced)
 
-> ⚠️ **PLACEHOLDER DATA**: Currently uses domain-based heuristics. Requires PEM parsing for accurate issuer CN.
-
 | Metric                             | Type  | Labels                         | Description                             |
 | ---------------------------------- | ----- | ------------------------------ | --------------------------------------- |
 | `vcv_certificates_by_issuer_total` | Gauge | `vault_id`, `pki`, `issuer_cn` | Total certificates grouped by issuer CN |
 
-**Use case**: Identify certificate sources, track CA distribution, detect unauthorized issuers (after PEM parsing implementation).
+**Use case**: Identify certificate sources, track CA distribution, detect unauthorized issuers.
 
 ## Cryptographic strength metrics (enhanced)
-
-> ⚠️ **PLACEHOLDER DATA**: Returns hardcoded "RSA 2048" for all certificates. Weak key detection **non-functional** until PEM parsing implemented. Do not use for security decisions.
 
 | Metric                               | Type  | Labels                                     | Description                                           |
 | ------------------------------------ | ----- | ------------------------------------------ | ----------------------------------------------------- |
 | `vcv_certificates_by_key_type_total` | Gauge | `vault_id`, `pki`, `algorithm`, `key_size` | Total certificates by key algorithm and size          |
-| `vcv_certificates_weak_keys_total`   | Gauge | `vault_id`, `pki`                          | Number of certificates with weak keys ⚠️ **Always 0** |
+| `vcv_certificates_weak_keys_total`   | Gauge | `vault_id`, `pki`                          | Number of certificates with weak keys                 |
 
-**Weak key criteria** (not yet functional):
+**Weak key criteria**:
 
-- RSA keys < 2048 bits (requires PEM parsing)
-- DSA keys (any size) (requires PEM parsing)
+- RSA keys < 2048 bits
+- DSA keys (any size)
 
-**Use case**: Security auditing, compliance verification, identify certificates requiring rotation (after PEM parsing implementation).
+**Use case**: Security auditing, compliance verification, identify certificates requiring rotation.
 
 ## Subject Alternative Names metrics (enhanced)
 
