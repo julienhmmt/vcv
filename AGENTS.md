@@ -406,6 +406,7 @@ Task-specific checklists live in `.claude/skills/<name>/SKILL.md` (Claude Code a
 | `vcv-high-coverage-tests` | adding Go coverage or fixing a Go test |
 | `vcv-security-check` | before shipping handler/middleware/config changes |
 | `vcv-debug-investigate` | investigating a bug, regression, or flaky test |
+| `impeccable` | designing, auditing or polishing the UI (vendored from pbakaus/impeccable, do not edit) |
 
 Follow the skill's verification steps. Keep the skills and this file in sync when workflows drift; see `.claude/skills/README.md` for how to write one.
 
