@@ -149,7 +149,7 @@ VCV_TAG=1.10.0 make docker-build
 | `internal/i18n/` | Message bundles (en/fr/de/it/es) — source of truth for UI strings |
 | `internal/logger/` | zerolog; `LOG_OUTPUT` / `LOG_FORMAT` / `LOG_FILE_PATH` |
 | `internal/metrics/` | Prometheus collectors (private registry; enhanced optional) |
-| `internal/notify/` | Expiry webhook notifier (started in `cmd/server/main.go`); routed targets, escalate-only dedupe |
+| `internal/notify/` | Expiry webhook notifier (started in `cmd/server/main.go`); routed targets, one alert per new critical certificate |
 | `internal/docs/` | Embedded admin docs (`ADMIN.md`), rendered to HTML |
 | `internal/middleware/` | RequestID, Logger, Recoverer, SecurityHeaders, CORS, RateLimit, BodyLimit, CSRF |
 | `internal/vault/` | Client interface, real/multi/registry/disabled, status checks |
