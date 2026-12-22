@@ -47,23 +47,46 @@ func appendFileWriter(writers []io.Writer, deferredWarnings []string, logFilePat
 	return append(writers, newConsoleWriter(file)), deferredWarnings
 }
 
+// Options configures the logger. Empty fields fall back to stdout / console.
+type Options struct {
+	Level    string
+	Format   string // "json" or "console"
+	Output   string // "stdout", "file" or "both"
+	FilePath string
+}
+
+// settingOrEnv returns the environment variable when set, otherwise the
+// configured value, so an operator can override the settings file per process.
+func settingOrEnv(envKey, configured string) string {
+	if value := strings.TrimSpace(os.Getenv(envKey)); value != "" {
+		return value
+	}
+	return strings.TrimSpace(configured)
+}
+
 // Init initializes the logger with the specified log level
 func Init(level string) {
+	InitWithOptions(Options{Level: level})
+}
+
+// InitWithOptions initializes the logger from the application settings.
+// LOG_OUTPUT, LOG_FORMAT and LOG_FILE_PATH take precedence when set.
+func InitWithOptions(options Options) {
+	level := options.Level
 	// Set time format
 	zerolog.TimeFieldFormat = time.RFC3339Nano
 
-	// Read logging configuration from environment
-	outputMode := strings.ToLower(strings.TrimSpace(os.Getenv("LOG_OUTPUT")))
+	outputMode := strings.ToLower(settingOrEnv("LOG_OUTPUT", options.Output))
 	if outputMode == "" {
 		outputMode = "stdout"
 	}
 
-	format := strings.ToLower(strings.TrimSpace(os.Getenv("LOG_FORMAT")))
+	format := strings.ToLower(settingOrEnv("LOG_FORMAT", options.Format))
 	if format == "" {
 		format = "console"
 	}
 
-	logFilePath := strings.TrimSpace(os.Getenv("LOG_FILE_PATH"))
+	logFilePath := settingOrEnv("LOG_FILE_PATH", options.FilePath)
 
 	stdoutEnabled := outputMode == "stdout" || outputMode == "both"
 	fileEnabled := outputMode == "file" || outputMode == "both"

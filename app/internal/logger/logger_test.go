@@ -365,3 +365,27 @@ func TestInit_LevelAfterInitialization(t *testing.T) {
 		t.Errorf("Expected debug message to appear after re-initialization with debug level, got: %s", buf.String())
 	}
 }
+
+func TestInitWithOptions_UsesSettingsFileValues(t *testing.T) {
+	logFilePath := filepath.Join(t.TempDir(), "app.log")
+	logger.InitWithOptions(logger.Options{Level: "info", Format: "json", Output: "file", FilePath: logFilePath})
+	logger.Get().Info().Msg("from settings")
+	content, err := os.ReadFile(logFilePath)
+	if err != nil {
+		t.Fatalf("expected log file to exist: %v", err)
+	}
+	if !strings.Contains(string(content), `"message":"from settings"`) {
+		t.Fatalf("expected a JSON line in the log file, got: %s", content)
+	}
+}
+
+func TestInitWithOptions_EnvironmentWins(t *testing.T) {
+	logFilePath := filepath.Join(t.TempDir(), "env.log")
+	t.Setenv("LOG_FILE_PATH", logFilePath)
+	logger.InitWithOptions(logger.Options{Level: "info", Format: "json", Output: "file", FilePath: "/nonexistent/app.log"})
+	logger.Get().Info().Msg("env path")
+	content, err := os.ReadFile(logFilePath)
+	if err != nil || !strings.Contains(string(content), "env path") {
+		t.Fatalf("expected the env path to be used, err=%v content=%s", err, content)
+	}
+}

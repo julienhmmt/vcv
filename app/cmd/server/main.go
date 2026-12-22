@@ -89,11 +89,43 @@ func appendVaultStatuses(ctx context.Context, response *statusResponse, instance
 	}
 }
 
-func newStatusHandler(cfg config.Config, primaryVaultClient vault.Client, statusClients map[string]vault.Client, adminAPIEnabled bool) http.HandlerFunc {
+// enabledInstances returns the vaults to report. The registry is the live
+// source: cfg.Vaults only knows which vaults were enabled at startup, so an
+// admin toggle would otherwise not reach /api/status until a restart.
+func enabledInstances(cfg config.Config, registry *vault.Registry) []config.VaultInstance {
+	if registry == nil || len(cfg.AllVaults) == 0 {
+		return cfg.Vaults
+	}
+	enabled := make([]config.VaultInstance, 0, len(cfg.AllVaults))
+	for _, instance := range cfg.AllVaults {
+		if registry.IsEnabled(instance.ID) {
+			enabled = append(enabled, instance)
+		}
+	}
+	return enabled
+}
+
+// currentPrimary returns the client of the first enabled vault. Without a live
+// registry it keeps the primary chosen at startup.
+func currentPrimary(instances []config.VaultInstance, clients map[string]vault.Client, registry *vault.Registry, fallback vault.Client) vault.Client {
+	if registry == nil {
+		return fallback
+	}
+	for _, instance := range instances {
+		if client := clients[instance.ID]; client != nil {
+			return client
+		}
+	}
+	return vault.NewDisabledClient()
+}
+
+func newStatusHandler(cfg config.Config, registry *vault.Registry, startupPrimary vault.Client, statusClients map[string]vault.Client, adminAPIEnabled bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		ctx := req.Context()
 		response := statusResponse{Version: version.Version, AdminAPIEnabled: adminAPIEnabled, Vaults: make([]vaultStatusEntry, 0, len(cfg.Vaults))}
-		appendVaultStatuses(ctx, &response, cfg.Vaults, statusClients)
+		instances := enabledInstances(cfg, registry)
+		primaryVaultClient := currentPrimary(instances, statusClients, registry, startupPrimary)
+		appendVaultStatuses(ctx, &response, instances, statusClients)
 		// Reuse the per-vault entry when primary is also listed, so it is checked once.
 		if connected, errMsg, ok := primaryFromEntries(primaryVaultClient, statusClients, response.Vaults); ok {
 			response.VaultConnected, response.VaultError = connected, errMsg
@@ -167,7 +199,7 @@ func buildRouter(deps routerDeps) (*chi.Mux, error) {
 	r.Get("/api/ready", handlers.ReadinessCheck)
 	// Admin is optional; process stays up. Surface enablement on /api/status (not fail-ready).
 	adminAPIEnabled := handlers.RegisterAdminRoutes(r, deps.settingsPath, cfg.Env, deps.vaultRegistry, deps.statusClients, deps.multiVault, handlers.ProxyConfig{TrustProxy: cfg.TrustProxy, TrustedAuthHeader: cfg.TrustedAuthHeader})
-	r.Get("/api/status", newStatusHandler(cfg, deps.primaryVault, deps.statusClients, adminAPIEnabled))
+	r.Get("/api/status", newStatusHandler(cfg, deps.vaultRegistry, deps.primaryVault, deps.statusClients, adminAPIEnabled))
 	r.Get("/api/version", func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
@@ -245,7 +277,7 @@ func run(ctx context.Context) error {
 	}
 
 	// Initialize structured logger from config
-	logger.Init(cfg.LogLevel)
+	logger.InitWithOptions(logger.Options{Level: cfg.LogLevel, Format: cfg.LogFormat, Output: cfg.LogOutput, FilePath: cfg.LogFilePath})
 	log := logger.Get()
 
 	log.Info().

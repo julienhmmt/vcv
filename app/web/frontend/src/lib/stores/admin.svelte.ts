@@ -41,10 +41,20 @@ export function createAdminStore(i18n: I18nStore): AdminStore {
   // Set by a settings save that changed startup-only config; cleared on the next load.
   let restartRequired = $state(false)
 
+  function loginError(err: unknown): string {
+    if (err instanceof ApiError && err.status === 401) {
+      return i18n.t('adminErrInvalidCredentials', 'Wrong username or password.')
+    }
+    if (err instanceof ApiError && err.status === 429) {
+      return i18n.t('adminErrTooManyAttempts', 'Too many attempts. Try again in a few minutes.')
+    }
+    return i18n.t('adminErrLogin', 'Login failed')
+  }
+
   // A 401 outside the login call means the session expired; fall back to the
   // sign-in screen with an explanation instead of failing every later action.
-  function applyError(err: unknown, fallback: string, expireOn401 = true): void {
-    if (expireOn401 && err instanceof ApiError && err.status === 401) {
+  function applyError(err: unknown, fallback: string): void {
+    if (err instanceof ApiError && err.status === 401) {
       authenticated = false
       settings = null
       vaultStatuses = []
@@ -72,7 +82,7 @@ export function createAdminStore(i18n: I18nStore): AdminStore {
       return authenticated
     } catch (err: unknown) {
       authenticated = false
-      applyError(err, i18n.t('adminErrLogin', 'Login failed'), false)
+      error = loginError(err)
       return false
     } finally {
       loading = false
