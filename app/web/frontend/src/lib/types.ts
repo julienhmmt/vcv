@@ -116,6 +116,8 @@ export interface WebhookTarget {
 
 export interface NotificationSettings {
   webhook_url?: string
+  /** true when a URL is stored (the URL itself is masked); send false to remove it. */
+  webhook_url_set?: boolean
   webhooks?: WebhookTarget[]
 }
 

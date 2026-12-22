@@ -367,6 +367,10 @@ func mergeAdminSettings(current, incoming config.SettingsFile) (config.SettingsF
 		merged.CORS.AllowedOrigins = incoming.CORS.AllowedOrigins
 	}
 	merged.Notifications.WebhookURL = mergeSecret(incoming.Notifications.WebhookURL, current.Notifications.WebhookURL)
+	if set := incoming.Notifications.WebhookURLSet; set != nil && !*set && isBlankOrMaskedSecret(incoming.Notifications.WebhookURL) {
+		merged.Notifications.WebhookURL = ""
+	}
+	merged.Notifications.WebhookURLSet = nil
 	merged.Notifications.Webhooks = mergeWebhookTargets(current.Notifications.Webhooks, incoming.Notifications.Webhooks)
 	if incoming.Vaults != nil {
 		vaults, err := mergeVaultTokens(incoming.Vaults, current.Vaults)
@@ -429,6 +433,11 @@ func maskSecrets(s config.SettingsFile) config.SettingsFile {
 		out.Vaults[i] = v
 	}
 	out.Notifications.WebhookURL = ""
+	out.Notifications.WebhookURLSet = nil
+	if strings.TrimSpace(s.Notifications.WebhookURL) != "" {
+		stored := true
+		out.Notifications.WebhookURLSet = &stored
+	}
 	masked := make([]config.WebhookTarget, len(s.Notifications.Webhooks))
 	for i, target := range s.Notifications.Webhooks {
 		target.URL = ""

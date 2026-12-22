@@ -186,6 +186,13 @@
     working = { ...working, notifications: { ...working.notifications, webhook_url: value } }
   }
 
+  const webhookStored = $derived(settings.notifications?.webhook_url_set === true)
+  const webhookRemoved = $derived(webhookStored && working.notifications?.webhook_url_set === false)
+
+  function setWebhookStored(stored: boolean): void {
+    working = { ...working, notifications: { ...working.notifications, webhook_url_set: stored } }
+  }
+
   function syncWebhookRows(rows: WebhookRow[]): void {
     webhookRows = rows
     working = { ...working, notifications: { ...working.notifications, webhooks: rows.map(toTarget) } }
@@ -443,6 +450,18 @@
                 />
                 {#if issues.webhookURL}
                   <p id="adm-webhook-error" class="adm-error" role="alert">{i18n.t('adminErrWebhookURL', 'Enter a full http(s) URL.')}</p>
+                {/if}
+                {#if webhookStored && webhookInput.trim() === ''}
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="adm-hint" class:adm-hint--warn={webhookRemoved} role="status">
+                      {webhookRemoved
+                        ? i18n.t('adminWebhookWillBeRemoved', 'The stored URL will be removed when you save.')
+                        : i18n.t('adminWebhookStored', 'A URL is stored.')}
+                    </p>
+                    <Button variant="ghost" onclick={() => setWebhookStored(webhookRemoved)}>
+                      {webhookRemoved ? i18n.t('adminUndo', 'Undo') : i18n.t('adminRemoveWebhook', 'Remove')}
+                    </Button>
+                  </div>
                 {/if}
               </div>
             </div>
