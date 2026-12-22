@@ -4,7 +4,9 @@
   import Copy from '@lucide/svelte/icons/copy'
   import Download from '@lucide/svelte/icons/download'
   import Link from '@lucide/svelte/icons/link'
+  import ShieldAlert from '@lucide/svelte/icons/shield-alert'
   import ShieldCheck from '@lucide/svelte/icons/shield-check'
+  import ShieldX from '@lucide/svelte/icons/shield-x'
   import Landmark from '@lucide/svelte/icons/landmark'
   import { toast } from 'svelte-sonner'
   import * as Dialog from '$lib/components/ui/dialog'
@@ -26,6 +28,13 @@
 
   const { cert, open, onOpenChange, thresholds = DEFAULT_THRESHOLDS }: Props = $props()
   const i18n = getI18n()
+
+  const certTypeLabels = $derived<Record<string, string>>({
+    machine: i18n.t('certTypeFilterMachine', 'Machine'),
+    user: i18n.t('certTypeFilterUser', 'User'),
+    both: i18n.t('certTypeFilterBoth', 'Both'),
+    unknown: i18n.t('certTypeFilterUnknown', 'Unknown'),
+  })
 
   const statusLabels = $derived<Record<CertStatus, string>>({
     valid: i18n.t('statusLabelValid', 'Valid'),
@@ -255,7 +264,13 @@
         <div class="vcv-cd-passport vcv-cd-passport-{expiryTone}">
           <aside class="vcv-cd-passport-sidebar">
             <div class="vcv-cd-emblem">
-              <ShieldCheck class="h-8 w-8" />
+              {#if status === 'expired' || status === 'revoked'}
+                <ShieldX class="h-8 w-8" />
+              {:else if status === 'warning' || status === 'critical'}
+                <ShieldAlert class="h-8 w-8" />
+              {:else}
+                <ShieldCheck class="h-8 w-8" />
+              {/if}
             </div>
             <div class="vcv-cd-sidebar-status">
               <div class="vcv-cd-badges">
@@ -308,11 +323,7 @@
           <main class="vcv-cd-passport-main">
             <header class="vcv-cd-passport-header">
               <div>
-                <h3 class="vcv-cd-cn">{cert.commonName || '—'}</h3>
-              </div>
-              <div class="vcv-cd-hero-meta">
-                <span class="vcv-cd-hero-meta-label">{i18n.t('labelCertificateType', 'Type')}</span>
-                <span class="vcv-cd-hero-meta-value">{details.certType || '—'}</span>
+                <h2 class="vcv-cd-cn">{cert.commonName || '—'}</h2>
               </div>
             </header>
 
@@ -327,6 +338,11 @@
               <div class="vcv-cd-detail-row">
                 <span>{i18n.t('labelIssuer', 'Issuer')}</span>
                 <strong title={details.issuer}>{details.issuer || '—'}</strong>
+              </div>
+
+              <div class="vcv-cd-detail-row">
+                <span>{i18n.t('labelCertificateType', 'Type')}</span>
+                <strong>{details.certType ? (certTypeLabels[details.certType] ?? details.certType) : '—'}</strong>
               </div>
 
               <div class="vcv-cd-detail-row">
@@ -514,7 +530,7 @@
               </div>
             {:else if currentIssuer}
               <header class="vcv-cd-passport-header">
-                <h3 class="vcv-cd-cn">{currentIssuer.subject || currentIssuer.commonName || '—'}</h3>
+                <h2 class="vcv-cd-cn">{currentIssuer.subject || currentIssuer.commonName || '—'}</h2>
               </header>
 
               <section class="vcv-cd-detail-list">

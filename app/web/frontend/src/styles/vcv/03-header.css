@@ -42,7 +42,7 @@
   color: var(--vcv-color-on-accent);
   box-shadow:
     0 1px 2px rgb(16 24 40 / 10%),
-    0 6px 16px -6px var(--vcv-color-primary);
+    0 4px 10px -6px rgb(16 24 40 / 30%);
 }
 
 .vcv-brand-text {

@@ -5,7 +5,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  min-height: 2.75rem;
+  min-height: 2.25rem;
   border-radius: var(--vcv-radius-md);
   border: 1px solid var(--vcv-color-button-border);
   background: var(--vcv-color-button-surface);
@@ -66,9 +66,8 @@
 }
 
 .vcv-button-icon {
-  width: 2rem;
-  height: 2rem;
-  min-height: 0;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
   border-radius: var(--vcv-radius-md);
   background: var(--vcv-color-button-surface);
@@ -111,7 +110,6 @@
   background: var(--vcv-color-bg);
   border-color: var(--vcv-color-border-strong);
   box-shadow: var(--vcv-shadow-button-hover);
-  transform: translateY(-1px);
 }
 
 .vcv-button-primary {

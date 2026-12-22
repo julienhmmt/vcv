@@ -147,6 +147,19 @@
   .vcv-overview-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .vcv-stat {
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+  }
+
+  .vcv-stat-count {
+    font-size: 1.125rem;
+  }
+
+  .vcv-stat-label {
+    font-size: 0.75rem;
+  }
 }
 
 .vcv-stat:focus-visible {
@@ -157,7 +170,7 @@
 .vcv-clear-filter {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--vcv-color-danger);
+  color: var(--vcv-status-critical-text);
   border-color: var(--vcv-color-danger-border);
   background: var(--vcv-color-danger-surface);
   padding: 0.25rem 0.75rem;
@@ -270,11 +283,11 @@
 }
 
 .vcv-expiry-bucket-critical .vcv-expiry-bucket-count {
-  color: var(--vcv-color-danger);
+  color: var(--vcv-status-critical-text);
 }
 
 .vcv-expiry-bucket-warning .vcv-expiry-bucket-count {
-  color: var(--vcv-color-warning-strong);
+  color: var(--vcv-status-warning-text);
 }
 
 @media (900px >= width) {
@@ -360,7 +373,7 @@
 
 .vcv-status-indicator.vcv-status-state-error {
   border-color: var(--vcv-color-danger);
-  color: var(--vcv-color-danger);
+  color: var(--vcv-status-critical-text);
   background: var(--vcv-color-danger-surface);
 }
 
