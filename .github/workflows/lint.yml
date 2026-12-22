@@ -30,6 +30,8 @@ jobs:
         uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
           DEFAULT_BRANCH: main
+          # Vendored third-party skill
+          FILTER_REGEX_EXCLUDE: .*/\.claude/skills/impeccable/.*
           # To report GitHub Actions status checks
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VALIDATE_ALL_CODEBASE: false
