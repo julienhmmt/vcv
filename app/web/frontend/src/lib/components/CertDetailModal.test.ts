@@ -180,6 +180,16 @@ describe('CertDetailModal', () => {
     expect(screen.getByText('Issuer B')).toBeInTheDocument()
   })
 
+  it('clears the previous details while another certificate loads', async () => {
+    getCertificateDetails.mockResolvedValueOnce(detailed()).mockReturnValueOnce(new Promise(() => {}))
+    const { rerender } = render(CertDetailModal, { props: { cert, open: true, onOpenChange: vi.fn() } })
+    await screen.findByText('Example Intermediate CA')
+
+    await rerender({ cert: { ...cert, id: 'vault1|pki-int:cc', commonName: 'other.example.com' }, open: true, onOpenChange: vi.fn() })
+
+    expect(screen.queryByText('Example Intermediate CA')).toBeNull()
+  })
+
   it('ignores a stale details error after a successful newer load', async () => {
     const certB: Certificate = {
       ...cert,

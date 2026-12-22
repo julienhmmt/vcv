@@ -158,7 +158,7 @@
   }
   const counts = $derived(currentCounts())
   const hasActiveFilters = $derived(
-    !!search || statusFilters.length > 0 || certTypeFilter !== 'all' || mountFilter !== null || !!issuerFilter || !!keyAlgorithmFilter || keySizeFilter !== null,
+    !!search || statusFilters.length > 0 || certTypeFilter !== 'all' || mountFilter !== null || minDays !== null || maxDays !== null || !!issuerFilter || !!keyAlgorithmFilter || keySizeFilter !== null,
   )
 
   // Configured mounts come from /api/config so the selector lists every mount even
@@ -186,6 +186,11 @@
   const noMountsConfigured = $derived(status.status !== null && !noVaultsConfigured && allMounts.length === 0)
 
   let urlHydrated = $state(false)
+
+  // A dismissal covers one outage: once a load succeeds, the same message may show again.
+  $effect(() => {
+    if (!certs.error) dismissedFetchError = null
+  })
 
   /** True only when the tab is visible; used to skip background polls. */
   function tabVisible(): boolean {
@@ -552,7 +557,8 @@
       commandOpen = !commandOpen
       return
     }
-    if (event.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+    const dialogOpen = certModalOpen || mountModalOpen || commandOpen || viewsOpen
+    if (event.key === '/' && !dialogOpen && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
       event.preventDefault()
       const el = document.getElementById('vcv-search') as HTMLInputElement | null
       el?.focus()
