@@ -25,26 +25,26 @@
   }
 </script>
 
-<div class="admin-login-root">
-  <div class="admin-login-brand">
-    <span class="vcv-brand-mark admin-login-mark" aria-hidden="true">
-      <ShieldCheck class="h-6 w-6" />
-    </span>
-    <div class="admin-login-wordmark">VCV Admin</div>
-    <div class="admin-login-path">/admin</div>
-  </div>
-
+<main class="admin-login-root">
   <div class="admin-login-card">
+    <div class="admin-login-brand">
+      <span class="vcv-brand-mark" aria-hidden="true">
+        <ShieldCheck class="h-5 w-5" />
+      </span>
+      <h1 class="admin-login-title">{i18n.t('adminTitle', 'VaultCertsViewer Admin')}</h1>
+    </div>
+
     <form class="admin-login-form" onsubmit={submit} autocomplete="on">
       <div class="admin-login-field">
         <Label for="username" class="admin-login-label">{i18n.t('adminUsername', 'Username')}</Label>
         <Input
           id="username"
           type="text"
+          autocapitalize="off"
+          spellcheck={false}
           bind:value={username}
           required
           autocomplete="username"
-          class="admin-login-input"
         />
       </div>
 
@@ -56,7 +56,6 @@
           bind:value={password}
           required
           autocomplete="current-password"
-          class="admin-login-input"
         />
       </div>
 
@@ -64,14 +63,14 @@
         <p class="admin-login-error" role="alert">{error}</p>
       {/if}
 
-      <Button type="submit" class="admin-login-submit" disabled={loading}>
+      <Button type="submit" size="lg" class="admin-login-submit" disabled={loading}>
         {loading ? i18n.t('adminSigningIn', 'Signing in…') : i18n.t('adminLogin', 'Sign In')}
       </Button>
 
-      <a href="/" class="admin-login-back">{i18n.t('adminBackToVCV', 'Back to VCV')}</a>
     </form>
   </div>
-</div>
+  <a href="/" class="admin-login-back">{i18n.t('adminBackToVCV', 'Back to VCV')}</a>
+</main>
 
 <style>
   .admin-login-root {
@@ -79,47 +78,35 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1.25rem;
     min-height: 100svh;
     padding: 2rem 1rem;
     background: var(--vcv-color-bg);
   }
 
-  .admin-login-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 2.5rem;
-  }
-
-  .admin-login-mark {
-    width: 3.25rem;
-    height: 3.25rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .admin-login-wordmark {
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--vcv-color-text-strong);
-  }
-
-  .admin-login-path {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-    color: var(--vcv-color-muted);
-    letter-spacing: 0.04em;
-  }
-
   .admin-login-card {
     width: 100%;
-    max-width: 22rem;
-    padding: 1.75rem;
-    background: var(--vcv-color-surface);
+    max-width: 24rem;
+    padding: 2rem;
     border: 1px solid var(--vcv-color-border);
     border-radius: var(--vcv-radius-lg);
+    background: var(--vcv-color-surface);
     box-shadow: var(--vcv-shadow-card);
+  }
+
+  .admin-login-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .admin-login-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--vcv-color-text-strong);
   }
 
   .admin-login-form {
@@ -135,45 +122,48 @@
   }
 
   :global(.admin-login-label) {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--vcv-color-muted);
+    color: var(--vcv-color-text);
   }
 
-  :global(.admin-login-input) {
-    background: var(--vcv-color-surface);
-    border-color: var(--vcv-color-border-strong);
-    font-size: 0.875rem;
+  .admin-login-root :global([data-slot='input']) {
+    height: 2.25rem;
   }
 
   .admin-login-error {
-    font-size: 0.8rem;
-    color: var(--vcv-color-danger);
+    margin: 0;
     padding: 0.5rem 0.75rem;
-    background: var(--vcv-color-danger-surface);
     border: 1px solid var(--vcv-color-danger-border);
     border-radius: var(--vcv-radius-md);
-    margin: 0;
+    background: var(--vcv-color-danger-surface-soft);
+    font-size: 0.8125rem;
+    color: var(--vcv-color-danger-text);
   }
 
   :global(.admin-login-submit) {
     width: 100%;
-    margin-top: 0.25rem;
+    margin-top: 0.5rem;
   }
 
   .admin-login-back {
-    display: block;
-    text-align: center;
-    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--vcv-radius-sm);
+    font-size: 0.8125rem;
     color: var(--vcv-color-muted);
     text-decoration: none;
-    margin-top: 0.5rem;
-    transition: color 0.12s;
   }
 
   .admin-login-back:hover {
     color: var(--vcv-color-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .admin-login-root :global([data-slot='input']),
+    .admin-login-root :global([data-slot='button']) {
+      height: 2.75rem;
+    }
   }
 </style>

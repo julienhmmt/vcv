@@ -1,30 +1,39 @@
 <script lang="ts">
-  import Server from '@lucide/svelte/icons/server'
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
-  import { untrack } from 'svelte'
+  import CircleAlert from '@lucide/svelte/icons/circle-alert'
+  import CircleCheck from '@lucide/svelte/icons/circle-check'
+  import CircleDashed from '@lucide/svelte/icons/circle-dashed'
+  import CircleSlash from '@lucide/svelte/icons/circle-slash'
+  import Trash from '@lucide/svelte/icons/trash-2'
+  import { untrack, type Component } from 'svelte'
   import { getI18n } from '$lib/stores/i18n.svelte'
+  import { Button } from '$lib/components/ui/button'
   import { Input } from '$lib/components/ui/input'
   import { Label } from '$lib/components/ui/label'
+  import ListInput from './ListInput.svelte'
   import ToggleSwitch from './ToggleSwitch.svelte'
   import type { AdminVaultStatus, VaultInstance } from '$lib/types'
   import type { VaultIssues } from '$lib/utils/admin-validation'
 
   interface Props {
     vault: VaultInstance
+    /** The same vault as last saved; absent for one that was just added. */
+    saved?: VaultInstance
     status?: AdminVaultStatus
     issues?: VaultIssues
     onChange: (next: VaultInstance) => void
     onRemove: () => void
   }
 
-  const { vault, status, issues, onChange, onRemove }: Props = $props()
+  const { vault, saved, status, issues, onChange, onRemove }: Props = $props()
   const i18n = getI18n()
   const uid = $props.id()
 
-  let expanded = $state(true)
+  // Stored vaults start as one scannable row; a new one opens because it has fields to fill in.
+  let expanded = $state(untrack(() => vault.original_id === undefined))
   // The real token is never sent to the browser (the backend masks it), so the
   // field starts empty and only forwards a value the admin actually types.
-  let tokenInput = $state('')
+  let tokenInput = $state(untrack(() => vault.token ?? ''))
 
   // After a save the server returns a masked (empty) token; reset the input
   // so the password field doesn't show stale typed text.
@@ -32,44 +41,22 @@
     if (!vault.token) tokenInput = ''
   })
 
-  // The connection settings as loaded; changing any of them needs the token entered again.
-  const loaded = untrack(() => ({
-    address: vault.address.trim(),
-    tlsInsecure: vault.tls_insecure,
-    tlsServerName: (vault.tls_server_name ?? '').trim(),
-    tlsCACert: (vault.tls_ca_cert ?? '').trim(),
-    tlsCACertBase64: (vault.tls_ca_cert_base64 ?? '').trim(),
-    tlsCAPath: (vault.tls_ca_path ?? '').trim(),
-  }))
-  const connectionChanged = $derived(
-    vault.address.trim() !== loaded.address ||
-      Boolean(vault.tls_insecure) !== Boolean(loaded.tlsInsecure) ||
-      (vault.tls_server_name ?? '').trim() !== loaded.tlsServerName ||
-      (vault.tls_ca_cert ?? '').trim() !== loaded.tlsCACert ||
-      (vault.tls_ca_cert_base64 ?? '').trim() !== loaded.tlsCACertBase64 ||
-      (vault.tls_ca_path ?? '').trim() !== loaded.tlsCAPath,
-  )
-
-  function toggleExpanded(): void {
-    expanded = !expanded
-  }
-
-  function onToggleClick(event: MouseEvent): void {
-    event.stopPropagation()
-    toggleExpanded()
-  }
-
-  const mountsText = $derived((vault.pki_mounts ?? []).join(', '))
+  const CONNECTION_FIELDS = ['address', 'tls_server_name', 'tls_ca_cert', 'tls_ca_cert_base64', 'tls_ca_path'] as const
+  // Changing any connection setting needs the token entered again.
+  const connectionChanged = $derived.by(() => {
+    if (!saved) return false
+    const before = saved
+    return (
+      Boolean(vault.tls_insecure) !== Boolean(before.tls_insecure) ||
+      CONNECTION_FIELDS.some((field) => (vault[field] ?? '').trim() !== (before[field] ?? '').trim())
+    )
+  })
 
   function update<K extends keyof VaultInstance>(field: K, value: VaultInstance[K]): void {
     onChange({ ...vault, [field]: value })
   }
 
-  function updateMounts(value: string): void {
-    const mounts = value
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean)
+  function updateMounts(mounts: string[]): void {
     onChange({
       ...vault,
       pki_mounts: mounts,
@@ -81,11 +68,11 @@
 
   type StatusKind = 'connected' | 'disconnected' | 'disabled' | 'unknown'
 
-  function statusKind(): StatusKind {
-    if (!status) return 'unknown'
-    if (!status.enabled) return 'disabled'
+  const kind = $derived.by((): StatusKind => {
+    if (!enabled) return 'disabled'
+    if (!status?.enabled) return 'unknown'
     return status.connected ? 'connected' : 'disconnected'
-  }
+  })
 
   const statusLabels = $derived<Record<StatusKind, string>>({
     connected: i18n.t('adminVaultConnected', 'Connected'),
@@ -94,86 +81,58 @@
     unknown: i18n.t('adminVaultUnknown', 'Unknown'),
   })
 
-  // Reuses the same badge classes CertStatusBadge applies to cert rows, so a
-  // vault's connection state reads with the exact same color language.
-  const statusBadgeClasses: Record<StatusKind, string> = {
-    connected: 'vcv-badge-valid',
-    disconnected: 'vcv-badge-critical',
-    disabled: 'vcv-badge-revoked',
-    unknown: 'vcv-badge-revoked',
+  const statusIcons: Record<StatusKind, Component> = {
+    connected: CircleCheck,
+    disconnected: CircleAlert,
+    disabled: CircleSlash,
+    unknown: CircleDashed,
   }
 
-  const kind = $derived(statusKind())
-  const vaultLabel = $derived(vault.display_name || vault.id || i18n.t('adminVaultNew', 'new vault'))
-
+  const StatusIcon = $derived(statusIcons[kind])
+  const vaultLabel = $derived(vault.display_name || vault.id || i18n.t('adminVaultNew', 'New vault'))
+  const mounts = $derived(vault.pki_mounts ?? [])
 </script>
 
-<div class="ve-card" class:ve-card--collapsed={!expanded}>
-  <!-- Summary row (always visible) -->
-  <!-- Mouse convenience only: the toggle button below is the keyboard/AT control. -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="ve-summary" onclick={toggleExpanded}>
-    <Server class="h-4 w-4 ve-summary-icon" aria-hidden="true" />
-    <div class="ve-summary-info">
-      <span class="ve-summary-id">{vaultLabel}</span>
-      {#if vault.address}
-        <span class="ve-summary-addr">{vault.address}</span>
-      {/if}
-    </div>
-    <span class="vcv-badge {statusBadgeClasses[kind]} ve-status-badge">
-      <span class="ve-status-dot ve-status-dot--{kind}" aria-hidden="true"></span>
-      {statusLabels[kind]}
-    </span>
+<div class="ve-item">
+  <div class="ve-summary">
     <button
       type="button"
-      class="ve-toggle-btn"
+      class="ve-summary-main"
       aria-expanded={expanded}
       aria-controls="ve-body-{uid}"
-      onclick={onToggleClick}
-      aria-label={expanded ? i18n.t('adminVaultCollapse', 'Collapse') : i18n.t('adminVaultExpand', 'Expand')}
+      onclick={() => (expanded = !expanded)}
     >
-      <ChevronDown class="ve-toggle-icon {expanded ? 've-toggle-icon--open' : ''}" aria-hidden="true" />
+      <ChevronDown class="ve-chevron {expanded ? 've-chevron--open' : ''}" aria-hidden="true" />
+      <span class="ve-summary-info">
+        <span class="ve-summary-id">{vaultLabel}</span>
+        {#if vault.address}<span class="ve-summary-addr">{vault.address}</span>{/if}
+      </span>
+      {#if mounts.length > 0}
+        <span class="ve-summary-mounts" title={mounts.join(', ')}>{mounts.join(', ')}</span>
+      {/if}
     </button>
+    <span class="ve-status ve-status--{kind}">
+      <StatusIcon class="h-4 w-4" aria-hidden="true" />
+      {statusLabels[kind]}
+    </span>
+    <ToggleSwitch
+      name="ve-enabled-{uid}"
+      label="{i18n.t('adminVaultEnabled', 'Enabled')}: {vaultLabel}"
+      checked={enabled}
+      onCheckedChange={(checked) => update('enabled', checked)}
+    />
   </div>
 
-  <!-- Expanded content -->
+  {#if issues && !expanded}
+    <p class="adm-error ve-collapsed-error">
+      {i18n.t('adminFixErrors', 'Fix {count} highlighted fields to save.', { count: String(Object.keys(issues).length) })}
+    </p>
+  {/if}
+
   {#if expanded}
     <div class="ve-body" id="ve-body-{uid}">
-      <!-- Row: enabled toggle + remove -->
-      <div class="ve-control-row">
-        <label class="ve-enabled-toggle">
-          <ToggleSwitch
-            name="ve-enabled-{uid}"
-            checked={enabled}
-            onCheckedChange={(checked) => update('enabled', checked)}
-          />
-          <span>{i18n.t('adminVaultEnabled', 'Enabled')}</span>
-        </label>
-        <button type="button" class="ve-remove-btn" aria-label="{i18n.t('adminVaultRemove', 'Remove vault')}: {vaultLabel}" onclick={onRemove}>
-          {i18n.t('adminVaultRemove', 'Remove vault')}
-        </button>
-      </div>
-
-      <!-- Identity fields -->
-      <div class="ve-grid ve-grid--2">
-        <div class="ve-field">
-          <Label class="adm-label" for="ve-id-{uid}">{i18n.t('adminVaultID', 'ID')}</Label>
-          <Input
-            id="ve-id-{uid}"
-            type="text"
-            value={vault.id}
-            aria-invalid={Boolean(issues?.id)}
-            oninput={(event) => update('id', (event.target as HTMLInputElement).value)}
-          />
-          {#if issues?.id}
-            <p class="ve-hint ve-hint--error" role="alert">
-              {issues.id === 'idDuplicate'
-                ? i18n.t('adminErrVaultIDDuplicate', 'Another vault already uses this ID.')
-                : i18n.t('adminErrVaultIDRequired', 'ID is required.')}
-            </p>
-          {/if}
-        </div>
-        <div class="ve-field">
+      <div class="ve-grid">
+        <div class="adm-field">
           <Label class="adm-label" for="ve-name-{uid}">{i18n.t('adminVaultDisplayName', 'Display name')}</Label>
           <Input
             id="ve-name-{uid}"
@@ -182,107 +141,132 @@
             oninput={(event) => update('display_name', (event.target as HTMLInputElement).value)}
           />
         </div>
-        <div class="ve-field ve-field--full">
+        <div class="adm-field">
+          <Label class="adm-label" for="ve-id-{uid}">{i18n.t('adminVaultID', 'ID')}</Label>
+          <Input
+            id="ve-id-{uid}"
+            type="text"
+            autocapitalize="off"
+            spellcheck={false}
+            value={vault.id}
+            aria-invalid={Boolean(issues?.id)}
+            aria-describedby={issues?.id ? `ve-id-error-${uid}` : undefined}
+            oninput={(event) => update('id', (event.target as HTMLInputElement).value)}
+          />
+          {#if issues?.id}
+            <p id="ve-id-error-{uid}" class="adm-error" role="alert">
+              {issues.id === 'idDuplicate'
+                ? i18n.t('adminErrVaultIDDuplicate', 'Another vault already uses this ID.')
+                : i18n.t('adminErrVaultIDRequired', 'ID is required.')}
+            </p>
+          {/if}
+        </div>
+
+        <div class="adm-field">
           <Label class="adm-label" for="ve-addr-{uid}">{i18n.t('adminVaultAddress', 'Address')}</Label>
           <Input
             id="ve-addr-{uid}"
             type="text"
+            inputmode="url"
+            autocapitalize="off"
+            spellcheck={false}
             value={vault.address}
             aria-invalid={Boolean(issues?.address)}
+            aria-describedby={issues?.address ? `ve-addr-error-${uid}` : undefined}
             placeholder="https://vault.example.com"
             oninput={(event) => update('address', (event.target as HTMLInputElement).value)}
           />
           {#if issues?.address}
-            <p class="ve-hint ve-hint--error" role="alert">{i18n.t('adminErrVaultAddress', 'Enter a full http(s) address.')}</p>
+            <p id="ve-addr-error-{uid}" class="adm-error" role="alert">{i18n.t('adminErrVaultAddress', 'Enter a full http(s) address.')}</p>
           {/if}
+        </div>
+        <div class="adm-field">
+          <Label class="adm-label" for="ve-token-{uid}">{i18n.t('adminVaultToken', 'Token')}</Label>
+          <Input
+            id="ve-token-{uid}"
+            type="password"
+            autocomplete="new-password"
+            value={tokenInput}
+            aria-invalid={Boolean(issues?.token)}
+            aria-describedby="ve-token-hint-{uid}"
+            oninput={(event) => {
+              tokenInput = (event.target as HTMLInputElement).value
+              update('token', tokenInput)
+            }}
+          />
+          {#if issues?.token}
+            <p id="ve-token-hint-{uid}" class="adm-error" role="alert">{i18n.t('adminErrVaultTokenRequired', 'A token is required for a new vault.')}</p>
+          {:else if connectionChanged && !tokenInput}
+            <p id="ve-token-hint-{uid}" class="adm-hint adm-hint--warn" role="status">{i18n.t('adminTokenRequiredOnAddressChange', 'Enter the token again when you change the address or TLS settings.')}</p>
+          {:else if saved}
+            <p id="ve-token-hint-{uid}" class="adm-hint">{i18n.t('adminVaultTokenHint', 'Leave blank to keep the stored token.')}</p>
+          {/if}
+        </div>
+
+        <div class="adm-field ve-full">
+          <Label class="adm-label" for="ve-mounts-{uid}">{i18n.t('adminVaultPKIMounts', 'PKI mounts')}</Label>
+          <ListInput
+            id="ve-mounts-{uid}"
+            values={mounts}
+            placeholder="pki, pki_int"
+            aria-describedby="ve-mounts-hint-{uid}"
+            onChange={updateMounts}
+          />
+          <p id="ve-mounts-hint-{uid}" class="adm-hint">{i18n.t('adminVaultPKIMountsHint', 'Comma-separated. First mount is the default.')}</p>
         </div>
       </div>
 
-      <!-- Token -->
-      <div class="ve-field">
-        <Label class="adm-label" for="ve-token-{uid}">{i18n.t('adminVaultToken', 'Token')}</Label>
-        <Input
-          id="ve-token-{uid}"
-          class="font-mono text-xs"
-          type="password"
-          autocomplete="new-password"
-          value={tokenInput}
-          aria-invalid={Boolean(issues?.token)}
-          oninput={(event) => {
-            tokenInput = (event.target as HTMLInputElement).value
-            update('token', tokenInput)
-          }}
-        />
-        {#if issues?.token}
-          <p class="ve-hint ve-hint--error" role="alert">{i18n.t('adminErrVaultTokenRequired', 'A token is required for a new vault.')}</p>
-        {:else}
-          <p class="ve-hint">{i18n.t('adminVaultTokenHint', 'Leave blank to keep the existing token.')}</p>
-        {/if}
-        {#if connectionChanged && !tokenInput}
-          <p class="ve-hint ve-hint--warn">{i18n.t('adminTokenRequiredOnAddressChange', 'Enter the token again when you change the address or TLS settings')}</p>
-        {/if}
-      </div>
-
-      <!-- PKI Mounts -->
-      <div class="ve-field">
-        <Label class="adm-label" for="ve-mounts-{uid}">{i18n.t('adminVaultPKIMounts', 'PKI mounts')}</Label>
-        <Input
-          id="ve-mounts-{uid}"
-          type="text"
-          value={mountsText}
-          placeholder="pki, pki_int"
-          oninput={(event) => updateMounts((event.target as HTMLInputElement).value)}
-        />
-        <p class="ve-hint">{i18n.t('adminVaultPKIMountsHint', 'Comma-separated. First mount is the default.')}</p>
-      </div>
-
-      <!-- TLS section -->
-      <details class="ve-tls-details">
+      <details class="ve-tls">
         <summary class="ve-tls-summary">
+          <ChevronDown class="ve-chevron" aria-hidden="true" />
           {i18n.t('adminVaultTLSOptions', 'TLS options')}
-          <ChevronDown class="ve-tls-chevron" aria-hidden="true" />
         </summary>
         <div class="ve-tls-body">
-          <div class="ve-field">
-            <Label class="adm-label" for="ve-tls-ca-b64-{uid}">{i18n.t('adminVaultTLSCABase64', 'CA cert (base64)')}</Label>
-            <Input
-              id="ve-tls-ca-b64-{uid}"
-              class="font-mono text-xs"
-              type="text"
-              value={vault.tls_ca_cert_base64 ?? ''}
-              oninput={(event) => update('tls_ca_cert_base64', (event.target as HTMLInputElement).value)}
-            />
-          </div>
-          <div class="ve-grid ve-grid--2">
-            <div class="ve-field">
+          <p class="adm-hint">{i18n.t('adminVaultTLSTip', 'Provide the CA as base64 or as a file or directory path. Base64 takes precedence.')}</p>
+          <div class="ve-grid">
+            <div class="adm-field ve-full">
+              <Label class="adm-label" for="ve-tls-ca-b64-{uid}">{i18n.t('adminVaultTLSCABase64', 'CA cert (base64)')}</Label>
+              <Input
+                id="ve-tls-ca-b64-{uid}"
+                class="font-mono"
+                type="text"
+                spellcheck={false}
+                value={vault.tls_ca_cert_base64 ?? ''}
+                oninput={(event) => update('tls_ca_cert_base64', (event.target as HTMLInputElement).value)}
+              />
+            </div>
+            <div class="adm-field">
               <Label class="adm-label" for="ve-tls-ca-{uid}">{i18n.t('adminVaultTLSCAFile', 'CA cert file path')}</Label>
               <Input
                 id="ve-tls-ca-{uid}"
                 type="text"
+                spellcheck={false}
                 value={vault.tls_ca_cert ?? ''}
                 oninput={(event) => update('tls_ca_cert', (event.target as HTMLInputElement).value)}
               />
             </div>
-            <div class="ve-field">
+            <div class="adm-field">
               <Label class="adm-label" for="ve-tls-capath-{uid}">{i18n.t('adminVaultTLSCAPath', 'CA directory path')}</Label>
               <Input
                 id="ve-tls-capath-{uid}"
                 type="text"
+                spellcheck={false}
                 value={vault.tls_ca_path ?? ''}
                 oninput={(event) => update('tls_ca_path', (event.target as HTMLInputElement).value)}
               />
             </div>
+            <div class="adm-field">
+              <Label class="adm-label" for="ve-tls-sni-{uid}">{i18n.t('adminVaultTLSServerName', 'SNI server name')}</Label>
+              <Input
+                id="ve-tls-sni-{uid}"
+                type="text"
+                spellcheck={false}
+                value={vault.tls_server_name ?? ''}
+                oninput={(event) => update('tls_server_name', (event.target as HTMLInputElement).value)}
+              />
+            </div>
           </div>
-          <div class="ve-field">
-            <Label class="adm-label" for="ve-tls-sni-{uid}">{i18n.t('adminVaultTLSServerName', 'SNI server name')}</Label>
-            <Input
-              id="ve-tls-sni-{uid}"
-              type="text"
-              value={vault.tls_server_name ?? ''}
-              oninput={(event) => update('tls_server_name', (event.target as HTMLInputElement).value)}
-            />
-          </div>
-          <label class="ve-enabled-toggle">
+          <label class="ve-insecure">
             <ToggleSwitch
               name="ve-tls-insecure-{uid}"
               checked={vault.tls_insecure ?? false}
@@ -291,220 +275,162 @@
             <span>{i18n.t('adminVaultTLSInsecure', 'Skip TLS verification')}</span>
           </label>
           {#if vault.tls_insecure}
-            <p class="ve-hint ve-hint--warn" role="status">{i18n.t('adminVaultTLSTip', 'Do not disable TLS verification in production.')}</p>
+            <p class="adm-hint adm-hint--warn" role="status">{i18n.t('adminVaultTLSInsecureWarn', 'The vault certificate is not checked. Use this in development only.')}</p>
           {/if}
         </div>
       </details>
+
+      <div class="ve-footer">
+        <Button type="button" variant="destructive" size="sm" aria-label="{i18n.t('adminVaultRemove', 'Remove vault')}: {vaultLabel}" onclick={onRemove}>
+          <Trash aria-hidden="true" />
+          {i18n.t('adminVaultRemove', 'Remove vault')}
+        </Button>
+      </div>
     </div>
   {/if}
 </div>
 
 <style>
-  .ve-card {
-    border: 1px solid var(--vcv-color-border);
-    border-radius: var(--vcv-radius-md);
-    background: var(--vcv-color-surface);
-    overflow: hidden;
+  .ve-item + :global(.ve-item) {
+    border-top: 1px solid var(--vcv-color-border);
   }
 
-  /* Summary row */
   .ve-summary {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    cursor: pointer;
-    user-select: none;
-    transition: background 0.1s;
+    gap: 1rem;
+    padding-right: 1.25rem;
+    transition: background-color 0.15s ease-out;
   }
 
   .ve-summary:hover {
-    background: var(--vcv-color-bg-hover);
+    background: var(--vcv-color-surface-muted);
   }
 
-  .ve-summary-info {
+  .ve-summary-main {
+    display: flex;
     flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .ve-summary-id {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--vcv-color-text-strong);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .ve-summary-addr {
-    font-size: 0.75rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: var(--vcv-color-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Server icon */
-  .ve-summary :global(.ve-summary-icon) {
-    color: var(--vcv-color-muted);
-    flex-shrink: 0;
-  }
-
-  /* Status dot (nested inside the badge) */
-  .ve-status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .ve-status-dot--connected { background: var(--vcv-status-valid-text); }
-  .ve-status-dot--disconnected { background: var(--vcv-status-critical-text); }
-  .ve-status-dot--disabled { background: var(--vcv-status-revoked-text); }
-  .ve-status-dot--unknown { background: var(--vcv-color-muted); }
-
-  /* Status badge: color comes from the shared .vcv-badge-{tone} classes */
-  .ve-status-badge {
-    flex-shrink: 0;
-  }
-
-  /* Toggle button */
-  .ve-toggle-btn {
-    background: none;
-    border: none;
-    padding: 0.25rem;
-    cursor: pointer;
-    color: var(--vcv-color-muted);
-    display: flex;
     align-items: center;
-    border-radius: var(--vcv-radius-sm);
-    transition: color 0.1s, background 0.1s;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.875rem 0 0.875rem 1.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 
-  .ve-toggle-btn:hover {
-    color: var(--vcv-color-text);
-    background: var(--vcv-color-bg-hover);
+  .ve-summary-main:focus-visible {
+    outline-offset: -2px;
   }
 
-  .ve-toggle-btn :global(.ve-toggle-icon) {
-    width: 16px;
-    height: 16px;
+  .ve-item :global(.ve-chevron) {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--vcv-color-muted);
+    transform: rotate(-90deg);
     transition: transform 0.18s ease-out;
   }
 
-  .ve-toggle-btn :global(.ve-toggle-icon--open) {
-    transform: rotate(180deg);
+  .ve-item :global(.ve-chevron--open),
+  .ve-tls[open] > .ve-tls-summary :global(.ve-chevron) {
+    transform: none;
   }
 
-  /* Body */
+  .ve-summary-info {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ve-summary-id {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--vcv-color-text-strong);
+  }
+
+  .ve-summary-id,
+  .ve-summary-addr,
+  .ve-summary-mounts {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ve-summary-addr,
+  .ve-summary-mounts {
+    font-size: 0.8125rem;
+    color: var(--vcv-color-muted);
+  }
+
+  .ve-summary-mounts {
+    flex: 0 0 14rem;
+  }
+
+  /* Healthy stays quiet; only a broken connection gets a filled badge. */
+  .ve-status {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.375rem;
+    min-width: 7.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--vcv-color-muted);
+  }
+
+  .ve-status--connected :global(svg) {
+    color: var(--vcv-status-valid-text);
+  }
+
+  .ve-status--disconnected {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--vcv-color-danger-border);
+    border-radius: var(--vcv-radius-md);
+    background: var(--vcv-color-danger-surface-soft);
+    color: var(--vcv-color-danger-text);
+  }
+
+  .ve-collapsed-error {
+    padding: 0 1.25rem 0.75rem 3rem;
+  }
+
   .ve-body {
-    padding: 1rem;
-    border-top: 1px solid var(--vcv-color-border);
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.25rem;
+    padding: 0.5rem 1.25rem 1.25rem 3rem;
   }
 
-  /* Control row */
-  .ve-control-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .ve-enabled-toggle {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.8125rem;
-    color: var(--vcv-color-text);
-    cursor: pointer;
-  }
-
-  .ve-enabled-toggle :global(.tgl-switch) {
-    flex-shrink: 0;
-  }
-
-  .ve-remove-btn {
-    font-size: 0.75rem;
-    color: var(--vcv-color-danger);
-    background: none;
-    border: 1px solid transparent;
-    cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border-radius: var(--vcv-radius-sm);
-    transition: background 0.1s, border-color 0.1s;
-  }
-
-  .ve-remove-btn:hover {
-    background: var(--vcv-color-danger-surface);
-    border-color: var(--vcv-color-danger-border);
-  }
-
-  /* Grid */
   .ve-grid {
     display: grid;
-    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+    align-items: start;
   }
 
-  .ve-grid--2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 540px) {
-    .ve-grid--2 {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Field */
-  .ve-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-
-  .ve-field--full {
+  .ve-full {
     grid-column: 1 / -1;
   }
 
-  .ve-hint {
-    font-size: 0.75rem;
-    color: var(--vcv-color-muted);
-    margin: 0;
-  }
-
-  .ve-hint--error {
-    color: var(--vcv-status-critical-text);
-    font-weight: 500;
-  }
-
-  .ve-hint--warn {
-    color: var(--vcv-status-warning-text);
-    font-weight: 500;
-  }
-
-  /* TLS details */
-  .ve-tls-details {
-    border: 1px solid var(--vcv-color-border);
-    border-radius: var(--vcv-radius-sm);
-  }
-
   .ve-tls-summary {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.75rem;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    margin-left: -0.25rem;
+    padding-right: 0.5rem;
+    border-radius: var(--vcv-radius-sm);
+    font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--vcv-color-muted);
-    cursor: pointer;
+    color: var(--vcv-color-text);
     list-style: none;
-    user-select: none;
+    cursor: pointer;
   }
 
   .ve-tls-summary::-webkit-details-marker {
@@ -512,25 +438,65 @@
   }
 
   .ve-tls-summary:hover {
-    color: var(--vcv-color-text);
-  }
-
-  .ve-tls-summary :global(.ve-tls-chevron) {
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
-    transition: transform 0.18s ease-out;
-  }
-
-  .ve-tls-details[open] .ve-tls-summary :global(.ve-tls-chevron) {
-    transform: rotate(180deg);
+    color: var(--vcv-color-text-strong);
   }
 
   .ve-tls-body {
-    padding: 0.75rem;
-    border-top: 1px solid var(--vcv-color-border);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 1rem;
+    padding-top: 0.75rem;
+  }
+
+  .ve-insecure {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--vcv-color-text);
+    cursor: pointer;
+  }
+
+  .ve-footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (width <= 900px) {
+    .ve-summary-mounts {
+      display: none;
+    }
+  }
+
+  @media (width <= 640px) {
+    .ve-summary {
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      padding: 0 1rem 0.75rem 2.75rem;
+    }
+
+    .ve-summary-main {
+      flex-basis: 100%;
+      margin-left: -1.75rem;
+      padding: 0.75rem 0 0.5rem;
+    }
+
+    .ve-status {
+      min-width: 0;
+      margin-right: auto;
+    }
+
+    .ve-body {
+      padding: 0.5rem 1rem 1rem;
+    }
+
+    .ve-collapsed-error {
+      padding: 0 1rem 0.75rem 2.75rem;
+    }
+
+    .ve-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

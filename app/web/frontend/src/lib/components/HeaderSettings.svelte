@@ -7,17 +7,18 @@
   import { LANGUAGES } from '$lib/stores/i18n.svelte'
 
   interface Props {
-    autoRefreshSec: number
-    autoRefreshOptions: number[]
-    autoRefreshLabel: (seconds: number) => string
-    onAutoRefreshChange: (seconds: number) => void
+    autoRefreshSec?: number
+    /** Leave empty to hide the auto-refresh row (admin has no inventory to refresh). */
+    autoRefreshOptions?: number[]
+    autoRefreshLabel?: (seconds: number) => string
+    onAutoRefreshChange?: (seconds: number) => void
     dark: boolean
     onToggleTheme: () => void
     lang: string
     onLangChange: (code: string) => void
   }
 
-  const { autoRefreshSec, autoRefreshOptions, autoRefreshLabel, onAutoRefreshChange, dark, onToggleTheme, lang, onLangChange }: Props = $props()
+  const { autoRefreshSec = 0, autoRefreshOptions = [], autoRefreshLabel = String, onAutoRefreshChange, dark, onToggleTheme, lang, onLangChange }: Props = $props()
   const i18n = getI18n()
   const uid = $props.id()
 </script>
@@ -32,19 +33,21 @@
   </Popover.Trigger>
   <Popover.Portal>
     <Popover.Content class="vcv-settings-menu" sideOffset={8} align="end">
-      <div class="vcv-settings-row">
-        <label class="vcv-settings-label" for="vcv-auto-refresh-{uid}">{i18n.t('autoRefreshLabel', 'Auto-refresh')}</label>
-        <select
-          id="vcv-auto-refresh-{uid}"
-          class="vcv-select vcv-settings-select"
-          value={String(autoRefreshSec)}
-          onchange={(event) => onAutoRefreshChange(Number((event.target as HTMLSelectElement).value))}
-        >
-          {#each autoRefreshOptions as seconds (seconds)}
-            <option value={String(seconds)}>{autoRefreshLabel(seconds)}</option>
-          {/each}
-        </select>
-      </div>
+      {#if autoRefreshOptions.length > 0}
+        <div class="vcv-settings-row">
+          <label class="vcv-settings-label" for="vcv-auto-refresh-{uid}">{i18n.t('autoRefreshLabel', 'Auto-refresh')}</label>
+          <select
+            id="vcv-auto-refresh-{uid}"
+            class="vcv-select vcv-settings-select"
+            value={String(autoRefreshSec)}
+            onchange={(event) => onAutoRefreshChange?.(Number((event.target as HTMLSelectElement).value))}
+          >
+            {#each autoRefreshOptions as seconds (seconds)}
+              <option value={String(seconds)}>{autoRefreshLabel(seconds)}</option>
+            {/each}
+          </select>
+        </div>
+      {/if}
       <div class="vcv-settings-row">
         <label class="vcv-settings-label" for="vcv-lang-{uid}">{i18n.t('labelLanguage', 'Language')}</label>
         <select

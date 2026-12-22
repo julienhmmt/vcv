@@ -53,7 +53,7 @@ describe('AdminPanel webhook URL field', () => {
   it('starts empty when the server has no webhook configured', () => {
     render(AdminPanel, { props: baseProps() })
 
-    const input = screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one') as HTMLInputElement
+    const input = screen.getByPlaceholderText('New webhook URL') as HTMLInputElement
     expect(input.value).toBe('')
   })
 
@@ -61,7 +61,7 @@ describe('AdminPanel webhook URL field', () => {
     const onSave = vi.fn()
     render(AdminPanel, { props: { ...baseProps(), onSave } })
 
-    const input = screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one')
+    const input = screen.getByPlaceholderText('New webhook URL')
     await fireEvent.input(input, { target: { value: 'https://hooks.example.com/new' } })
 
     const form = input.closest('form')
@@ -109,12 +109,12 @@ describe('AdminPanel routed webhooks', () => {
     const { container } = render(AdminPanel, { props: baseProps() })
     const section = () => within(notificationsSection(container))
 
-    await fireEvent.click(section().getByRole('button', { name: '+ Add webhook' }))
+    await fireEvent.click(section().getByRole('button', { name: 'Add webhook' }))
     const checkboxes = section().getAllByRole('checkbox') as HTMLInputElement[]
     expect(checkboxes).toHaveLength(2)
     expect(checkboxes.every((c) => c.checked)).toBe(true)
 
-    await fireEvent.click(section().getByRole('button', { name: '+ Add webhook' }))
+    await fireEvent.click(section().getByRole('button', { name: 'Add webhook' }))
     expect(section().getAllByRole('checkbox')).toHaveLength(4)
 
     await fireEvent.click(section().getAllByRole('button', { name: 'Remove' })[0])
@@ -126,13 +126,13 @@ describe('AdminPanel routed webhooks', () => {
     const { container } = render(AdminPanel, { props: { ...baseProps(), onSave } })
     const section = within(notificationsSection(container))
 
-    await fireEvent.click(section.getByRole('button', { name: '+ Add webhook' }))
+    await fireEvent.click(section.getByRole('button', { name: 'Add webhook' }))
     await fireEvent.input(section.getByPlaceholderText('https://hooks.example.com/...'), { target: { value: 'https://hooks.example.com/a' } })
     const checkboxes = section.getAllByRole('checkbox') as HTMLInputElement[]
     // Uncheck warning on the new row: critical-only.
     await fireEvent.click(checkboxes[0])
 
-    const form = section.getByPlaceholderText('Enter a new webhook URL to replace the stored one').closest('form')
+    const form = section.getByPlaceholderText('New webhook URL').closest('form')
     await fireEvent.submit(form as HTMLFormElement)
 
     const saved = onSave.mock.calls[0][0] as SettingsFile
@@ -144,19 +144,24 @@ describe('AdminPanel masked round-trip', () => {
   it('resets the input to empty when new (masked) settings arrive after save', async () => {
     const { rerender } = render(AdminPanel, { props: baseProps() })
 
-    const input = screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one') as HTMLInputElement
+    const input = screen.getByPlaceholderText('New webhook URL') as HTMLInputElement
     await fireEvent.input(input, { target: { value: 'https://hooks.example.com/typed' } })
     expect(input.value).toBe('https://hooks.example.com/typed')
 
     // Server always returns a masked (empty) webhook_url, same as vault tokens.
     await rerender({ ...baseProps(), settings: settings({ notifications: { webhook_url: '' } }) })
 
-    expect((screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one') as HTMLInputElement).value).toBe('')
+    expect((screen.getByPlaceholderText('New webhook URL') as HTMLInputElement).value).toBe('')
   })
 })
 
 function vault(id: string, displayName: string): VaultInstance {
   return { id, original_id: id, display_name: displayName, address: `https://${id}.example`, pki_mounts: ['pki'], pki_mount: 'pki', enabled: true }
+}
+
+/** Stored vaults render collapsed; their fields exist only once opened. */
+async function openVault(name: string): Promise<void> {
+  await fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
 }
 
 describe('AdminPanel unsaved edits survive vault add and remove', () => {
@@ -165,7 +170,7 @@ describe('AdminPanel unsaved edits survive vault add and remove', () => {
     render(AdminPanel, { props: { ...baseProps(), onAddVault } })
 
     await fireEvent.input(screen.getByDisplayValue('30'), { target: { value: '14' } })
-    await fireEvent.click(screen.getByRole('button', { name: '+ Add vault' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add vault' }))
 
     expect(onAddVault).toHaveBeenCalledTimes(1)
     expect(await screen.findByText('Staging')).toBeInTheDocument()
@@ -175,6 +180,7 @@ describe('AdminPanel unsaved edits survive vault add and remove', () => {
   it('Remove drops the vault at once, Undo restores it in place', async () => {
     render(AdminPanel, { props: baseProps({ vaults: [vault('prod', 'Prod'), vault('edge', 'Edge')] }) })
 
+    await openVault('Prod')
     await fireEvent.click(screen.getByRole('button', { name: 'Remove vault: Prod' }))
     expect(screen.queryByText('Prod')).not.toBeInTheDocument()
     expect(screen.getByText('Removed Prod.')).toBeInTheDocument()
@@ -188,10 +194,11 @@ describe('AdminPanel unsaved edits survive vault add and remove', () => {
     const onSave = vi.fn()
     render(AdminPanel, { props: { ...baseProps({ vaults: [vault('prod', 'Prod'), vault('edge', 'Edge')] }), onSave } })
 
+    await openVault('Prod')
     await fireEvent.click(screen.getByRole('button', { name: 'Remove vault: Prod' }))
     expect(screen.getByText('Edge')).toBeInTheDocument()
 
-    const form = screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one').closest('form')
+    const form = screen.getByPlaceholderText('New webhook URL').closest('form')
     await fireEvent.submit(form as HTMLFormElement)
     const saved = onSave.mock.calls[0][0] as SettingsFile
     expect(saved.vaults.map((v) => v.id)).toEqual(['edge'])
@@ -224,7 +231,7 @@ describe('AdminPanel save bar', () => {
     expect(screen.getAllByText('Critical must be lower than warning.').length).toBeGreaterThan(0)
     expect((screen.getByRole('button', { name: 'Save settings' }) as HTMLButtonElement).disabled).toBe(true)
 
-    const form = screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one').closest('form')
+    const form = screen.getByPlaceholderText('New webhook URL').closest('form')
     await fireEvent.submit(form as HTMLFormElement)
     expect(onSave).not.toHaveBeenCalled()
   })
@@ -251,7 +258,7 @@ describe('AdminPanel save bar', () => {
 describe('AdminPanel validation', () => {
   it('flags a malformed webhook URL inline and blocks Save', async () => {
     render(AdminPanel, { props: baseProps() })
-    await fireEvent.input(screen.getByPlaceholderText('Enter a new webhook URL to replace the stored one'), { target: { value: 'not a url' } })
+    await fireEvent.input(screen.getByPlaceholderText('New webhook URL'), { target: { value: 'not a url' } })
     expect(screen.getAllByText('Enter a full http(s) URL.').length).toBeGreaterThan(0)
     expect(screen.getByText('Fix 1 highlighted fields to save.')).toBeInTheDocument()
     expect((screen.getByRole('button', { name: 'Save settings' }) as HTMLButtonElement).disabled).toBe(true)
@@ -260,7 +267,7 @@ describe('AdminPanel validation', () => {
   it('requires a token for a newly added vault', async () => {
     const onAddVault = vi.fn(async () => ({ id: 'new', address: 'https://new.example', enabled: true }))
     render(AdminPanel, { props: { ...baseProps(), onAddVault } })
-    await fireEvent.click(screen.getByRole('button', { name: '+ Add vault' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add vault' }))
     expect(await screen.findByText('A token is required for a new vault.')).toBeInTheDocument()
   })
 
@@ -268,7 +275,7 @@ describe('AdminPanel validation', () => {
     let resolve: (v: VaultInstance) => void = () => {}
     const onAddVault = vi.fn(() => new Promise<VaultInstance>((r) => (resolve = r)))
     render(AdminPanel, { props: { ...baseProps(), onAddVault } })
-    const add = screen.getByRole('button', { name: '+ Add vault' })
+    const add = screen.getByRole('button', { name: 'Add vault' })
     await fireEvent.click(add)
     await fireEvent.click(add)
     expect(onAddVault).toHaveBeenCalledTimes(1)
@@ -281,5 +288,58 @@ describe('AdminPanel validation', () => {
     expect(onEdit).not.toHaveBeenCalled()
     await fireEvent.input(screen.getByDisplayValue('30'), { target: { value: '20' } })
     expect(onEdit).toHaveBeenCalled()
+  })
+})
+
+describe('AdminPanel vault rows', () => {
+  it('keeps the ID field mounted and focused while its value changes', async () => {
+    render(AdminPanel, { props: baseProps({ vaults: [vault('prod', 'Prod')] }) })
+    await openVault('Prod')
+    const id = screen.getByLabelText('ID') as HTMLInputElement
+    id.focus()
+    await fireEvent.input(id, { target: { value: 'prod2' } })
+    expect(screen.getByLabelText('ID')).toBe(id)
+    expect(document.activeElement).toBe(id)
+  })
+
+  it('reports a duplicate ID instead of crashing', async () => {
+    render(AdminPanel, { props: baseProps({ vaults: [vault('prod', 'Prod'), vault('edge', 'Edge')] }) })
+    await openVault('Prod')
+    await fireEvent.input(screen.getByLabelText('ID'), { target: { value: 'edge' } })
+    expect(screen.getByText('Another vault already uses this ID.')).toBeInTheDocument()
+    expect(screen.getByText('Edge')).toBeInTheDocument()
+  })
+
+  it('keeps a trailing comma while typing PKI mounts', async () => {
+    const onSave = vi.fn()
+    render(AdminPanel, { props: { ...baseProps({ vaults: [vault('prod', 'Prod')] }), onSave } })
+    await openVault('Prod')
+    const mounts = screen.getByLabelText('PKI mounts') as HTMLInputElement
+    await fireEvent.input(mounts, { target: { value: 'pki, p' } })
+    await fireEvent.input(mounts, { target: { value: 'pki, ' } })
+    expect(mounts.value).toBe('pki, ')
+    await fireEvent.input(mounts, { target: { value: 'pki, edge' } })
+    await fireEvent.keyDown(window, { key: 's', ctrlKey: true })
+    expect((onSave.mock.calls[0][0] as SettingsFile).vaults[0].pki_mounts).toEqual(['pki', 'edge'])
+  })
+
+  it('asks for the token after an address change, until the new address is saved', async () => {
+    const warning = 'Enter the token again when you change the address or TLS settings.'
+    const props = baseProps({ vaults: [vault('prod', 'Prod')] })
+    const { rerender } = render(AdminPanel, { props })
+    await openVault('Prod')
+    expect(screen.queryByText(warning)).toBeNull()
+    await fireEvent.input(screen.getByLabelText('Address'), { target: { value: 'https://moved.example' } })
+    expect(screen.getByText(warning)).toBeInTheDocument()
+
+    await rerender({ ...props, settings: settings({ vaults: [{ ...vault('prod', 'Prod'), address: 'https://moved.example' }] }) })
+    expect(screen.getByLabelText('Address')).toHaveValue('https://moved.example')
+    expect(screen.queryByText(warning)).toBeNull()
+  })
+
+  it('names the threshold fields', () => {
+    render(AdminPanel, { props: baseProps() })
+    expect(screen.getByLabelText('Critical (days)')).toHaveValue(7)
+    expect(screen.getByLabelText('Warning (days)')).toHaveValue(30)
   })
 })

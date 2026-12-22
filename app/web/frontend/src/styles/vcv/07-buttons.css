@@ -68,6 +68,7 @@
 .vcv-button-icon {
   width: 2rem;
   height: 2rem;
+  min-height: 0;
   padding: 0;
   border-radius: var(--vcv-radius-md);
   background: var(--vcv-color-button-surface);

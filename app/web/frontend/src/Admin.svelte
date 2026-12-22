@@ -9,10 +9,15 @@
 
   const i18n = setI18nContext(createI18nStore())
   const admin = createAdminStore(i18n)
-  createThemeStore()
+  const theme = createThemeStore()
+
+  // Hold the first paint until the session and translations are known, so a
+  // signed-in admin never sees the login form flash by.
+  let booting = $state(true)
 
   onMount(async () => {
-    await admin.checkSession()
+    await Promise.all([admin.checkSession(), i18n.ready])
+    booting = false
     if (admin.authenticated) {
       await admin.loadSettings()
     }
@@ -26,7 +31,9 @@
   }
 </script>
 
-{#if !admin.authenticated}
+{#if booting}
+  <div class="adm-boot" aria-busy="true"></div>
+{:else if !admin.authenticated}
   <AdminLogin loading={admin.loading} error={admin.error} onSubmit={handleLogin} />
 {:else if admin.settings}
   <AdminPanel
@@ -41,9 +48,13 @@
     onInvalidateCache={() => void admin.invalidateCache()}
     onLogout={() => void admin.logout()}
     onEdit={() => admin.clearMessages()}
+    dark={theme.theme === 'dark'}
+    onToggleTheme={theme.toggle}
+    lang={i18n.lang}
+    onLangChange={(code) => void i18n.setLang(code)}
   />
 {:else if admin.error}
-  <div class="adm-boot-loading adm-boot-error" role="alert">
+  <div class="adm-boot adm-boot-error" role="alert">
     <p>{admin.error}</p>
     <div class="adm-boot-actions">
       <Button type="button" onclick={() => void admin.loadSettings()} disabled={admin.loading}>
@@ -55,7 +66,7 @@
     </div>
   </div>
 {:else}
-  <div class="adm-boot-loading">
+  <div class="adm-boot">
     <span>{i18n.t('labelLoading', 'Loading…')}</span>
   </div>
 {/if}
@@ -65,7 +76,7 @@
     scroll-behavior: smooth;
   }
 
-  .adm-boot-loading {
+  .adm-boot {
     display: flex;
     align-items: center;
     justify-content: center;

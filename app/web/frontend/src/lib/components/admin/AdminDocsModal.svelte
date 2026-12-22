@@ -47,7 +47,7 @@
     {#if loading && html === null}
       <div class="px-6 py-8" style="font-size: 0.875rem; color: var(--vcv-color-muted)">{i18n.t('labelLoading', 'Loading…')}</div>
     {:else if error}
-      <div class="px-6 py-8" style="font-size: 0.875rem; color: var(--vcv-color-danger)">{error}</div>
+      <div class="px-6 py-8" style="font-size: 0.875rem; color: var(--vcv-status-critical-text)">{error}</div>
     {:else if html !== null}
       <ScrollArea class="max-h-[75vh]">
         <!-- Trusted: rendered from the binary-embedded ADMIN.md, not user input. -->
@@ -85,7 +85,7 @@
     margin: 0.25rem 0;
   }
   .vcv-docs :global(a) {
-    color: var(--vcv-color-primary);
+    color: var(--vcv-status-valid-text);
     text-decoration: underline;
   }
   .vcv-docs :global(code) {
