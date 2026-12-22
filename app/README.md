@@ -115,7 +115,7 @@ The configuration supports defining multiple Vault instances (`vaults[]`).
 ### Production TLS expectations
 
 - Set `tls_insecure` to `false` in production and provide CA material (`tls_ca_cert_base64` preferred).
-- Use a least-privilege Vault token (list/read PKI certs only — not issue/sign/revoke).
+- Use a least-privilege Vault token (list/read PKI certs only — not issue/sign/revoke). VCV renews a renewable token by itself (`auth/token/renew-self`, granted by the `default` policy) once less than half of its lifetime is left.
 - `tls_insecure: true` is only for throwaway lab use; the runtime emits a warning when it is enabled.
 
 ### Logging initialization note
