@@ -28,7 +28,7 @@ func TestCollector_ErrorStopsCollection(t *testing.T) {
 
 	registry := prometheus.NewRegistry()
 	metricsConfig := config.MetricsConfig{PerCertificate: false, EnhancedMetrics: false}
-	collector := NewCertificateCollectorWithVaults(mockVault, map[string]vault.Client{}, config.ExpirationThresholds{Critical: 7, Warning: 30}, metricsConfig, []config.VaultInstance{})
+	collector := NewCertificateCollectorWithVaults(mockVault, map[string]vault.Client{}, config.ExpirationThresholds{Critical: 7, Warning: 30}, metricsConfig, []config.VaultInstance{}, nil)
 	require.NoError(t, registry.Register(collector))
 
 	metricsCount := testutil.CollectAndCount(collector)
@@ -63,7 +63,7 @@ func TestCollector_SuccessMetrics(t *testing.T) {
 
 	registry := prometheus.NewRegistry()
 	metricsConfig := config.MetricsConfig{PerCertificate: true, EnhancedMetrics: true}
-	rawCollector := NewCertificateCollectorWithVaults(multiClient, statusClients, config.ExpirationThresholds{Critical: 7, Warning: 30}, metricsConfig, vaultInstances)
+	rawCollector := NewCertificateCollectorWithVaults(multiClient, statusClients, config.ExpirationThresholds{Critical: 7, Warning: 30}, metricsConfig, vaultInstances, nil)
 	collector, ok := rawCollector.(*certificateCollector)
 	require.True(t, ok)
 	collector.now = func() time.Time { return now }
@@ -132,7 +132,7 @@ func TestCollector_PerCertificateEnabled_NoPanic(t *testing.T) {
 	vaultInstances := []config.VaultInstance{{ID: "v1", PKIMounts: []string{"pki"}}}
 	multiClient := vault.NewMultiClient(vaultInstances, map[string]vault.Client{"v1": mockVault}, nil)
 	metricsConfig := config.MetricsConfig{PerCertificate: true, EnhancedMetrics: false}
-	raw := NewCertificateCollectorWithVaults(multiClient, map[string]vault.Client{"v1": mockVault}, config.ExpirationThresholds{Critical: 7, Warning: 30}, metricsConfig, vaultInstances)
+	raw := NewCertificateCollectorWithVaults(multiClient, map[string]vault.Client{"v1": mockVault}, config.ExpirationThresholds{Critical: 7, Warning: 30}, metricsConfig, vaultInstances, nil)
 	collector, ok := raw.(*certificateCollector)
 	require.True(t, ok)
 	collector.now = func() time.Time { return now }
@@ -165,7 +165,7 @@ func TestCollector_EnhancedMetrics(t *testing.T) {
 
 	registry := prometheus.NewRegistry()
 	metricsConfig := config.MetricsConfig{PerCertificate: false, EnhancedMetrics: true}
-	rawCollector := NewCertificateCollectorWithVaults(multiClient, statusClients, config.ExpirationThresholds{Critical: 7, Warning: 30}, metricsConfig, vaultInstances)
+	rawCollector := NewCertificateCollectorWithVaults(multiClient, statusClients, config.ExpirationThresholds{Critical: 7, Warning: 30}, metricsConfig, vaultInstances, nil)
 	collector, ok := rawCollector.(*certificateCollector)
 	require.True(t, ok)
 	collector.now = func() time.Time { return now }
@@ -367,7 +367,7 @@ func TestCollector_HungVaultDoesNotStallScrape(t *testing.T) {
 	mockVault := new(vault.MockClient)
 	mockVault.On("ListCertificates", mock.Anything).Return([]certs.Certificate{}, nil)
 	mockVault.On("CheckConnection", mock.Anything).Return(nil)
-	collector := NewCertificateCollectorWithVaults(mockVault, map[string]vault.Client{"hung": &hungClient{}}, config.ExpirationThresholds{}, config.MetricsConfig{}, nil)
+	collector := NewCertificateCollectorWithVaults(mockVault, map[string]vault.Client{"hung": &hungClient{}}, config.ExpirationThresholds{}, config.MetricsConfig{}, nil, nil)
 	typed, ok := collector.(*certificateCollector)
 	require.True(t, ok)
 	typed.checkTimeout = 50 * time.Millisecond

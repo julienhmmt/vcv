@@ -271,7 +271,7 @@ func run(ctx context.Context) error {
 
 	promRegistry := prometheus.NewRegistry()
 	promRegistry.MustRegister(collectors.NewGoCollector())
-	promRegistry.MustRegister(metrics.NewCertificateCollectorWithVaults(multiVaultClient, allClients, cfg.ExpirationThresholds, cfg.Metrics, cfg.AllVaults))
+	promRegistry.MustRegister(metrics.NewCertificateCollectorWithVaults(multiVaultClient, allClients, cfg.ExpirationThresholds, cfg.Metrics, cfg.AllVaults, vaultRegistry))
 
 	webFS, fsError := fs.Sub(web.EmbeddedFS, ".")
 	if fsError != nil {

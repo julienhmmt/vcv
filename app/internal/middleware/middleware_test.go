@@ -542,3 +542,24 @@ func TestCSRFProtection_RefererFallbackWithoutOrigin(t *testing.T) {
 		})
 	}
 }
+
+func TestCORS_VaryOrigin(t *testing.T) {
+	config := middleware.DefaultCORSConfig()
+	config.AllowedOrigins = []string{"https://allowed.example"}
+	handler := middleware.CORS(config)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	for _, origin := range []string{"", "https://allowed.example", "https://refused.example"} {
+		t.Run("origin="+origin, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/", nil)
+			if origin != "" {
+				req.Header.Set("Origin", origin)
+			}
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			if got := rec.Header().Get("Vary"); got != "Origin" {
+				t.Errorf("expected Vary=Origin, got %q", got)
+			}
+		})
+	}
+}
