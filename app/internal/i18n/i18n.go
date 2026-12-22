@@ -235,6 +235,8 @@ type Messages struct {
 	ButtonDone                       string `json:"buttonDone"`
 	MountNoMatch                     string `json:"mountNoMatch"`
 	CAIssuerCertificate              string `json:"caIssuerCertificate"`
+	CAIssuerNotFound                 string `json:"caIssuerNotFound"`
+	CAIssuerLoadError                string `json:"caIssuerLoadError"`
 	AdminUsername                    string `json:"adminUsername"`
 	AdminSigningIn                   string `json:"adminSigningIn"`
 	AdminInvalidateCache             string `json:"adminInvalidateCache"`
@@ -287,6 +289,8 @@ type Messages struct {
 	AdminWebhookURL                  string `json:"adminWebhookURL"`
 	AdminWebhookURLHint              string `json:"adminWebhookURLHint"`
 	AdminWebhookURLPlaceholder       string `json:"adminWebhookURLPlaceholder"`
+	AdminWebhookStored               string `json:"adminWebhookStored"`
+	AdminWebhookWillBeRemoved        string `json:"adminWebhookWillBeRemoved"`
 	AdminRoutedWebhooks              string `json:"adminRoutedWebhooks"`
 	AdminRoutedWebhooksHint          string `json:"adminRoutedWebhooksHint"`
 	AdminRoutedWebhookURLPlaceholder string `json:"adminRoutedWebhookURLPlaceholder"`
@@ -536,6 +540,8 @@ var englishMessages = Messages{
 	ButtonDone:                       "Done",
 	MountNoMatch:                     "No mount matches.",
 	CAIssuerCertificate:              "Issuer certificate",
+	CAIssuerNotFound:                 "The issuer of this certificate is not in Vault.",
+	CAIssuerLoadError:                "Failed to load the issuer certificate",
 	AdminUsername:                    "Username",
 	AdminSigningIn:                   "Signing in…",
 	AdminInvalidateCache:             "Invalidate cache",
@@ -588,6 +594,8 @@ var englishMessages = Messages{
 	AdminWebhookURL:                  "Webhook URL",
 	AdminWebhookURLHint:              "Receives a JSON POST when a certificate crosses the warning or critical threshold. Leave blank to keep the stored URL.",
 	AdminWebhookURLPlaceholder:       "New webhook URL",
+	AdminWebhookStored:               "A URL is stored.",
+	AdminWebhookWillBeRemoved:        "The stored URL will be removed when you save.",
 	AdminRoutedWebhooks:              "Routed webhooks",
 	AdminRoutedWebhooksHint:          "Extra endpoints, each with its own warning/critical filter. URLs stay masked like the main one; blank keeps the stored URL.",
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
@@ -813,6 +821,8 @@ var frenchMessages = Messages{
 	ButtonDone:                       "Terminé",
 	MountNoMatch:                     "Aucun montage correspondant.",
 	CAIssuerCertificate:              "Certificat émetteur",
+	CAIssuerNotFound:                 "L'émetteur de ce certificat n'est pas dans Vault.",
+	CAIssuerLoadError:                "Échec du chargement du certificat émetteur",
 	AdminUsername:                    "Identifiant",
 	AdminSigningIn:                   "Connexion…",
 	AdminInvalidateCache:             "Vider le cache",
@@ -865,6 +875,8 @@ var frenchMessages = Messages{
 	AdminWebhookURL:                  "URL du webhook",
 	AdminWebhookURLHint:              "Reçoit une alerte JSON par POST lorsqu'un certificat franchit le seuil d'avertissement ou critique. Laissez vide pour conserver l'URL enregistrée.",
 	AdminWebhookURLPlaceholder:       "Nouvelle URL de webhook",
+	AdminWebhookStored:               "Une URL est enregistrée.",
+	AdminWebhookWillBeRemoved:        "L'URL enregistrée sera supprimée à l'enregistrement.",
 	AdminRoutedWebhooks:              "Webhooks routés",
 	AdminRoutedWebhooksHint:          "Points de terminaison supplémentaires, chacun avec son propre filtre d'avertissement/critique. Les URL restent masquées comme la principale ; vide conserve l'URL enregistrée.",
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
@@ -1090,6 +1102,8 @@ var spanishMessages = Messages{
 	ButtonDone:                       "Hecho",
 	MountNoMatch:                     "Ningún montaje coincide.",
 	CAIssuerCertificate:              "Certificado emisor",
+	CAIssuerNotFound:                 "El emisor de este certificado no está en Vault.",
+	CAIssuerLoadError:                "Error al cargar el certificado emisor",
 	AdminUsername:                    "Usuario",
 	AdminSigningIn:                   "Iniciando sesión…",
 	AdminInvalidateCache:             "Vaciar caché",
@@ -1142,6 +1156,8 @@ var spanishMessages = Messages{
 	AdminWebhookURL:                  "URL del webhook",
 	AdminWebhookURLHint:              "Recibe una alerta JSON por POST cuando un certificado cruza el umbral de advertencia o crítico. Déjelo en blanco para conservar la URL guardada.",
 	AdminWebhookURLPlaceholder:       "Nueva URL de webhook",
+	AdminWebhookStored:               "Hay una URL guardada.",
+	AdminWebhookWillBeRemoved:        "La URL guardada se eliminará al guardar.",
 	AdminRoutedWebhooks:              "Webhooks enrutados",
 	AdminRoutedWebhooksHint:          "Endpoints adicionales, cada uno con su propio filtro de advertencia/crítico. Las URL permanecen enmascaradas como la principal; en blanco conserva la URL almacenada.",
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
@@ -1367,6 +1383,8 @@ var germanMessages = Messages{
 	ButtonDone:                       "Fertig",
 	MountNoMatch:                     "Kein Mount gefunden.",
 	CAIssuerCertificate:              "Aussteller-Zertifikat",
+	CAIssuerNotFound:                 "Der Aussteller dieses Zertifikats ist nicht in Vault.",
+	CAIssuerLoadError:                "Aussteller-Zertifikat konnte nicht geladen werden",
 	AdminUsername:                    "Benutzername",
 	AdminSigningIn:                   "Anmeldung…",
 	AdminInvalidateCache:             "Cache leeren",
@@ -1419,6 +1437,8 @@ var germanMessages = Messages{
 	AdminWebhookURL:                  "Webhook-URL",
 	AdminWebhookURLHint:              "Erhält einen JSON-Alarm per POST, wenn ein Zertifikat die Warn- oder kritische Schwelle überschreitet. Leer lassen, um die gespeicherte URL zu behalten.",
 	AdminWebhookURLPlaceholder:       "Neue Webhook-URL",
+	AdminWebhookStored:               "Eine URL ist gespeichert.",
+	AdminWebhookWillBeRemoved:        "Die gespeicherte URL wird beim Speichern entfernt.",
 	AdminRoutedWebhooks:              "Geroutete Webhooks",
 	AdminRoutedWebhooksHint:          "Zusätzliche Endpunkte mit eigenem Warn-/Kritisch-Filter. URLs bleiben wie die Haupt-URL maskiert; leer behält die gespeicherte URL.",
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",
@@ -1644,6 +1664,8 @@ var italianMessages = Messages{
 	ButtonDone:                       "Fatto",
 	MountNoMatch:                     "Nessun mount corrispondente.",
 	CAIssuerCertificate:              "Certificato emittente",
+	CAIssuerNotFound:                 "L'emittente di questo certificato non è in Vault.",
+	CAIssuerLoadError:                "Impossibile caricare il certificato emittente",
 	AdminUsername:                    "Nome utente",
 	AdminSigningIn:                   "Accesso…",
 	AdminInvalidateCache:             "Svuota cache",
@@ -1696,6 +1718,8 @@ var italianMessages = Messages{
 	AdminWebhookURL:                  "URL webhook",
 	AdminWebhookURLHint:              "Riceve un avviso JSON via POST quando un certificato supera la soglia di avviso o critica. Lascia vuoto per mantenere l'URL salvato.",
 	AdminWebhookURLPlaceholder:       "Nuovo URL webhook",
+	AdminWebhookStored:               "Un URL è salvato.",
+	AdminWebhookWillBeRemoved:        "L'URL salvato verrà rimosso al salvataggio.",
 	AdminRoutedWebhooks:              "Webhook instradati",
 	AdminRoutedWebhooksHint:          "Endpoint aggiuntivi, ciascuno con il proprio filtro di avviso/critico. Gli URL restano mascherati come quello principale; vuoto mantiene l'URL memorizzato.",
 	AdminRoutedWebhookURLPlaceholder: "https://hooks.example.com/...",

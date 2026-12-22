@@ -520,6 +520,38 @@ func TestMergeAdminSettings_WebhookURL(t *testing.T) {
 	assert.Equal(t, "https://hooks.example.com/new", updated.Notifications.WebhookURL)
 }
 
+func TestMergeAdminSettings_WebhookURLRemoval(t *testing.T) {
+	stored := "https://hooks.example.com/existing"
+	yes, no := true, false
+	tests := []struct {
+		name     string
+		incoming config.NotificationSettings
+		want     string
+	}{
+		{"flag absent keeps the URL", config.NotificationSettings{}, stored},
+		{"true keeps the URL", config.NotificationSettings{WebhookURLSet: &yes}, stored},
+		{"false removes the URL", config.NotificationSettings{WebhookURLSet: &no}, ""},
+		{"a new URL wins over false", config.NotificationSettings{WebhookURL: "https://hooks.example.com/new", WebhookURLSet: &no}, "https://hooks.example.com/new"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			current := config.SettingsFile{Notifications: config.NotificationSettings{WebhookURL: stored}}
+			merged, err := mergeAdminSettings(current, config.SettingsFile{Notifications: tt.incoming})
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, merged.Notifications.WebhookURL)
+			assert.Nil(t, merged.Notifications.WebhookURLSet, "webhook_url_set must not be persisted")
+		})
+	}
+}
+
+func TestMaskSecrets_SaysWhetherAWebhookURLIsStored(t *testing.T) {
+	assert.Nil(t, maskSecrets(config.SettingsFile{}).Notifications.WebhookURLSet)
+
+	masked := maskSecrets(config.SettingsFile{Notifications: config.NotificationSettings{WebhookURL: "https://hooks.example.com/x"}})
+	require.NotNil(t, masked.Notifications.WebhookURLSet)
+	assert.True(t, *masked.Notifications.WebhookURLSet)
+}
+
 func TestMergeWebhookTargets(t *testing.T) {
 	current := []config.WebhookTarget{
 		{URL: "https://hooks.example.com/stored", Levels: []string{"critical"}},

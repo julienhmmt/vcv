@@ -65,4 +65,12 @@ describe('CertCard', () => {
     expect(onSelect).not.toHaveBeenCalled()
   })
 
+  it('shows SANs only when they add something to the common name', async () => {
+    const props = { showVaultMount: false, status: 'valid' as const, statusLabel: 'Valid', onSelect: vi.fn() }
+    const { container, rerender } = render(CertCard, { props: { ...props, cert: { ...cert, sans: ['web.example.com'] } } })
+    expect(container.querySelector('.vcv-san-row')).toBeNull()
+
+    await rerender({ ...props, cert: { ...cert, sans: ['web.example.com', 'api.example.com'] } })
+    expect(screen.getByText('web.example.com, api.example.com')).toBeInTheDocument()
+  })
 })

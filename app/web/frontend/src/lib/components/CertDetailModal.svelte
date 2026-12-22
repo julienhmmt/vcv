@@ -4,7 +4,9 @@
   import Copy from '@lucide/svelte/icons/copy'
   import Download from '@lucide/svelte/icons/download'
   import Link from '@lucide/svelte/icons/link'
+  import ShieldAlert from '@lucide/svelte/icons/shield-alert'
   import ShieldCheck from '@lucide/svelte/icons/shield-check'
+  import ShieldX from '@lucide/svelte/icons/shield-x'
   import Landmark from '@lucide/svelte/icons/landmark'
   import { toast } from 'svelte-sonner'
   import * as Dialog from '$lib/components/ui/dialog'
@@ -27,6 +29,13 @@
   const { cert, open, onOpenChange, thresholds = DEFAULT_THRESHOLDS }: Props = $props()
   const i18n = getI18n()
 
+  const certTypeLabels = $derived<Record<string, string>>({
+    machine: i18n.t('certTypeFilterMachine', 'Machine'),
+    user: i18n.t('certTypeFilterUser', 'User'),
+    both: i18n.t('certTypeFilterBoth', 'Both'),
+    unknown: i18n.t('certTypeFilterUnknown', 'Unknown'),
+  })
+
   const statusLabels = $derived<Record<CertStatus, string>>({
     valid: i18n.t('statusLabelValid', 'Valid'),
     warning: i18n.t('statusLabelWarning', 'Warning'),
@@ -47,7 +56,6 @@
   let error = $state<string | null>(null)
 
   let issuerLoading = $state(false)
-  let issuerError = $state<string | null>(null)
 
   let copiedField = $state<string | null>(null)
   let copyTimer: ReturnType<typeof setTimeout> | null = null
@@ -83,7 +91,6 @@
     if (!parentId) return
     const reqId = ++issuerReqId
     issuerLoading = true
-    issuerError = null
     api
       .getCertificateCA(parentId)
       .then((data) => {
@@ -93,7 +100,12 @@
       })
       .catch((err: unknown) => {
         if (reqId !== issuerReqId) return
-        issuerError = err instanceof ApiError ? err.message : i18n.t('loadDetailsNetworkError', 'Failed to load details')
+        // The current level stays on screen: only the step up the chain failed.
+        toast.error(
+          err instanceof ApiError && err.status === 404
+            ? i18n.t('caIssuerNotFound', 'The issuer of this certificate is not in Vault.')
+            : i18n.t('caIssuerLoadError', 'Failed to load the issuer certificate'),
+        )
       })
       .finally(() => {
         if (reqId !== issuerReqId) return
@@ -110,7 +122,6 @@
       issuers = []
       issuerIndex = null
       error = null
-      issuerError = null
       loading = false
       issuerLoading = false
       if (copyTimer) {
@@ -126,7 +137,6 @@
     details = null
     issuers = []
     issuerIndex = null
-    issuerError = null
     issuerReqId++
     loadDetails()
     return () => {
@@ -254,7 +264,13 @@
         <div class="vcv-cd-passport vcv-cd-passport-{expiryTone}">
           <aside class="vcv-cd-passport-sidebar">
             <div class="vcv-cd-emblem">
-              <ShieldCheck class="h-8 w-8" />
+              {#if status === 'expired' || status === 'revoked'}
+                <ShieldX class="h-8 w-8" />
+              {:else if status === 'warning' || status === 'critical'}
+                <ShieldAlert class="h-8 w-8" />
+              {:else}
+                <ShieldCheck class="h-8 w-8" />
+              {/if}
             </div>
             <div class="vcv-cd-sidebar-status">
               <div class="vcv-cd-badges">
@@ -307,11 +323,7 @@
           <main class="vcv-cd-passport-main">
             <header class="vcv-cd-passport-header">
               <div>
-                <h3 class="vcv-cd-cn">{cert.commonName || '—'}</h3>
-              </div>
-              <div class="vcv-cd-hero-meta">
-                <span class="vcv-cd-hero-meta-label">{i18n.t('labelCertificateType', 'Type')}</span>
-                <span class="vcv-cd-hero-meta-value">{details.certType || '—'}</span>
+                <h2 class="vcv-cd-cn">{cert.commonName || '—'}</h2>
               </div>
             </header>
 
@@ -326,6 +338,11 @@
               <div class="vcv-cd-detail-row">
                 <span>{i18n.t('labelIssuer', 'Issuer')}</span>
                 <strong title={details.issuer}>{details.issuer || '—'}</strong>
+              </div>
+
+              <div class="vcv-cd-detail-row">
+                <span>{i18n.t('labelCertificateType', 'Type')}</span>
+                <strong>{details.certType ? (certTypeLabels[details.certType] ?? details.certType) : '—'}</strong>
               </div>
 
               <div class="vcv-cd-detail-row">
@@ -418,7 +435,7 @@
             </details>
 
             <div class="vcv-cd-actions">
-              <button type="button" class="vcv-button vcv-button-secondary" onclick={showIssuer}>
+              <button type="button" class="vcv-button vcv-button-secondary" disabled={issuerLoading} onclick={showIssuer}>
                 <Landmark class="h-4 w-4" />
                 {i18n.t('buttonViewCA', 'View issuer CA')}
               </button>
@@ -511,16 +528,9 @@
                 <Skeleton class="h-5 w-1/3" />
                 <Skeleton class="h-5 w-1/2" />
               </div>
-            {:else if issuerError}
-              <div class="vcv-cd-error">
-                <p class="vcv-cd-error-text">{issuerError}</p>
-                <button type="button" class="vcv-button vcv-button-secondary" onclick={() => loadIssuerAt(issuerIndex ?? 0)}>
-                  {i18n.t('buttonRetry', 'Retry')}
-                </button>
-              </div>
             {:else if currentIssuer}
               <header class="vcv-cd-passport-header">
-                <h3 class="vcv-cd-cn">{currentIssuer.subject || currentIssuer.commonName || '—'}</h3>
+                <h2 class="vcv-cd-cn">{currentIssuer.subject || currentIssuer.commonName || '—'}</h2>
               </header>
 
               <section class="vcv-cd-detail-list">
@@ -580,7 +590,7 @@
 
               <div class="vcv-cd-actions">
                 {#if currentIssuer.caType === 'intermediate'}
-                  <button type="button" class="vcv-button vcv-button-secondary" onclick={showIssuer}>
+                  <button type="button" class="vcv-button vcv-button-secondary" disabled={issuerLoading} onclick={showIssuer}>
                     <Landmark class="h-4 w-4" />
                     {i18n.t('buttonViewCA', 'View issuer CA')}
                   </button>

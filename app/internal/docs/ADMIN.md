@@ -69,7 +69,7 @@ the same secret treatment (masked on read; blank keeps the stored URL).
 The URL is treated as a secret (many providers embed an auth token in the
 path) and handled the same way as a vault token: it's never sent back to
 the browser, and leaving the field blank when editing keeps the existing
-URL. See `ALERTING.md` in the repo for the payload shape and a
+URL. To stop using it, click **Remove** under the field, then save. See `ALERTING.md` in the repo for the payload shape and a
 Prometheus/Alertmanager alternative.
 
 ## Vaults
