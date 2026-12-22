@@ -132,8 +132,8 @@
 
   /* Status text tokens (badge text + expiry labels) */
   --vcv-status-valid-text: #047857;
-  --vcv-status-warning-text: #b45309;
-  --vcv-status-critical-text: #dc2626;
+  --vcv-status-warning-text: #92400e;
+  --vcv-status-critical-text: #b91c1c;
   --vcv-status-expired-text: #be123c;
   --vcv-status-revoked-text: #475569;
 }
