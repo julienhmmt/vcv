@@ -10,8 +10,8 @@ require (
 	github.com/prometheus/common v0.74.0
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
-	github.com/yuin/goldmark v1.8.7
-	golang.org/x/crypto v0.61.0
+	github.com/yuin/goldmark v1.8.8
+	golang.org/x/crypto v0.62.0
 )
 
 require (

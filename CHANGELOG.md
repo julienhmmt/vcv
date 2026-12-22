@@ -7,6 +7,8 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-22
+
 ### Added
 
 - Expiry webhooks speak the format of Discord, Matrix (Hookshot), Mattermost, Microsoft Teams, ntfy, Rocket.Chat and Slack, and list the certificates with their expiry date, vault and mount. The generic JSON gains a `certificates` field.
