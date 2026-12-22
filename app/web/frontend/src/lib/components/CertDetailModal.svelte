@@ -4,7 +4,9 @@
   import Copy from '@lucide/svelte/icons/copy'
   import Download from '@lucide/svelte/icons/download'
   import Link from '@lucide/svelte/icons/link'
+  import ShieldAlert from '@lucide/svelte/icons/shield-alert'
   import ShieldCheck from '@lucide/svelte/icons/shield-check'
+  import ShieldX from '@lucide/svelte/icons/shield-x'
   import Landmark from '@lucide/svelte/icons/landmark'
   import { toast } from 'svelte-sonner'
   import * as Dialog from '$lib/components/ui/dialog'
@@ -259,7 +261,13 @@
         <div class="vcv-cd-passport vcv-cd-passport-{expiryTone}">
           <aside class="vcv-cd-passport-sidebar">
             <div class="vcv-cd-emblem">
-              <ShieldCheck class="h-8 w-8" />
+              {#if status === 'expired' || status === 'revoked'}
+                <ShieldX class="h-8 w-8" />
+              {:else if status === 'warning' || status === 'critical'}
+                <ShieldAlert class="h-8 w-8" />
+              {:else}
+                <ShieldCheck class="h-8 w-8" />
+              {/if}
             </div>
             <div class="vcv-cd-sidebar-status">
               <div class="vcv-cd-badges">
@@ -312,7 +320,7 @@
           <main class="vcv-cd-passport-main">
             <header class="vcv-cd-passport-header">
               <div>
-                <h3 class="vcv-cd-cn">{cert.commonName || '—'}</h3>
+                <h2 class="vcv-cd-cn">{cert.commonName || '—'}</h2>
               </div>
             </header>
 
@@ -526,7 +534,7 @@
               </div>
             {:else if currentIssuer}
               <header class="vcv-cd-passport-header">
-                <h3 class="vcv-cd-cn">{currentIssuer.subject || currentIssuer.commonName || '—'}</h3>
+                <h2 class="vcv-cd-cn">{currentIssuer.subject || currentIssuer.commonName || '—'}</h2>
               </header>
 
               <section class="vcv-cd-detail-list">

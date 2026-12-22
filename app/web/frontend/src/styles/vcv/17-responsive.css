@@ -22,16 +22,6 @@
   background: rgb(255 255 255 / 5%);
 }
 
-[data-theme="dark"] .vcv-cd-passport-expired .vcv-cd-passport-sidebar {
-  background:
-    radial-gradient(
-      circle at top left,
-      rgb(251 113 133 / 20%),
-      transparent 48%
-    ),
-    var(--vcv-color-surface-muted);
-}
-
 .vcv-vault-error-banner {
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
@@ -110,16 +100,6 @@
 }
 
 /* MountSelectorDialog styles moved to MountSelectorDialog.svelte */
-
-[data-theme="dark"] .vcv-ca-passport .vcv-cd-passport-sidebar {
-  background:
-    radial-gradient(
-      circle at top left,
-      rgb(129 140 248 / 16%),
-      transparent 48%
-    ),
-    var(--vcv-color-surface-muted);
-}
 
 [data-theme="dark"] .vcv-ca-type-label {
   color: #818cf8;

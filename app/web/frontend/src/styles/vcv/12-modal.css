@@ -95,37 +95,23 @@
   gap: 1.5rem;
   padding: 2rem 1.5rem;
   border-right: 1px solid var(--vcv-color-border);
-  background:
-    radial-gradient(
-      circle at top left,
-      rgb(255 255 255 / 55%),
-      transparent 45%
-    ),
-    var(--vcv-color-surface-muted);
+  background: var(--vcv-color-surface-muted);
 }
 
 .vcv-cd-passport-ok .vcv-cd-passport-sidebar {
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--vcv-color-primary) 22%, transparent), transparent 48%),
-    var(--vcv-color-surface-muted);
+  background: color-mix(in srgb, var(--vcv-color-primary) 6%, var(--vcv-color-surface-muted));
 }
 
 .vcv-cd-passport-warning .vcv-cd-passport-sidebar {
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--vcv-color-warning) 24%, transparent), transparent 48%),
-    var(--vcv-color-surface-muted);
+  background: color-mix(in srgb, var(--vcv-color-warning) 6%, var(--vcv-color-surface-muted));
 }
 
 .vcv-cd-passport-critical .vcv-cd-passport-sidebar {
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--vcv-color-danger) 18%, transparent), transparent 48%),
-    var(--vcv-color-surface-muted);
+  background: color-mix(in srgb, var(--vcv-color-danger) 6%, var(--vcv-color-surface-muted));
 }
 
 .vcv-cd-passport-expired .vcv-cd-passport-sidebar {
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--vcv-color-expired) 20%, transparent), transparent 48%),
-    var(--vcv-color-surface-muted);
+  background: color-mix(in srgb, var(--vcv-color-expired) 6%, var(--vcv-color-surface-muted));
 }
 
 .vcv-cd-emblem {
@@ -138,15 +124,8 @@
   height: 3.75rem;
   border-radius: var(--vcv-radius-lg);
   color: var(--vcv-color-on-accent);
-  background: linear-gradient(
-    135deg,
-    var(--emblem),
-    color-mix(in srgb, var(--emblem) 75%, #000)
-  );
+  background: var(--emblem);
   border: none;
-  box-shadow:
-    0 1px 2px rgb(16 24 40 / 12%),
-    0 12px 28px -8px var(--emblem);
 }
 
 .vcv-cd-passport-ok .vcv-cd-emblem {
@@ -367,7 +346,7 @@
 
 .vcv-cd-copy-btn:hover {
   background: var(--vcv-color-primary-soft);
-  color: var(--vcv-color-primary-strong);
+  color: var(--vcv-status-valid-text);
   border-color: var(--vcv-color-primary);
 }
 
@@ -575,7 +554,7 @@
 
 .vcv-cd-error-text {
   font-size: 0.875rem;
-  color: var(--vcv-color-danger);
+  color: var(--vcv-status-critical-text);
 }
 
 .vcv-cd-technical {

@@ -175,12 +175,12 @@
 }
 
 .vcv-expires-date-warning {
-  color: var(--vcv-color-warning-strong);
+  color: var(--vcv-status-warning-text);
   font-weight: 600;
 }
 
 .vcv-expires-date-critical {
-  color: var(--vcv-color-danger);
+  color: var(--vcv-status-critical-text);
   font-weight: 600;
 }
 
@@ -216,7 +216,7 @@
 }
 
 .vcv-days-warning {
-  color: var(--vcv-color-warning-strong);
+  color: var(--vcv-status-warning-text);
 }
 
 .vcv-days-warning::before {
@@ -224,7 +224,7 @@
 }
 
 .vcv-days-critical {
-  color: var(--vcv-color-danger);
+  color: var(--vcv-status-critical-text);
 }
 
 .vcv-days-critical::before {

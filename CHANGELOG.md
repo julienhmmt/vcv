@@ -19,7 +19,8 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Warning and critical text meets AA contrast on tinted backgrounds in the light theme.
 - The admin webhook help no longer says that a blank URL disables alerts: a blank URL keeps the stored one.
 - The dashboard shows dashes instead of zeros until the first inventory load completes.
-- The certificate type is translated in the certificate details.
+- The certificate type is translated in the certificate details, and the emblem no longer shows a check mark for an expired or revoked certificate.
+- Expiry counts, dates and alerts meet AA contrast in the light theme.
 
 ## [1.11.0] - 2026-12-16
 
