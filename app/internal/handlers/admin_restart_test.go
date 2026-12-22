@@ -27,6 +27,7 @@ func baseRestartSettings() config.SettingsFile {
 
 func TestRestartRequired(t *testing.T) {
 	disabled := false
+	enabled := true
 	tests := []struct {
 		name   string
 		mutate func(s *config.SettingsFile)
@@ -54,6 +55,12 @@ func TestRestartRequired(t *testing.T) {
 		{name: "thresholds changed", mutate: func(s *config.SettingsFile) { s.Certificates.ExpirationThresholds.Warning = 60 }, want: true},
 		{name: "webhook change is live", mutate: func(s *config.SettingsFile) { s.Notifications.WebhookURL = "https://hook.example.test" }, want: false},
 		{name: "pinned certificates changed", mutate: func(s *config.SettingsFile) { s.Metrics.PinnedCertificates = []string{"pki/cert"} }, want: true},
+		{name: "per-certificate metrics enabled", mutate: func(s *config.SettingsFile) { s.Metrics.PerCertificate = &enabled }, want: true},
+		{name: "enhanced metrics disabled", mutate: func(s *config.SettingsFile) { s.Metrics.EnhancedMetrics = &disabled }, want: true},
+		{name: "metrics defaults made explicit", mutate: func(s *config.SettingsFile) {
+			s.Metrics.PerCertificate = &disabled
+			s.Metrics.EnhancedMetrics = &enabled
+		}, want: false},
 		{name: "cors allowed origins changed", mutate: func(s *config.SettingsFile) { s.CORS.AllowedOrigins = []string{"https://ui.example.test"} }, want: true},
 		{name: "cors allow credentials changed", mutate: func(s *config.SettingsFile) { s.CORS.AllowCredentials = true }, want: true},
 	}

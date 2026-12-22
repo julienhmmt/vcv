@@ -268,7 +268,7 @@ Les fonctionnalités du panneau d'administration sont les suivantes :
 - Configuration des instances Vault/OpenBao (adresse, port, token, TLS, montages PKI à surveiller)
 - Configuration des notifications (URL de webhook et `webhooks[]` routés avec niveaux de sévérité)
 
-L'enregistrement indique si un redémarrage est nécessaire : les certificats épinglés, les origines CORS et le nom d'affichage d'un Vault ne sont pris en compte qu'après redémarrage.
+L'enregistrement indique si un redémarrage est nécessaire : les seuils, les options de métriques, les origines CORS, ainsi que la connexion et le nom d'affichage d'un Vault ne sont pris en compte qu'après redémarrage.
 Les secrets (tokens Vault, URL de webhook, hash du mot de passe admin) sont masqués dans l'API de paramètres ; laissez un champ masqué inchangé pour conserver la valeur stockée.
 Un nouveau Vault, ou un Vault dont l'adresse change, exige un nouveau token.
 

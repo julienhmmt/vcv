@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -373,6 +374,35 @@ func TestVaultPKIMounts(t *testing.T) {
 				if got[i] != tt.want[i] {
 					t.Fatalf("idx %d got %q want %q", i, got[i], tt.want[i])
 				}
+			}
+		})
+	}
+}
+
+func TestNormalizeAllVaultInstances_CleansPKIMounts(t *testing.T) {
+	tests := []struct {
+		name     string
+		instance VaultInstance
+		want     []string
+	}{
+		{name: "duplicates", instance: VaultInstance{PKIMounts: []string{"pki", "pki_int", "pki"}}, want: []string{"pki", "pki_int"}},
+		{name: "spaces and slashes", instance: VaultInstance{PKIMounts: []string{" pki/ ", "/team/pki"}}, want: []string{"pki", "team/pki"}},
+		{name: "blank entries", instance: VaultInstance{PKIMounts: []string{"", " ", "pki_int"}}, want: []string{"pki_int"}},
+		{name: "only blank entries", instance: VaultInstance{PKIMounts: []string{" "}}, want: []string{defaultPKIMount}},
+		{name: "legacy singular", instance: VaultInstance{PKIMount: " old/ "}, want: []string{"old"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tt.instance.ID, tt.instance.Address, tt.instance.Token = "v1", "https://vault.example.test", "t"
+			got, err := NormalizeAllVaultInstances([]VaultInstance{tt.instance})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(got[0].PKIMounts, tt.want) {
+				t.Fatalf("got %q want %q", got[0].PKIMounts, tt.want)
+			}
+			if got[0].PKIMount != tt.want[0] {
+				t.Fatalf("singular mount got %q want %q", got[0].PKIMount, tt.want[0])
 			}
 		})
 	}
