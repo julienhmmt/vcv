@@ -124,6 +124,8 @@
     }
     // Depend on the selected certificate so switching certs reloads.
     void cert.id
+    // Without this, the previous certificate's details stay under the new name.
+    details = null
     issuers = []
     issuerIndex = null
     issuerReqId++

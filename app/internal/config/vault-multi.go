@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -19,6 +20,21 @@ func VaultPKIMounts(v VaultInstance) []string {
 		return []string{m}
 	}
 	return []string{defaultPKIMount}
+}
+
+// cleanPKIMounts trims spaces and surrounding slashes, then drops blank and
+// repeated mounts. A repeated mount would list its certificates twice, which
+// makes Prometheus reject the whole scrape.
+func cleanPKIMounts(mounts []string) []string {
+	cleaned := make([]string, 0, len(mounts))
+	for _, mount := range mounts {
+		mount = strings.Trim(strings.TrimSpace(mount), "/")
+		if mount == "" || slices.Contains(cleaned, mount) {
+			continue
+		}
+		cleaned = append(cleaned, mount)
+	}
+	return cleaned
 }
 
 type VaultInstance struct {
@@ -80,8 +96,7 @@ func normalizeVaultInstance(instance VaultInstance) (VaultInstance, error) {
 	id := strings.TrimSpace(instance.ID)
 	address := strings.TrimSpace(instance.Address)
 	token := strings.TrimSpace(instance.Token)
-	pkiMount := strings.TrimSpace(instance.PKIMount)
-	pkiMounts := instance.PKIMounts
+	pkiMounts := cleanPKIMounts(instance.PKIMounts)
 	displayName := strings.TrimSpace(instance.DisplayName)
 	tlsCACertBase64 := strings.TrimSpace(instance.TLSCACertBase64)
 	tlsCACert := strings.TrimSpace(instance.TLSCACert)
@@ -108,19 +123,13 @@ func normalizeVaultInstance(instance VaultInstance) (VaultInstance, error) {
 	}
 	// PKIMounts wins when non-empty; otherwise fall back to singular pki_mount.
 	if len(pkiMounts) == 0 {
-		if pkiMount != "" {
-			pkiMounts = []string{pkiMount}
-		}
+		pkiMounts = cleanPKIMounts([]string{instance.PKIMount})
 	}
 	if len(pkiMounts) == 0 {
 		pkiMounts = []string{defaultPKIMount}
 	}
 	// Keep singular field mirrored for backward-compatible API responses.
-	pkiMount = strings.TrimSpace(pkiMounts[0])
-	if pkiMount == "" {
-		pkiMount = defaultPKIMount
-		pkiMounts[0] = pkiMount
-	}
+	pkiMount := pkiMounts[0]
 	if displayName == "" {
 		displayName = id
 	}

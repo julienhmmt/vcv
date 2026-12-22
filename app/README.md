@@ -109,18 +109,18 @@ The configuration supports defining multiple Vault instances (`vaults[]`).
 
 - The first enabled Vault instance becomes the primary Vault.
 - Disabled vaults remain initialized so they can be toggled at runtime via the admin panel.
-- `PUT /api/admin/settings` returns `restart_required: true` when a saved field is only read at startup (pinned certificates, CORS, vault display name). A new vault needs a real token (masked or blank is rejected), and changing a vault address requires a new token.
+- `PUT /api/admin/settings` returns `restart_required: true` when a saved field is only read at startup (expiration thresholds, metrics options, CORS, vault connection settings and display name). A new vault needs a real token (masked or blank is rejected), and changing a vault address requires a new token.
 - The admin password hash is masked in the settings API.
 
 ### Production TLS expectations
 
 - Set `tls_insecure` to `false` in production and provide CA material (`tls_ca_cert_base64` preferred).
-- Use a least-privilege Vault token (list/read PKI certs only — not issue/sign/revoke).
+- Use a least-privilege Vault token (list/read PKI certs only — not issue/sign/revoke). VCV renews a renewable token by itself (`auth/token/renew-self`, granted by the `default` policy) once less than half of its lifetime is left.
 - `tls_insecure: true` is only for throwaway lab use; the runtime emits a warning when it is enabled.
 
 ### Logging initialization note
 
-`internal/logger.Init` reads output settings from environment variables (`LOG_OUTPUT`, `LOG_FORMAT`, `LOG_FILE_PATH`). When loading from `settings.json`, `config.Load` sets those env vars so logging matches file configuration. Logger env vars are unrelated to Vault connectivity.
+`cmd/server` passes `app.logging` from `settings.json` to `logger.InitWithOptions`. The environment variables `LOG_OUTPUT`, `LOG_FORMAT` and `LOG_FILE_PATH` take precedence when set. They are unrelated to Vault connectivity.
 
 ## Security & deployment assumptions
 

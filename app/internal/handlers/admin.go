@@ -402,7 +402,8 @@ func shouldFallbackToDirectWrite(err error) bool {
 	if os.IsPermission(err) {
 		return true
 	}
-	if errors.Is(err, syscall.EROFS) || errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) {
+	// EBUSY: rename onto a bind-mounted settings.json (Docker, Kubernetes subPath).
+	if errors.Is(err, syscall.EBUSY) || errors.Is(err, syscall.EROFS) || errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) {
 		return true
 	}
 	return false

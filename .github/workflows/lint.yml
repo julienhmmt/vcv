@@ -30,9 +30,13 @@ jobs:
         uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
           DEFAULT_BRANCH: main
+          # Vendored third-party skill
+          FILTER_REGEX_EXCLUDE: .*/\.claude/skills/impeccable/.*
           # To report GitHub Actions status checks
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VALIDATE_ALL_CODEBASE: false
           VALIDATE_CSS: true
+          # super-linter looks for stylelint.config.mjs unless told otherwise
+          CSS_FILE_NAME: .stylelintrc.json
           VALIDATE_MARKDOWN: true
           VALIDATE_YAML: true

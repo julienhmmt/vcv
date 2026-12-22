@@ -19,7 +19,7 @@ func TestNewStatusHandler_PrimaryDisconnectedAndMissingClient(t *testing.T) {
 	primary := &vault.MockClient{}
 	primary.On("CheckConnection", mock.Anything).Return(errors.New("primary down"))
 	statusClients := map[string]vault.Client{}
-	h := newStatusHandler(cfg, primary, statusClients, false)
+	h := newStatusHandler(cfg, nil, primary, statusClients, false)
 	req := httptest.NewRequest(http.MethodGet, "/api/status", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
@@ -46,7 +46,7 @@ func TestNewStatusHandler_AllConnected(t *testing.T) {
 	client2 := &vault.MockClient{}
 	client2.On("CheckConnection", mock.Anything).Return(nil)
 	statusClients := map[string]vault.Client{"v1": client1, "v2": client2}
-	h := newStatusHandler(cfg, primary, statusClients, true)
+	h := newStatusHandler(cfg, nil, primary, statusClients, true)
 	req := httptest.NewRequest(http.MethodGet, "/api/status", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
