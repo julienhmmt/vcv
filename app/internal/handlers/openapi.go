@@ -61,7 +61,7 @@ func openAPIPaths() map[string]any {
 			},
 		},
 		"/api/certs/{id}/details": get("Certificate details", "Detailed view for one certificate. The id path segment must be URL-encoded."),
-		"/api/certs/{id}/ca":      get("Signing authority", "Intermediate/root CA chain for one certificate."),
+		"/api/certs/{id}/ca":      get("Signing authority", "CA that signed the certificate. The id of a returned CA can be passed back to climb the chain. 404 when the CA is not in Vault."),
 		"/api/certs/{id}/pem":     get("Certificate PEM", "Public X.509 PEM as JSON. Private keys are never returned."),
 		"/api/status":             get("Vault status", "Per-vault connectivity with sanitized error strings, plus version and admin_api_enabled."),
 		"/api/config":             get("Public configuration", "Expiration thresholds, mounts, and other public settings."),

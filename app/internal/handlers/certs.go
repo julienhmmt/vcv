@@ -232,30 +232,28 @@ func certCAHandler(vaultClient vault.Client) http.HandlerFunc {
 			http.Error(w, http.StatusText(statusCode), statusCode)
 			return
 		}
-		vaultMountKey, _ := extractVaultMountFromCertificateID(certificateID)
-		caDetails, err := vaultClient.GetIntermediateCA(req.Context(), vaultMountKey)
+		requestID := middleware.GetRequestID(req.Context())
+		caDetails, err := vaultClient.GetIntermediateCA(req.Context(), certificateID)
 		if err != nil {
-			requestID := middleware.GetRequestID(req.Context())
-			logger.HTTPError(req.Method, req.URL.Path, http.StatusInternalServerError, err).
+			status := certErrorStatus(err)
+			logger.HTTPError(req.Method, req.URL.Path, status, err).
 				Str("request_id", requestID).
 				Str("certificate_id", certificateID).
 				Msg("failed to get intermediate CA")
-			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			http.Error(w, http.StatusText(status), status)
 			return
 		}
 		w.Header().Set(contentTypeHeader, contentTypeJSON)
 		if err := json.NewEncoder(w).Encode(caDetails); err != nil {
-			requestID := middleware.GetRequestID(req.Context())
 			logger.HTTPError(req.Method, req.URL.Path, http.StatusInternalServerError, err).
 				Str("request_id", requestID).
 				Msg("failed to encode CA response")
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
-		requestID := middleware.GetRequestID(req.Context())
 		logger.HTTPEvent(req.Method, req.URL.Path, http.StatusOK, 0).
 			Str("request_id", requestID).
-			Str("mount", vaultMountKey).
+			Str("certificate_id", certificateID).
 			Msg("served intermediate CA")
 	}
 }
@@ -301,11 +299,15 @@ func certPEMHandler(vaultClient vault.Client) http.HandlerFunc {
 	}
 }
 
-// certErrorStatus maps a certificate lookup error to its HTTP status. Only a
-// malformed serial is a client error; everything else stays 500.
+// certErrorStatus maps a certificate lookup error to its HTTP status. A
+// malformed serial is a client error, and a CA that is not in Vault is a 404;
+// everything else stays 500.
 func certErrorStatus(err error) int {
 	if errors.Is(err, vault.ErrInvalidSerial) {
 		return http.StatusBadRequest
+	}
+	if errors.Is(err, vault.ErrIssuerNotFound) {
+		return http.StatusNotFound
 	}
 	return http.StatusInternalServerError
 }

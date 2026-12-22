@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte'
 import type { Certificate, DetailedCertificate } from '$lib/types'
 
-const { getCertificateDetails, getCertificateCA, copyToClipboard } = vi.hoisted(() => ({
+const { getCertificateDetails, getCertificateCA, copyToClipboard, toastError } = vi.hoisted(() => ({
+  toastError: vi.fn(),
   getCertificateDetails: vi.fn(),
   getCertificateCA: vi.fn(),
   copyToClipboard: vi.fn(),
@@ -11,8 +12,17 @@ const { getCertificateDetails, getCertificateCA, copyToClipboard } = vi.hoisted(
 
 vi.mock('$lib/api', () => ({
   api: { getCertificateDetails, getCertificateCA },
-  ApiError: class ApiError extends Error {},
+  ApiError: class ApiError extends Error {
+    constructor(
+      public status: number,
+      message: string,
+    ) {
+      super(message)
+    }
+  },
 }))
+
+vi.mock('svelte-sonner', () => ({ toast: { error: toastError, success: vi.fn() } }))
 
 vi.mock('$lib/utils/clipboard', () => ({ copyToClipboard }))
 
@@ -20,6 +30,7 @@ vi.mock('$lib/stores/i18n.svelte', () => ({
   getI18n: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key, lang: 'en' }),
 }))
 
+import { ApiError } from '$lib/api'
 import CertDetailModal from '$lib/components/CertDetailModal.svelte'
 
 const cert: Certificate = {
@@ -53,6 +64,7 @@ beforeEach(() => {
   getCertificateDetails.mockReset()
   getCertificateCA.mockReset()
   copyToClipboard.mockReset()
+  toastError.mockReset()
 })
 
 describe('CertDetailModal', () => {
@@ -244,6 +256,34 @@ describe('CertDetailModal', () => {
     expect(chain.textContent).toContain('Certificate')
     expect(chain.textContent).toContain('Intermediate CA')
     expect(chain.textContent).toContain('Root CA')
+  })
+
+  it('says when the issuer is not in Vault and keeps the certificate on screen', async () => {
+    getCertificateDetails.mockResolvedValue(detailed())
+    getCertificateCA.mockRejectedValue(new ApiError(404, 'GET /api/certs/x/ca failed: 404'))
+    render(CertDetailModal, { props: { cert, open: true, onOpenChange: vi.fn() } })
+
+    await screen.findByText('Example Intermediate CA')
+    await fireEvent.click(screen.getByText('View issuer CA'))
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith('The issuer of this certificate is not in Vault.'))
+    expect(screen.getByText('Example Intermediate CA')).toBeInTheDocument()
+  })
+
+  it('keeps the current level when the next issuer fails to load', async () => {
+    const intermediate = detailed({ id: 'vault1|pki-int:ca1', commonName: 'Intermediate CA', caType: 'intermediate' })
+    getCertificateDetails.mockResolvedValue(detailed())
+    getCertificateCA.mockResolvedValueOnce(intermediate).mockRejectedValueOnce(new ApiError(500, 'boom'))
+    render(CertDetailModal, { props: { cert, open: true, onOpenChange: vi.fn() } })
+
+    await screen.findByText('Example Intermediate CA')
+    await fireEvent.click(screen.getByText('View issuer CA'))
+    await screen.findByRole('button', { name: 'Intermediate CA' })
+    await fireEvent.click(screen.getByText('View issuer CA'))
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith('Failed to load the issuer certificate'))
+    expect(screen.getByRole('button', { name: 'Intermediate CA' })).toBeInTheDocument()
+    expect(screen.getByText('View issuer CA')).toBeEnabled()
   })
 
   it('does not offer a further issuer for a root certificate', async () => {

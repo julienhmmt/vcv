@@ -233,6 +233,8 @@ type Messages struct {
 	ButtonDone                       string `json:"buttonDone"`
 	MountNoMatch                     string `json:"mountNoMatch"`
 	CAIssuerCertificate              string `json:"caIssuerCertificate"`
+	CAIssuerNotFound                 string `json:"caIssuerNotFound"`
+	CAIssuerLoadError                string `json:"caIssuerLoadError"`
 	AdminUsername                    string `json:"adminUsername"`
 	AdminSigningIn                   string `json:"adminSigningIn"`
 	AdminInvalidateCache             string `json:"adminInvalidateCache"`
@@ -530,6 +532,8 @@ var englishMessages = Messages{
 	ButtonDone:                       "Done",
 	MountNoMatch:                     "No mount matches.",
 	CAIssuerCertificate:              "Issuer certificate",
+	CAIssuerNotFound:                 "The issuer of this certificate is not in Vault.",
+	CAIssuerLoadError:                "Failed to load the issuer certificate",
 	AdminUsername:                    "Username",
 	AdminSigningIn:                   "Signing in…",
 	AdminInvalidateCache:             "Invalidate cache",
@@ -803,6 +807,8 @@ var frenchMessages = Messages{
 	ButtonDone:                       "Terminé",
 	MountNoMatch:                     "Aucun montage correspondant.",
 	CAIssuerCertificate:              "Certificat émetteur",
+	CAIssuerNotFound:                 "L'émetteur de ce certificat n'est pas dans Vault.",
+	CAIssuerLoadError:                "Échec du chargement du certificat émetteur",
 	AdminUsername:                    "Identifiant",
 	AdminSigningIn:                   "Connexion…",
 	AdminInvalidateCache:             "Vider le cache",
@@ -1076,6 +1082,8 @@ var spanishMessages = Messages{
 	ButtonDone:                       "Hecho",
 	MountNoMatch:                     "Ningún montaje coincide.",
 	CAIssuerCertificate:              "Certificado emisor",
+	CAIssuerNotFound:                 "El emisor de este certificado no está en Vault.",
+	CAIssuerLoadError:                "Error al cargar el certificado emisor",
 	AdminUsername:                    "Usuario",
 	AdminSigningIn:                   "Iniciando sesión…",
 	AdminInvalidateCache:             "Vaciar caché",
@@ -1349,6 +1357,8 @@ var germanMessages = Messages{
 	ButtonDone:                       "Fertig",
 	MountNoMatch:                     "Kein Mount gefunden.",
 	CAIssuerCertificate:              "Aussteller-Zertifikat",
+	CAIssuerNotFound:                 "Der Aussteller dieses Zertifikats ist nicht in Vault.",
+	CAIssuerLoadError:                "Aussteller-Zertifikat konnte nicht geladen werden",
 	AdminUsername:                    "Benutzername",
 	AdminSigningIn:                   "Anmeldung…",
 	AdminInvalidateCache:             "Cache leeren",
@@ -1622,6 +1632,8 @@ var italianMessages = Messages{
 	ButtonDone:                       "Fatto",
 	MountNoMatch:                     "Nessun mount corrispondente.",
 	CAIssuerCertificate:              "Certificato emittente",
+	CAIssuerNotFound:                 "L'emittente di questo certificato non è in Vault.",
+	CAIssuerLoadError:                "Impossibile caricare il certificato emittente",
 	AdminUsername:                    "Nome utente",
 	AdminSigningIn:                   "Accesso…",
 	AdminInvalidateCache:             "Svuota cache",

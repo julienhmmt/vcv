@@ -38,7 +38,7 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 | `/api/certs`              | GET     | List certificates (search/filter/sort/page; ETag/304)    |
 | `/api/certs/{id}/details` | GET     | Detailed certificate view                                |
 | `/api/certs/{id}/pem`     | GET     | PEM content (JSON)                                       |
-| `/api/certs/{id}/ca`      | GET     | Signing authority (intermediate/root)                    |
+| `/api/certs/{id}/ca`      | GET     | CA that signed the certificate (404 if not in Vault)     |
 | `/api/config`             | GET     | Public application configuration (thresholds, mounts)    |
 | `/api/openapi.json`       | GET     | OpenAPI 3.0 spec for this API (versioned with the build) |
 | `/api/health`             | GET     | Liveness probe                                           |
@@ -156,7 +156,7 @@ vcv is designed for **private networks**. Do not expose the listen port to the p
     path "sys/health"  { capabilities = ["read"] }
     ```
 
-    Recommended scope: read/list on `<mount>/certs`, `<mount>/certs/revoked`, `<mount>/cert/*`, and `<mount>/cert/ca` only. Certificate IDs are validated as hex serials before any Vault read, so a crafted ID cannot make the token read other paths.
+    Recommended scope: read/list on `<mount>/certs`, `<mount>/certs/revoked`, `<mount>/cert/*`, and `<mount>/cert/ca` only. The signing chain is also read from `<mount>/issuers` and `<mount>/issuer/<id>/json`, which Vault and OpenBao serve without a policy. Certificate IDs are validated as hex serials before any Vault read, so a crafted ID cannot make the token read other paths.
 
 5. Admin panel: set `admin.password` to a bcrypt hash to enable; omit the field
    (or use an invalid hash) to disable. Sessions are in-process memory (sticky

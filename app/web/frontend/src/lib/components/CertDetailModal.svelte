@@ -47,7 +47,6 @@
   let error = $state<string | null>(null)
 
   let issuerLoading = $state(false)
-  let issuerError = $state<string | null>(null)
 
   let copiedField = $state<string | null>(null)
   let copyTimer: ReturnType<typeof setTimeout> | null = null
@@ -83,7 +82,6 @@
     if (!parentId) return
     const reqId = ++issuerReqId
     issuerLoading = true
-    issuerError = null
     api
       .getCertificateCA(parentId)
       .then((data) => {
@@ -93,7 +91,12 @@
       })
       .catch((err: unknown) => {
         if (reqId !== issuerReqId) return
-        issuerError = err instanceof ApiError ? err.message : i18n.t('loadDetailsNetworkError', 'Failed to load details')
+        // The current level stays on screen: only the step up the chain failed.
+        toast.error(
+          err instanceof ApiError && err.status === 404
+            ? i18n.t('caIssuerNotFound', 'The issuer of this certificate is not in Vault.')
+            : i18n.t('caIssuerLoadError', 'Failed to load the issuer certificate'),
+        )
       })
       .finally(() => {
         if (reqId !== issuerReqId) return
@@ -110,7 +113,6 @@
       issuers = []
       issuerIndex = null
       error = null
-      issuerError = null
       loading = false
       issuerLoading = false
       if (copyTimer) {
@@ -124,7 +126,6 @@
     void cert.id
     issuers = []
     issuerIndex = null
-    issuerError = null
     issuerReqId++
     loadDetails()
     return () => {
@@ -416,7 +417,7 @@
             </details>
 
             <div class="vcv-cd-actions">
-              <button type="button" class="vcv-button vcv-button-secondary" onclick={showIssuer}>
+              <button type="button" class="vcv-button vcv-button-secondary" disabled={issuerLoading} onclick={showIssuer}>
                 <Landmark class="h-4 w-4" />
                 {i18n.t('buttonViewCA', 'View issuer CA')}
               </button>
@@ -509,13 +510,6 @@
                 <Skeleton class="h-5 w-1/3" />
                 <Skeleton class="h-5 w-1/2" />
               </div>
-            {:else if issuerError}
-              <div class="vcv-cd-error">
-                <p class="vcv-cd-error-text">{issuerError}</p>
-                <button type="button" class="vcv-button vcv-button-secondary" onclick={() => loadIssuerAt(issuerIndex ?? 0)}>
-                  {i18n.t('buttonRetry', 'Retry')}
-                </button>
-              </div>
             {:else if currentIssuer}
               <header class="vcv-cd-passport-header">
                 <h3 class="vcv-cd-cn">{currentIssuer.subject || currentIssuer.commonName || '—'}</h3>
@@ -578,7 +572,7 @@
 
               <div class="vcv-cd-actions">
                 {#if currentIssuer.caType === 'intermediate'}
-                  <button type="button" class="vcv-button vcv-button-secondary" onclick={showIssuer}>
+                  <button type="button" class="vcv-button vcv-button-secondary" disabled={issuerLoading} onclick={showIssuer}>
                     <Landmark class="h-4 w-4" />
                     {i18n.t('buttonViewCA', 'View issuer CA')}
                   </button>
