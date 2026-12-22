@@ -128,6 +128,9 @@ func handlePreflight(w http.ResponseWriter, config CORSConfig) {
 func CORS(config CORSConfig) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// The response depends on Origin even when it is absent or refused, so
+			// a shared cache must not serve one origin's answer to another.
+			w.Header().Add("Vary", "Origin")
 			origin := r.Header.Get("Origin")
 			if origin == "" {
 				next.ServeHTTP(w, r)

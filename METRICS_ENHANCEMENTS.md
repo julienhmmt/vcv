@@ -44,17 +44,15 @@ Comprehensive enhancement of VCV's Prometheus metrics system with 10 new metric 
 
 ### 2. **Certificate Issuer Tracking**
 
-> ⚠️ **PLACEHOLDER DATA**: This metric currently uses domain-based heuristics, not real issuer CN data. Requires PEM parsing implementation for accurate issuer information.
-
 **New Metrics**:
 
 - `vcv_certificates_by_issuer_total{vault_id, pki, issuer_cn}`
 
 **Use Cases**:
 
-- Identify certificate sources and CA distribution (once PEM parsing is implemented)
-- Detect unauthorized certificate issuers (once PEM parsing is implemented)
-- Track certificate authority usage patterns (once PEM parsing is implemented)
+- Identify certificate sources and CA distribution
+- Detect unauthorized certificate issuers
+- Track certificate authority usage patterns
 
 **Example Query**:
 
@@ -67,19 +65,17 @@ topk(10, sum by (issuer_cn) (vcv_certificates_by_issuer_total))
 
 ### 3. **Cryptographic Strength Analysis**
 
-> ⚠️ **PLACEHOLDER DATA**: These metrics currently return hardcoded "RSA 2048" for all certificates. Weak key detection **will not work** until PEM parsing is implemented. Do not rely on these metrics for security decisions.
-
 **New Metrics**:
 
 - `vcv_certificates_by_key_type_total{vault_id, pki, algorithm, key_size}`
-- `vcv_certificates_weak_keys_total{vault_id, pki}` ⚠️ **Always returns 0**
+- `vcv_certificates_weak_keys_total{vault_id, pki}`
 
-**Weak Key Detection** (Not Yet Functional):
+**Weak Key Detection**:
 
-- RSA keys < 2048 bits (requires PEM parsing)
-- DSA keys (any size) (requires PEM parsing)
+- RSA keys < 2048 bits
+- DSA keys (any size)
 
-**Use Cases** (After PEM Parsing Implementation):
+**Use Cases**:
 
 - Security auditing and compliance
 - Identify certificates requiring rotation
@@ -387,31 +383,14 @@ Import alert rules from `PROMETHEUS_METRICS.md` into your Prometheus/Alertmanage
 - ✅ **SAN count**: From `certificate.Sans` array (accurate)
 - ✅ **Certificate age**: From `certificate.CreatedAt` (accurate)
 - ✅ **Renewal tracking**: From `certificate.CreatedAt` (accurate)
-- ⚠️ **Issuer CN**: Domain-based heuristic (placeholder)
-- ⚠️ **Key info**: Hardcoded RSA 2048 (placeholder)
-
-**Future Enhancement** (requires PEM parsing):
-
-- Parse actual issuer from x509 certificate issuer field
-- Extract real key algorithm and size from public key
-- Enable weak key detection alerts
-- Add certificate chain depth analysis
+- ✅ **Issuer CN**: From the parsed X.509 issuer (accurate)
+- ✅ **Key info**: Algorithm and size from the parsed public key (accurate)
 
 ---
 
 ## ⚠️ Known Limitations
 
-1. **Issuer metrics use placeholder data** - Domain-based heuristic, not real issuer CN
-2. **Key type metrics use placeholder data** - Always returns "RSA 2048"
-3. **Weak key detection non-functional** - Always returns 0 until PEM parsing implemented
-4. **No certificate chain analysis** - Requires PEM parsing implementation
-
-These limitations do not affect:
-
-- ✅ Pinned certificate monitoring (fully functional)
-- ✅ SAN metrics (accurate)
-- ✅ Age distribution (accurate)
-- ✅ Renewal rate tracking (accurate)
+1. **No certificate chain analysis** - Chain depth is not reported
 
 ## ✅ Testing Checklist
 

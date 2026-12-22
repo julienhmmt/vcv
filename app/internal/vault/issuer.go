@@ -172,11 +172,12 @@ func (c *realClient) cachedCandidates(ctx context.Context, mount string, source 
 			return candidates, nil
 		}
 	}
+	generation := c.cacheGeneration()
 	candidates, err := source.read(ctx, mount)
 	if err != nil {
 		return candidates, err
 	}
-	c.cache.Set(cacheKey, candidates)
+	c.cacheSet(generation, cacheKey, candidates)
 	return candidates, nil
 }
 

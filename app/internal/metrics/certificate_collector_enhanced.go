@@ -3,6 +3,7 @@ package metrics
 import (
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -248,13 +249,13 @@ func extractKeyInfo(certificate certs.Certificate) (string, string) {
 
 // isWeakKey determines if a key is considered weak based on algorithm and size.
 func isWeakKey(algorithm string, keySize string) bool {
-	if algorithm == "RSA" {
-		if keySize == "1024" || keySize == "512" {
-			return true
-		}
-	}
-	if algorithm == "DSA" {
+	switch algorithm {
+	case "RSA":
+		bits, err := strconv.Atoi(keySize)
+		return err == nil && bits > 0 && bits < 2048
+	case "DSA":
 		return true
+	default:
+		return false
 	}
-	return false
 }

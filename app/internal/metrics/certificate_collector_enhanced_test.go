@@ -63,3 +63,28 @@ func TestEmitIssuerMetrics_UsesIssuerCN(t *testing.T) {
 	}
 	assert.GreaterOrEqual(t, count, 1)
 }
+
+func TestIsWeakKey(t *testing.T) {
+	tests := []struct {
+		algorithm string
+		keySize   string
+		weak      bool
+	}{
+		{"RSA", "512", true},
+		{"RSA", "768", true},
+		{"RSA", "1536", true},
+		{"RSA", "2047", true},
+		{"RSA", "2048", false},
+		{"RSA", "4096", false},
+		{"RSA", "0", false},
+		{"RSA", "unknown", false},
+		{"DSA", "0", true},
+		{"ECDSA", "256", false},
+		{"Ed25519", "256", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.algorithm+"_"+tt.keySize, func(t *testing.T) {
+			assert.Equal(t, tt.weak, isWeakKey(tt.algorithm, tt.keySize))
+		})
+	}
+}
