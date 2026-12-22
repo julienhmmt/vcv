@@ -270,6 +270,41 @@ func TestNotifier_PartialListing_MissingCertDoesNotResetState(t *testing.T) {
 	assert.Equal(t, int32(1), callCount.Load())
 }
 
+func TestNotifier_DropToWarning_RearmsCritical(t *testing.T) {
+	tests := []struct {
+		name       string
+		levels     []string
+		vaultErrs  []vault.VaultError
+		wantCounts []int32
+	}{
+		{name: "all tiers", wantCounts: []int32{1, 1, 2}},
+		{name: "critical only", levels: []string{"critical"}, wantCounts: []int32{1, 1, 2}},
+		{name: "partial listing does not re-arm", vaultErrs: []vault.VaultError{{VaultID: "v2"}}, wantCounts: []int32{1, 1, 1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server, calls := countingServer(t, 0)
+			settings := func() (config.Config, error) {
+				return settingsWithTargets(config.WebhookTarget{URL: server.URL, Levels: tt.levels}), nil
+			}
+			lister := &fakeEnvelopeLister{}
+			n := New(lister, settings)
+			n.sleep = noSleep
+
+			critical := []certs.Certificate{certExpiringIn("a", 3), certExpiringIn("b", 20)}
+			warning := []certs.Certificate{certExpiringIn("b", 20)}
+			for i, step := range [][]certs.Certificate{critical, warning, critical} {
+				lister.certificates, lister.vaultErrs = step, nil
+				if i == 1 {
+					lister.vaultErrs = tt.vaultErrs
+				}
+				n.Check(context.Background())
+				assert.Equal(t, tt.wantCounts[i], calls.Load(), "check %d", i+1)
+			}
+		})
+	}
+}
+
 func countingServer(t *testing.T, failFirst int) (*httptest.Server, *atomic.Int32) {
 	t.Helper()
 	var callCount atomic.Int32

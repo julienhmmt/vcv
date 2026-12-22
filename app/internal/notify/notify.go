@@ -71,8 +71,8 @@ var errWebhookDeliveryFailed = errors.New("webhook request failed")
 
 // Notifier polls certificate expiry state and POSTs a webhook when the
 // overall tier increases. Semantics mirror the frontend's
-// expiry-notify.ts: escalate-only, no repeat alerts at the same tier, reset
-// once expiry clears back to none. The zero value's lastTier (tierNone)
+// expiry-notify.ts: escalate-only, no repeat alerts at the same tier, and a
+// drop re-arms the tiers above it. The zero value's lastTier (tierNone)
 // means the first Check after startup always notifies if a tier is active,
 // matching the frontend's "always notify on initial load" behavior.
 type Notifier struct {
@@ -175,12 +175,14 @@ func (n *Notifier) Check(ctx context.Context) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 
-	if current == tierNone {
-		// On a partial listing a missing certificate may just be unreadable this
-		// round, so keep the dedup state instead of forgetting it.
-		if failedVaults == 0 {
-			n.lastTiers = make(map[string]tier)
+	// On a partial listing a missing certificate may just be unreadable this
+	// round, so keep the dedup state instead of lowering it.
+	if failedVaults == 0 {
+		for url, last := range n.lastTiers {
+			n.lastTiers[url] = min(last, current)
 		}
+	}
+	if current == tierNone {
 		return
 	}
 	for _, target := range targets {

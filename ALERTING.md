@@ -27,8 +27,9 @@ there for anything else (n8n, a custom script, a second Slack block).
 
 - **Cadence**: checked once on startup, then every 15 minutes.
 - **Escalate-only**: one alert per tier (warning, then critical) — it doesn't
-  repeat every 15 minutes at the same tier. Once expiry clears back below the
-  warning threshold, the next crossing alerts again from the top.
+  repeat every 15 minutes at the same tier. A drop re-arms the tiers above
+  it: once no certificate is critical any more, the next critical one alerts
+  again, even if others are still in the warning window.
 - **Failure handling**: a failed delivery (timeout, non-2xx, DNS failure) is
   retried immediately (3 attempts with backoff), then logged and retried on
   the next check; it never affects the rest of the app.
