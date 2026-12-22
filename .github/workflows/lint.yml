@@ -34,5 +34,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VALIDATE_ALL_CODEBASE: false
           VALIDATE_CSS: true
+          # super-linter looks for stylelint.config.mjs unless told otherwise
+          CSS_FILE_NAME: .stylelintrc.json
           VALIDATE_MARKDOWN: true
           VALIDATE_YAML: true
