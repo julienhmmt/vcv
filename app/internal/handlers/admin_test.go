@@ -561,6 +561,11 @@ func TestShouldFallbackToDirectWrite(t *testing.T) {
 			expected: true,
 		},
 		{
+			name:     "bind-mounted settings file",
+			err:      &os.LinkError{Op: "rename", Old: "a", New: "b", Err: syscall.EBUSY},
+			expected: true,
+		},
+		{
 			name:     "operation not permitted error",
 			err:      syscall.EPERM,
 			expected: true,

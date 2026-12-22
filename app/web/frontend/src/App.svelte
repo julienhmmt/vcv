@@ -158,7 +158,7 @@
   }
   const counts = $derived(currentCounts())
   const hasActiveFilters = $derived(
-    !!search || statusFilters.length > 0 || certTypeFilter !== 'all' || mountFilter !== null || !!issuerFilter || !!keyAlgorithmFilter || keySizeFilter !== null,
+    !!search || statusFilters.length > 0 || certTypeFilter !== 'all' || mountFilter !== null || minDays !== null || maxDays !== null || !!issuerFilter || !!keyAlgorithmFilter || keySizeFilter !== null,
   )
 
   // Configured mounts come from /api/config so the selector lists every mount even
@@ -186,6 +186,11 @@
   const noMountsConfigured = $derived(status.status !== null && !noVaultsConfigured && allMounts.length === 0)
 
   let urlHydrated = $state(false)
+
+  // A dismissal covers one outage: once a load succeeds, the same message may show again.
+  $effect(() => {
+    if (!certs.error) dismissedFetchError = null
+  })
 
   /** True only when the tab is visible; used to skip background polls. */
   function tabVisible(): boolean {
@@ -434,8 +439,10 @@
   ])
   const sortKeyLabel = $derived(SORT_OPTIONS.find((o) => o.key === sortKey)?.label ?? sortKey)
   const loadFailedEmpty = $derived(Boolean(certs.error) && certs.certificates.length === 0 && certs.inventory.length === 0)
+  // Until the first response lands, a 0 would read as an empty inventory.
+  const firstLoadPending = $derived(initialLoad && certs.inventory.length === 0)
   const resultCountText = $derived(
-    loadFailedEmpty ? '' : i18n.t('dashboardResultCount', '{count} certificates', { count: certs.total }),
+    loadFailedEmpty || firstLoadPending ? '' : i18n.t('dashboardResultCount', '{count} certificates', { count: certs.total }),
   )
 
   function setSortKey(key: SortKey): void {
@@ -552,7 +559,8 @@
       commandOpen = !commandOpen
       return
     }
-    if (event.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+    const dialogOpen = certModalOpen || mountModalOpen || commandOpen || viewsOpen
+    if (event.key === '/' && !dialogOpen && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
       event.preventDefault()
       const el = document.getElementById('vcv-search') as HTMLInputElement | null
       el?.focus()
@@ -681,7 +689,7 @@
       counts={{ valid: counts.valid, warning: counts.warning, critical: counts.critical, expired: counts.expired, revoked: counts.revoked }}
       meta={statusMeta}
       {statusFilters}
-      unavailable={loadFailedEmpty}
+      unavailable={loadFailedEmpty || firstLoadPending}
       regionLabel={i18n.t('dashboardOverviewLabel', 'Certificate status overview')}
       onSelect={toggleStatus}
     />
@@ -740,16 +748,18 @@
         >
           {i18n.t('savedViewsButton', 'Views')}
         </button>
-        <button
-          type="button"
-          class="vcv-button vcv-button-icon"
-          title={i18n.t('buttonDensity', 'Row density')}
-          aria-label={i18n.t('buttonDensity', 'Row density')}
-          aria-pressed={density.compact}
-          onclick={density.toggle}
-        >
-          {#if density.compact}<Rows2 class="h-4 w-4" />{:else}<Rows3 class="h-4 w-4" />{/if}
-        </button>
+        {#if !isMobile.current}
+          <button
+            type="button"
+            class="vcv-button vcv-button-icon"
+            title={i18n.t('buttonDensity', 'Row density')}
+            aria-label={i18n.t('buttonDensity', 'Row density')}
+            aria-pressed={density.compact}
+            onclick={density.toggle}
+          >
+            {#if density.compact}<Rows2 class="h-4 w-4" />{:else}<Rows3 class="h-4 w-4" />{/if}
+          </button>
+        {/if}
         {#if isMobile.current}
         <div class="vcv-sort-control">
           <span id="vcv-sort-label" class="vcv-sort-control-label">{i18n.t('sortLabel', 'Sort')}</span>
@@ -843,7 +853,7 @@
       {pageSize}
       {safePage}
       {totalPages}
-      pageInfoText={pageInfoText()}
+      pageInfoText={firstLoadPending ? '' : pageInfoText()}
       onPageSizeChange={(size) => {
         pageSize = size
         pageIndex = 0

@@ -417,6 +417,10 @@ col.vcv-col-status {
   grid-template-columns: 1fr 1fr;
 }
 
+.vcv-cert-card .vcv-expiry-date {
+  font-size: 0.9375rem;
+}
+
 .vcv-cert-card-source {
   color: var(--vcv-color-text-subtle);
   font-size: 0.8125rem;
@@ -453,7 +457,7 @@ col.vcv-col-status {
 .vcv-row-quick-actions {
   display: inline-flex;
   gap: 0.25rem;
-  opacity: 0.55;
+  opacity: 0.8;
   transition: opacity 0.12s ease;
 }
 

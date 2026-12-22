@@ -155,8 +155,8 @@ func (c *multiClient) GetCertificatePEM(ctx context.Context, serialNumber string
 	return client.GetCertificatePEM(ctx, mountSerial)
 }
 
-func (c *multiClient) GetIntermediateCA(ctx context.Context, mount string) (certs.DetailedCertificate, error) {
-	vaultID, pureMount, err := parseCompositeCAID(c.orderedVaultIDs, mount)
+func (c *multiClient) GetIntermediateCA(ctx context.Context, certificateID string) (certs.DetailedCertificate, error) {
+	vaultID, mountSerial, err := parseCompositeCertificateID(c.orderedVaultIDs, certificateID)
 	if err != nil {
 		return certs.DetailedCertificate{}, err
 	}
@@ -164,7 +164,7 @@ func (c *multiClient) GetIntermediateCA(ctx context.Context, mount string) (cert
 	if err != nil {
 		return certs.DetailedCertificate{}, err
 	}
-	details, err := client.GetIntermediateCA(ctx, pureMount)
+	details, err := client.GetIntermediateCA(ctx, mountSerial)
 	if err != nil {
 		return certs.DetailedCertificate{}, err
 	}
@@ -450,24 +450,4 @@ func parseCompositeCertificateID(orderedVaultIDs []string, value string) (string
 		return "", "", errors.New(errInvalidCertID)
 	}
 	return orderedVaultIDs[0], mountSerial, nil
-}
-
-func parseCompositeCAID(orderedVaultIDs []string, value string) (string, string, error) {
-	parts := strings.SplitN(value, "|", 2)
-	if len(parts) == 2 {
-		vaultID := strings.TrimSpace(parts[0])
-		pureMount := strings.TrimSpace(parts[1])
-		if vaultID == "" || pureMount == "" {
-			return "", "", fmt.Errorf("invalid ca mount")
-		}
-		return vaultID, pureMount, nil
-	}
-	if len(orderedVaultIDs) == 0 {
-		return "", "", fmt.Errorf("no vaults configured")
-	}
-	mount := strings.TrimSpace(value)
-	if mount == "" {
-		return "", "", fmt.Errorf("mount cannot be empty")
-	}
-	return orderedVaultIDs[0], mount, nil
 }

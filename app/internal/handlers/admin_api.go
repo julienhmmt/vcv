@@ -56,6 +56,8 @@ const (
 	// errLoadSettings is the sanitized message returned when the settings
 	// file cannot be read or parsed.
 	errLoadSettings = "failed to load settings"
+	// errTooManyAttempts is returned when the login rate limit is reached.
+	errTooManyAttempts = "Too many attempts"
 )
 
 func writeJSON(w http.ResponseWriter, status int, body any) {
@@ -73,7 +75,7 @@ func writeJSONError(w http.ResponseWriter, status int, message string) {
 
 func (s *adminSessionStore) loginFromJSON(w http.ResponseWriter, r *http.Request, body adminLoginRequest) (bool, string) {
 	if !s.allowLoginAttempt(r) {
-		return false, "Too many attempts"
+		return false, errTooManyAttempts
 	}
 	username := strings.TrimSpace(body.Username)
 	if !s.verify(username, body.Password) {
@@ -128,7 +130,11 @@ func registerAdminAPIRoutes(
 		ok, message := sessions.loginFromJSON(w, r, body)
 		if !ok {
 			auditor.log(r, "admin.login", false, map[string]string{"username": strings.TrimSpace(body.Username), "reason": message})
-			writeJSONError(w, http.StatusUnauthorized, message)
+			status := http.StatusUnauthorized
+			if message == errTooManyAttempts {
+				status = http.StatusTooManyRequests
+			}
+			writeJSONError(w, status, message)
 			return
 		}
 		auditor.log(r, "admin.login", true, map[string]string{"username": strings.TrimSpace(body.Username)})
@@ -234,14 +240,16 @@ func adminSettingsPut(store *adminSettingsStore, vaultStatusClients map[string]v
 
 // restartRequired reports whether a saved change only takes effect after a
 // restart. Vault clients, their TLS/PKI setup, the expiration thresholds,
-// pinned metrics certificates, CORS and vault display names are captured at
+// metrics options, CORS and vault display names are captured at
 // startup. Enabled toggles are applied live by the registry, so they never
 // require a restart.
 func restartRequired(before, after config.SettingsFile) bool {
 	if before.Certificates.ExpirationThresholds != after.Certificates.ExpirationThresholds {
 		return true
 	}
-	if !slices.Equal(before.Metrics.PinnedCertificates, after.Metrics.PinnedCertificates) {
+	if !slices.Equal(before.Metrics.PinnedCertificates, after.Metrics.PinnedCertificates) ||
+		boolOr(before.Metrics.PerCertificate, false) != boolOr(after.Metrics.PerCertificate, false) ||
+		boolOr(before.Metrics.EnhancedMetrics, true) != boolOr(after.Metrics.EnhancedMetrics, true) {
 		return true
 	}
 	if !slices.Equal(before.CORS.AllowedOrigins, after.CORS.AllowedOrigins) ||
@@ -260,6 +268,14 @@ func restartRequired(before, after config.SettingsFile) bool {
 		}
 	}
 	return false
+}
+
+// boolOr dereferences an optional setting, using the config.Load default when unset.
+func boolOr(value *bool, fallback bool) bool {
+	if value == nil {
+		return fallback
+	}
+	return *value
 }
 
 // vaultsByID indexes vaults by their trimmed ID, matching vault removal.

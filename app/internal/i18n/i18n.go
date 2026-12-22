@@ -235,6 +235,8 @@ type Messages struct {
 	ButtonDone                       string `json:"buttonDone"`
 	MountNoMatch                     string `json:"mountNoMatch"`
 	CAIssuerCertificate              string `json:"caIssuerCertificate"`
+	CAIssuerNotFound                 string `json:"caIssuerNotFound"`
+	CAIssuerLoadError                string `json:"caIssuerLoadError"`
 	AdminUsername                    string `json:"adminUsername"`
 	AdminSigningIn                   string `json:"adminSigningIn"`
 	AdminInvalidateCache             string `json:"adminInvalidateCache"`
@@ -295,6 +297,8 @@ type Messages struct {
 	AdminAddWebhook                  string `json:"adminAddWebhook"`
 	AdminRemoveWebhook               string `json:"adminRemoveWebhook"`
 	AdminErrLogin                    string `json:"adminErrLogin"`
+	AdminErrInvalidCredentials       string `json:"adminErrInvalidCredentials"`
+	AdminErrTooManyAttempts          string `json:"adminErrTooManyAttempts"`
 	AdminErrLoadSettings             string `json:"adminErrLoadSettings"`
 	AdminErrSaveSettings             string `json:"adminErrSaveSettings"`
 	AdminErrAddVault                 string `json:"adminErrAddVault"`
@@ -536,6 +540,8 @@ var englishMessages = Messages{
 	ButtonDone:                       "Done",
 	MountNoMatch:                     "No mount matches.",
 	CAIssuerCertificate:              "Issuer certificate",
+	CAIssuerNotFound:                 "The issuer of this certificate is not in Vault.",
+	CAIssuerLoadError:                "Failed to load the issuer certificate",
 	AdminUsername:                    "Username",
 	AdminSigningIn:                   "Signing in…",
 	AdminInvalidateCache:             "Invalidate cache",
@@ -596,6 +602,8 @@ var englishMessages = Messages{
 	AdminAddWebhook:                  "Add webhook",
 	AdminRemoveWebhook:               "Remove",
 	AdminErrLogin:                    "Login failed",
+	AdminErrInvalidCredentials:       "Wrong username or password.",
+	AdminErrTooManyAttempts:          "Too many attempts. Try again in a few minutes.",
 	AdminErrLoadSettings:             "Failed to load settings",
 	AdminErrSaveSettings:             "Failed to save settings",
 	AdminErrAddVault:                 "Failed to add vault",
@@ -813,6 +821,8 @@ var frenchMessages = Messages{
 	ButtonDone:                       "Terminé",
 	MountNoMatch:                     "Aucun montage correspondant.",
 	CAIssuerCertificate:              "Certificat émetteur",
+	CAIssuerNotFound:                 "L'émetteur de ce certificat n'est pas dans Vault.",
+	CAIssuerLoadError:                "Échec du chargement du certificat émetteur",
 	AdminUsername:                    "Identifiant",
 	AdminSigningIn:                   "Connexion…",
 	AdminInvalidateCache:             "Vider le cache",
@@ -873,6 +883,8 @@ var frenchMessages = Messages{
 	AdminAddWebhook:                  "Ajouter un webhook",
 	AdminRemoveWebhook:               "Supprimer",
 	AdminErrLogin:                    "Échec de la connexion",
+	AdminErrInvalidCredentials:       "Nom d'utilisateur ou mot de passe incorrect.",
+	AdminErrTooManyAttempts:          "Trop de tentatives. Réessayez dans quelques minutes.",
 	AdminErrLoadSettings:             "Échec du chargement des paramètres",
 	AdminErrSaveSettings:             "Échec de l'enregistrement des paramètres",
 	AdminErrAddVault:                 "Échec de l'ajout du coffre",
@@ -1090,6 +1102,8 @@ var spanishMessages = Messages{
 	ButtonDone:                       "Hecho",
 	MountNoMatch:                     "Ningún montaje coincide.",
 	CAIssuerCertificate:              "Certificado emisor",
+	CAIssuerNotFound:                 "El emisor de este certificado no está en Vault.",
+	CAIssuerLoadError:                "Error al cargar el certificado emisor",
 	AdminUsername:                    "Usuario",
 	AdminSigningIn:                   "Iniciando sesión…",
 	AdminInvalidateCache:             "Vaciar caché",
@@ -1150,6 +1164,8 @@ var spanishMessages = Messages{
 	AdminAddWebhook:                  "Añadir webhook",
 	AdminRemoveWebhook:               "Eliminar",
 	AdminErrLogin:                    "Error al iniciar sesión",
+	AdminErrInvalidCredentials:       "Usuario o contraseña incorrectos.",
+	AdminErrTooManyAttempts:          "Demasiados intentos. Vuelva a intentarlo en unos minutos.",
 	AdminErrLoadSettings:             "Error al cargar la configuración",
 	AdminErrSaveSettings:             "Error al guardar la configuración",
 	AdminErrAddVault:                 "Error al añadir el vault",
@@ -1367,6 +1383,8 @@ var germanMessages = Messages{
 	ButtonDone:                       "Fertig",
 	MountNoMatch:                     "Kein Mount gefunden.",
 	CAIssuerCertificate:              "Aussteller-Zertifikat",
+	CAIssuerNotFound:                 "Der Aussteller dieses Zertifikats ist nicht in Vault.",
+	CAIssuerLoadError:                "Aussteller-Zertifikat konnte nicht geladen werden",
 	AdminUsername:                    "Benutzername",
 	AdminSigningIn:                   "Anmeldung…",
 	AdminInvalidateCache:             "Cache leeren",
@@ -1427,6 +1445,8 @@ var germanMessages = Messages{
 	AdminAddWebhook:                  "Webhook hinzufügen",
 	AdminRemoveWebhook:               "Entfernen",
 	AdminErrLogin:                    "Anmeldung fehlgeschlagen",
+	AdminErrInvalidCredentials:       "Benutzername oder Passwort ist falsch.",
+	AdminErrTooManyAttempts:          "Zu viele Versuche. Versuchen Sie es in einigen Minuten erneut.",
 	AdminErrLoadSettings:             "Einstellungen konnten nicht geladen werden",
 	AdminErrSaveSettings:             "Einstellungen konnten nicht gespeichert werden",
 	AdminErrAddVault:                 "Vault konnte nicht hinzugefügt werden",
@@ -1644,6 +1664,8 @@ var italianMessages = Messages{
 	ButtonDone:                       "Fatto",
 	MountNoMatch:                     "Nessun mount corrispondente.",
 	CAIssuerCertificate:              "Certificato emittente",
+	CAIssuerNotFound:                 "L'emittente di questo certificato non è in Vault.",
+	CAIssuerLoadError:                "Impossibile caricare il certificato emittente",
 	AdminUsername:                    "Nome utente",
 	AdminSigningIn:                   "Accesso…",
 	AdminInvalidateCache:             "Svuota cache",
@@ -1704,6 +1726,8 @@ var italianMessages = Messages{
 	AdminAddWebhook:                  "Aggiungi webhook",
 	AdminRemoveWebhook:               "Rimuovi",
 	AdminErrLogin:                    "Accesso non riuscito",
+	AdminErrInvalidCredentials:       "Nome utente o password errati.",
+	AdminErrTooManyAttempts:          "Troppi tentativi. Riprova tra qualche minuto.",
 	AdminErrLoadSettings:             "Impossibile caricare le impostazioni",
 	AdminErrSaveSettings:             "Impossibile salvare le impostazioni",
 	AdminErrAddVault:                 "Impossibile aggiungere il vault",

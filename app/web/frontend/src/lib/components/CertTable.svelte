@@ -199,7 +199,7 @@
           <span class="vcv-cert-status-inline {statusBadgeClass(s)}">{statusMeta[s].label}</span>
         </div>
       </div>
-      {#if cert.sans.length > 0}
+      {#if cert.sans.some((san) => san !== cert.commonName)}
         <div class="vcv-san-row">
           <span class="vcv-san-tag" title={cert.sans.join(', ')}>{cert.sans.join(', ')}</span>
         </div>

@@ -16,6 +16,7 @@ Claude Code auto-discovers these: each skill is `<name>/SKILL.md` with `name` + 
 | `vcv-security-check` | before shipping anything touching handlers/middleware/config |
 | `vcv-debug-investigate` | investigating a bug, regression, or flaky test |
 | `obsidian-vault` | building or refreshing the external Obsidian brain for vcv |
+| `impeccable` | designing, auditing or polishing the UI (vendored from pbakaus/impeccable, do not edit) |
 
 ## Writing a skill
 

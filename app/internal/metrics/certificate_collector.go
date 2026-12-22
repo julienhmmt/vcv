@@ -154,6 +154,7 @@ type certificateCollector struct {
 	enhancedMetrics    bool
 	pinnedCertificates []string
 	configuredVaults   []config.VaultInstance
+	registry           *vault.Registry
 	now                func() time.Time
 	listTimeout        time.Duration
 	checkTimeout       time.Duration
@@ -190,13 +191,16 @@ func NewCertificateCollector(vaultClient vault.Client, statusClients map[string]
 	}
 }
 
-func NewCertificateCollectorWithVaults(vaultClient vault.Client, statusClients map[string]vault.Client, thresholds config.ExpirationThresholds, metricsConfig config.MetricsConfig, vaults []config.VaultInstance) prometheus.Collector {
+// NewCertificateCollectorWithVaults also reports the configured vaults, and
+// skips the connection check of vaults the registry has disabled.
+func NewCertificateCollectorWithVaults(vaultClient vault.Client, statusClients map[string]vault.Client, thresholds config.ExpirationThresholds, metricsConfig config.MetricsConfig, vaults []config.VaultInstance, registry *vault.Registry) prometheus.Collector {
 	collector := NewCertificateCollector(vaultClient, statusClients, thresholds, metricsConfig)
 	typed, ok := collector.(*certificateCollector)
 	if !ok {
 		return collector
 	}
 	typed.configuredVaults = append([]config.VaultInstance{}, vaults...)
+	typed.registry = registry
 	return typed
 }
 
@@ -351,7 +355,7 @@ func (collector *certificateCollector) checkVaultConnections() connectionSnapsho
 	vaultIDs := make([]string, 0, len(collector.statusClients))
 	for vaultID := range collector.statusClients {
 		trimmed := strings.TrimSpace(vaultID)
-		if trimmed == "" {
+		if trimmed == "" || (collector.registry != nil && !collector.registry.IsEnabled(trimmed)) {
 			continue
 		}
 		vaultIDs = append(vaultIDs, trimmed)

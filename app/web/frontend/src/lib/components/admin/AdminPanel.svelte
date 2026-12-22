@@ -870,6 +870,7 @@
   }
 
   .adm-layout :global(.adm-hint) {
+    text-wrap: pretty;
     max-width: 70ch;
     margin: 0;
     font-size: 0.8125rem;

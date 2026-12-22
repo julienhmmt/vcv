@@ -430,7 +430,7 @@
 
   :global(.vcv-msd-vault.is-active .vcv-msd-vault-count) {
     background: var(--vcv-color-primary-soft);
-    color: var(--vcv-color-primary-strong);
+    color: var(--vcv-status-valid-text);
   }
 
   :global(.vcv-msd-mounts) {
@@ -509,7 +509,7 @@
   :global(.vcv-msd-check[data-state="some"]) {
     background: var(--vcv-color-primary-soft);
     border-color: var(--vcv-color-primary);
-    color: var(--vcv-color-primary-strong);
+    color: var(--vcv-status-valid-text);
   }
 
   :global(.vcv-msd-mount:active .vcv-msd-check),
@@ -541,6 +541,7 @@
 
   :global(.vcv-msd-foot-actions) {
     display: flex;
+    margin-left: auto;
     gap: 0.5rem;
   }
 

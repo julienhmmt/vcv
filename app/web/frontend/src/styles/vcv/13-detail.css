@@ -87,7 +87,7 @@
 }
 
 .vcv-error {
-  color: var(--vcv-color-danger);
+  color: var(--vcv-status-critical-text);
 }
 
 /* Search highlight */

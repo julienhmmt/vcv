@@ -21,28 +21,21 @@
 }
 
 .vcv-skip-link {
-  position: absolute;
-  left: -9999px;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  z-index: 9999;
-}
-
-.vcv-skip-link:focus {
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
-  width: auto;
-  height: auto;
   padding: 0.5rem 1rem;
-  background: var(--vcv-color-primary);
+  background: var(--vcv-color-primary-fill);
   color: var(--vcv-color-on-accent);
   border-radius: 0.25rem;
   font-weight: 600;
   text-decoration: none;
+  transform: translateY(-200%);
   z-index: 9999;
+}
+
+.vcv-skip-link:focus {
+  transform: none;
 }
 
 :root {
@@ -132,8 +125,8 @@
 
   /* Status text tokens (badge text + expiry labels) */
   --vcv-status-valid-text: #047857;
-  --vcv-status-warning-text: #b45309;
-  --vcv-status-critical-text: #dc2626;
+  --vcv-status-warning-text: #92400e;
+  --vcv-status-critical-text: #b91c1c;
   --vcv-status-expired-text: #be123c;
   --vcv-status-revoked-text: #475569;
 }
@@ -150,8 +143,8 @@
   --vcv-color-text-strong: #f8fafc;
   --vcv-color-muted: #94a3b8;
   --vcv-color-on-accent: #f8fafc;
-  --vcv-color-button-surface: #334155;
-  --vcv-color-button-border: #475569;
+  --vcv-color-button-surface: #1e2738;
+  --vcv-color-button-border: #3b4860;
   --vcv-color-button-text: #f8fafc;
   --vcv-color-primary: #10b981;
   --vcv-color-primary-strong: #059669;
@@ -204,7 +197,7 @@
   --vcv-color-notification-critical-bg: #7f1d1d;
   --vcv-color-notification-critical-border: #dc2626;
   --vcv-color-loading-overlay: rgb(2 6 23 / 80%);
-  --vcv-color-bg-hover: #334155;
+  --vcv-color-bg-hover: #26324a;
   --vcv-color-border-hover: #475569;
   --vcv-color-chart-surface: #0f172a;
   --vcv-color-chart-border: #1e293b;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/svelte'
+import { render, screen, fireEvent, waitFor } from '@testing-library/svelte'
 import { toast } from 'svelte-sonner'
 import type {
   Certificate,
@@ -220,6 +220,54 @@ describe('App', () => {
     expect(errorSpy).not.toHaveBeenCalled()
   })
 
+  it('shows the same error again when it comes back after a recovery', async () => {
+    mockOk([cert()])
+    render(App)
+    await screen.findByText('web.example.com')
+    const refresh = async () => {
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled())
+      await fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    }
+    // The table fails while the inventory still loads, so the banner shows.
+    const failTable = () => {
+      const ok = listCertificates.getMockImplementation()
+      listCertificates.mockImplementation((query: CertsQuery = {}) =>
+        query.pageSize === 'all' ? ok?.(query) : Promise.reject(new Error('down')),
+      )
+    }
+    failTable()
+    await refresh()
+    await screen.findByRole('alert')
+    await fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    mockOk([cert()])
+    await refresh()
+    await screen.findByText('web.example.com')
+    failTable()
+    await refresh()
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
+  it('offers to clear the filters when an expiry range matches nothing', async () => {
+    window.history.replaceState(null, '', '/?min_days=0&max_days=7')
+    mockOk([])
+    render(App)
+
+    expect(await screen.findByText('No certificates match the current filters.')).toBeInTheDocument()
+  })
+
+  it('leaves the / key to an open dialog', async () => {
+    mockOk([cert()])
+    render(App)
+    await screen.findByText('web.example.com')
+    await fireEvent.click(screen.getByRole('button', { name: 'Views' }))
+    await screen.findByRole('dialog')
+
+    expect(await fireEvent.keyDown(window, { key: '/' })).toBe(true)
+  })
+
   it('shows the last updated time without enabling auto-refresh', async () => {
     mockOk([cert({ id: 'a', commonName: 'web.example.com' })])
     render(App)
@@ -335,3 +383,20 @@ describe('App', () => {
 function mockDown(): void {
   listCertificates.mockImplementation(() => Promise.reject(new Error('backend down')))
 }
+
+describe('first load', () => {
+  it('shows dashes instead of zeros until the first response arrives', async () => {
+    let resolve: (value: CertificatesEnvelope) => void = () => {}
+    listCertificates.mockImplementation(() => new Promise<CertificatesEnvelope>((r) => (resolve = r)))
+    const { container } = render(App)
+    const counts = () => Array.from(container.querySelectorAll('.vcv-stat-count'), (node) => node.textContent)
+
+    await vi.waitFor(() => expect(listCertificates).toHaveBeenCalled())
+    expect(counts()).toEqual(['–', '–', '–', '–', '–'])
+    expect(screen.queryByText('0 certificates')).toBeNull()
+
+    listCertificates.mockImplementation(() => Promise.resolve(envelopeFor([cert()], 1, 25)))
+    resolve(envelopeFor([cert()], 1, 25))
+    await vi.waitFor(() => expect(counts()[0]).toBe('1'))
+  })
+})

@@ -51,9 +51,11 @@
           <CopyAction kind="serial" value={cert.serialNumber} subject={cert.commonName} />
         </span>
       </div>
-      <span class="vcv-cert-meta-item vcv-cert-type">{typeLabel}</span>
-      <span class="vcv-cert-status-inline {statusBadgeClass(s)}">{statusLabel}</span>
-      {#if cert.sans.length > 0}
+      <div class="vcv-cert-meta-row">
+        <span class="vcv-cert-meta-item vcv-cert-type">{typeLabel}</span>
+        <span class="vcv-cert-status-inline {statusBadgeClass(s)}">{statusLabel}</span>
+      </div>
+      {#if cert.sans.some((san) => san !== cert.commonName)}
         <div class="vcv-san-row">
           <span class="vcv-san-tag" title={cert.sans.join(', ')}>{cert.sans.join(', ')}</span>
         </div>

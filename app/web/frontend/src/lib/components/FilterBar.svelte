@@ -31,8 +31,7 @@
 <div id="vcv-filter-bar" class="vcv-filter-bar">
   <div class="vcv-filter-bar-inner">
     <div class="vcv-filter-palette">
-      <div class="vcv-palette-item">
-        <span class="vcv-palette-label">{i18n.t('filterChipSources', 'Sources')}</span>
+      <div class="vcv-palette-item vcv-palette-item-wide">
         <button type="button" class="vcv-mount-filter" onclick={onOpenMountModal}>
           {#if mountFilter === null || mountFilter.length === allMountsCount}
             {i18n.t('sourcesButtonAll', 'All mounts ({total})', { total: allMountsCount })}
@@ -44,7 +43,7 @@
           {/if}
         </button>
       </div>
-      <label class="vcv-palette-item">
+      <label class="vcv-palette-item vcv-palette-item-wide">
         <span class="vcv-palette-label">{i18n.t('filterIssuer', 'Issuer')}</span>
         <select
           class="vcv-select h-9 vcv-filter-issuer-select"
@@ -87,7 +86,7 @@
         </select>
       </label>
       <span class="vcv-palette-separator" aria-hidden="true"></span>
-      <div class="vcv-palette-item">
+      <div class="vcv-palette-item vcv-palette-item-wide">
         <span class="vcv-palette-label">{i18n.t('filterChipCertType', 'Type')}</span>
         <CertTypeSelect value={certTypeFilter} onChange={onCertTypeChange} />
       </div>
