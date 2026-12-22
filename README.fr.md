@@ -87,10 +87,10 @@ path "pki2/certs/*" { capabilities = ["read","list"] }
 path "sys/health"   { capabilities = ["read"] }
 EOF
 
-# Option 2 : Motif générique (pour environnements dynamiques)
+# Option 2 : Motif générique (pour environnements dynamiques). '+' couvre tout mount d'un seul segment ; '*' ne marche qu'en fin de chemin.
 vault policy write vcv - <<'EOF'
-path "pki*/certs"    { capabilities = ["list"] }
-path "pki*/certs/*"  { capabilities = ["read","list"] }
+path "+/certs"       { capabilities = ["list"] }
+path "+/certs/*"     { capabilities = ["read","list"] }
 path "sys/health"     { capabilities = ["read"] }
 EOF
 
@@ -98,7 +98,7 @@ vault write auth/token/roles/vcv allowed_policies="vcv" orphan=true period="24h"
 vault token create -role="vcv" -policy="vcv" -period="24h" -renewable=true
 ```
 
-Ce jeton dédié limite les droits à la consultation des certificats, peut être renouvelé et est utilisé dans le fichier `settings.json`.
+Ce jeton dédié limite les droits à la consultation des certificats et est utilisé dans le fichier `settings.json`. VCV le renouvelle automatiquement une fois la moitié de sa période écoulée, grâce à la policy `default` que reçoit chaque jeton.
 
 ## 🚀 Comment le déployer et l'utiliser pour OpenBao
 
@@ -114,10 +114,10 @@ path "pki2/certs/*" { capabilities = ["read","list"] }
 path "sys/health"   { capabilities = ["read"] }
 EOF
 
-# Option 2 : Motif générique (pour environnements dynamiques)
+# Option 2 : Motif générique (pour environnements dynamiques). '+' couvre tout mount d'un seul segment ; '*' ne marche qu'en fin de chemin.
 bao policy write vcv - <<'EOF'
-path "pki*/certs"    { capabilities = ["list"] }
-path "pki*/certs/*"  { capabilities = ["read","list"] }
+path "+/certs"       { capabilities = ["list"] }
+path "+/certs/*"     { capabilities = ["read","list"] }
 path "sys/health"     { capabilities = ["read"] }
 EOF
 
@@ -125,7 +125,7 @@ bao write auth/token/roles/vcv allowed_policies="vcv" orphan=true period="24h"
 bao token create -role="vcv" -policy="vcv" -period="24h" -renewable=true
 ```
 
-Ce jeton dédié limite les droits à la consultation des certificats, peut être renouvelé et est utilisé dans le fichier `settings.json`.
+Ce jeton dédié limite les droits à la consultation des certificats et est utilisé dans le fichier `settings.json`. VCV le renouvelle automatiquement une fois la moitié de sa période écoulée, grâce à la policy `default` que reçoit chaque jeton.
 
 ## 🧩 Support multi-moteurs PKI
 

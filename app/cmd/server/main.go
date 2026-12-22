@@ -300,6 +300,7 @@ func run(ctx context.Context) error {
 		Int("vault_instances_total", len(cfg.AllVaults)).
 		Int("vault_instances_enabled", len(cfg.Vaults)).
 		Msg("Vault client initialized")
+	vault.StartTokenRenewal(ctx, allClients, vaultRegistry)
 
 	promRegistry := prometheus.NewRegistry()
 	promRegistry.MustRegister(collectors.NewGoCollector())

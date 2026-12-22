@@ -44,12 +44,12 @@ vault write auth/token/roles/vcv allowed_policies="vcv" orphan=true period="24h"
 vault token create -role="vcv" -policy="vcv" -period="24h" -renewable=true
 ```
 
-Option 2: Wildcard pattern (for dynamic environments):
+Option 2: Wildcard pattern (for dynamic environments). `+` matches any one-segment mount; `*` only works at the end of a path:
 
 ```bash
 vault policy write vcv - <<'EOF'
-path "pki*/certs"    { capabilities = ["list"] }
-path "pki*/certs/*"  { capabilities = ["read","list"] }
+path "+/certs"       { capabilities = ["list"] }
+path "+/certs/*"     { capabilities = ["read","list"] }
 path "sys/health"    { capabilities = ["read"] }
 EOF
 
@@ -74,12 +74,12 @@ bao write auth/token/roles/vcv allowed_policies="vcv" orphan=true period="24h"
 bao token create -role="vcv" -policy="vcv" -period="24h" -renewable=true
 ```
 
-Option 2: Wildcard pattern (for dynamic environments):
+Option 2: Wildcard pattern (for dynamic environments). `+` matches any one-segment mount; `*` only works at the end of a path:
 
 ```bash
 bao policy write vcv - <<'EOF'
-path "pki*/certs"    { capabilities = ["list"] }
-path "pki*/certs/*"  { capabilities = ["read","list"] }
+path "+/certs"       { capabilities = ["list"] }
+path "+/certs/*"     { capabilities = ["read","list"] }
 path "sys/health"    { capabilities = ["read"] }
 EOF
 

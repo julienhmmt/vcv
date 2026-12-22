@@ -89,10 +89,10 @@ path "pki2/certs/*" { capabilities = ["read","list"] }
 path "sys/health"   { capabilities = ["read"] }
 EOF
 
-# Option 2: Wildcard pattern (for dynamic environments)
+# Option 2: Wildcard pattern (for dynamic environments). '+' matches any one-segment mount; '*' only works at the end of a path.
 vault policy write vcv - <<'EOF'
-path "pki*/certs"    { capabilities = ["list"] }
-path "pki*/certs/*"  { capabilities = ["read","list"] }
+path "+/certs"       { capabilities = ["list"] }
+path "+/certs/*"     { capabilities = ["read","list"] }
 path "sys/health"     { capabilities = ["read"] }
 EOF
 
@@ -100,7 +100,7 @@ vault write auth/token/roles/vcv allowed_policies="vcv" orphan=true period="24h"
 vault token create -role="vcv" -policy="vcv" -period="24h" -renewable=true
 ```
 
-This dedicated token limits permissions to certificate listing/reading, can be renewed, and is used in the `settings.json` file.
+This dedicated token limits permissions to certificate listing/reading and is used in the `settings.json` file. VCV renews it automatically once half of its period has elapsed, through the `default` policy that every token gets.
 
 ## 🚀 How to deploy and use for OpenBao
 
@@ -116,10 +116,10 @@ path "pki2/certs/*" { capabilities = ["read","list"] }
 path "sys/health"   { capabilities = ["read"] }
 EOF
 
-# Option 2: Wildcard pattern (for dynamic environments)
+# Option 2: Wildcard pattern (for dynamic environments). '+' matches any one-segment mount; '*' only works at the end of a path.
 bao policy write vcv - <<'EOF'
-path "pki*/certs"    { capabilities = ["list"] }
-path "pki*/certs/*"  { capabilities = ["read","list"] }
+path "+/certs"       { capabilities = ["list"] }
+path "+/certs/*"     { capabilities = ["read","list"] }
 path "sys/health"     { capabilities = ["read"] }
 EOF
 
@@ -127,7 +127,7 @@ bao write auth/token/roles/vcv allowed_policies="vcv" orphan=true period="24h"
 bao token create -role="vcv" -policy="vcv" -period="24h" -renewable=true
 ```
 
-This dedicated token limits permissions to certificate listing/reading, can be renewed, and is used in the `settings.json` file.
+This dedicated token limits permissions to certificate listing/reading and is used in the `settings.json` file. VCV renews it automatically once half of its period has elapsed, through the `default` policy that every token gets.
 
 ## 🧩 Multi-PKI engine support
 
