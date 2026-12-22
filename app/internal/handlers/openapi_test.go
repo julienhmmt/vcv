@@ -48,6 +48,7 @@ func TestOpenAPISpec_ServesDocument(t *testing.T) {
 		"/api/admin/login",
 		"/api/admin/logout",
 		"/api/admin/settings",
+		"/api/admin/webhook/test",
 	} {
 		assert.Contains(t, paths, p, "spec documents %s", p)
 	}

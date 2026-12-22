@@ -23,7 +23,7 @@ VaultCertsViewer can simultaneously monitor multiple PKI engines through a singl
 - Certificate detail modal with a navigable signing chain; rendered as a sheet on mobile.
 - UI language (en, fr, es, de, it) and theme (light/dark) selectors.
 - Admin panel: web-based configuration management (optional, bcrypt-protected).
-- Expiry webhooks: JSON alerts when a certificate crosses the warning or critical threshold, including routed targets per severity. See [ALERTING.md](ALERTING.md).
+- Expiry webhooks for Discord, Matrix, Mattermost, Microsoft Teams, ntfy, Rocket.Chat, Slack or generic JSON, with routed targets per severity. See [ALERTING.md](ALERTING.md).
 - Prometheus metrics: see [PROMETHEUS_METRICS.md](PROMETHEUS_METRICS.md).
 
 ## 🎯 Why it exists?
@@ -265,7 +265,7 @@ The following settings can be configured in the administration panel:
 - CORS
 - Vault/OpenBao instances (address, port, token, TLS, PKI mounts)
 - Metrics options (`per_certificate`, `enhanced_metrics`, pinned certificates)
-- Notifications (webhook URL and routed `webhooks[]` with severity levels)
+- Notifications (webhook URL and service, routed `webhooks[]` with severity levels)
 
 Saving shows whether a restart is needed: changes to thresholds, metrics options, CORS origins, and vault connection settings or display names only apply after a restart. Secrets (Vault tokens, webhook URLs, the admin password hash) are masked in the settings API; leave a masked field unchanged to keep the stored value. A new vault, or a vault whose address changes, needs a fresh token.
 

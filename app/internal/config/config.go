@@ -79,10 +79,42 @@ type NotificationsConfig struct {
 	// WebhookURL receives a JSON POST when a certificate crosses into the
 	// warning or critical expiration window. Empty disables webhook delivery.
 	WebhookURL string
+	// WebhookFormat is the body format sent to WebhookURL (see WebhookFormats).
+	WebhookFormat string
 	// Webhooks adds routed targets alongside the legacy WebhookURL. Each
 	// target carries its own severity filter; all matching targets are
 	// fanned out to on escalation with per-target retry.
 	Webhooks []WebhookTarget
+}
+
+// Webhook body formats. Auto detects the service from the URL and falls back
+// to the generic JSON body.
+const (
+	WebhookFormatAuto       = ""
+	WebhookFormatJSON       = "json"
+	WebhookFormatSlack      = "slack"
+	WebhookFormatDiscord    = "discord"
+	WebhookFormatTeams      = "teams"
+	WebhookFormatMattermost = "mattermost"
+	WebhookFormatRocketChat = "rocketchat"
+	WebhookFormatMatrix     = "matrix"
+	WebhookFormatNtfy       = "ntfy"
+)
+
+// ValidWebhookFormat reports whether format is one the notifier can send.
+func ValidWebhookFormat(format string) bool {
+	switch format {
+	case WebhookFormatAuto, WebhookFormatJSON, WebhookFormatSlack, WebhookFormatDiscord, WebhookFormatTeams,
+		WebhookFormatMattermost, WebhookFormatRocketChat, WebhookFormatMatrix, WebhookFormatNtfy:
+		return true
+	default:
+		return false
+	}
+}
+
+// NormalizeWebhookFormat trims and lowercases a configured format.
+func NormalizeWebhookFormat(format string) string {
+	return strings.ToLower(strings.TrimSpace(format))
 }
 
 // WebhookTarget is one routable notification endpoint.
@@ -93,6 +125,8 @@ type WebhookTarget struct {
 	// Levels gates delivery to a subset of severity tiers
 	// ("warning", "critical"). Empty means all tiers.
 	Levels []string `json:"levels,omitempty"`
+	// Format is the body format; empty detects the service from the URL.
+	Format string `json:"format,omitempty"`
 	// OriginalIndex is the stored position this target was masked from on
 	// admin GET; a blank URL on PUT restores the URL at that index. Never
 	// persisted (merge rebuilds targets without it).
@@ -140,8 +174,11 @@ type MetricsSettings struct {
 }
 
 type NotificationSettings struct {
-	WebhookURL string          `json:"webhook_url"`
-	Webhooks   []WebhookTarget `json:"webhooks,omitempty"`
+	WebhookURL string `json:"webhook_url"`
+	// WebhookFormat is the body format sent to WebhookURL. A nil value in an
+	// admin PUT keeps the stored one.
+	WebhookFormat *string         `json:"webhook_format,omitempty"`
+	Webhooks      []WebhookTarget `json:"webhooks,omitempty"`
 	// WebhookURLSet exists only in the admin API, where WebhookURL is masked:
 	// GET answers true when a URL is stored, and an explicit false on PUT
 	// removes it. It is never persisted.
@@ -256,6 +293,9 @@ func buildConfigFromSettings(settings SettingsFile) Config {
 	}
 	// Otherwise, keep defaults (PerCertificate: false, EnhancedMetrics: true)
 	notifications := NotificationsConfig{WebhookURL: strings.TrimSpace(settings.Notifications.WebhookURL)}
+	if settings.Notifications.WebhookFormat != nil {
+		notifications.WebhookFormat = NormalizeWebhookFormat(*settings.Notifications.WebhookFormat)
+	}
 	for _, target := range settings.Notifications.Webhooks {
 		targetURL := strings.TrimSpace(target.URL)
 		if targetURL == "" {
@@ -267,7 +307,7 @@ func buildConfigFromSettings(settings SettingsFile) Config {
 				levels = append(levels, normalized)
 			}
 		}
-		notifications.Webhooks = append(notifications.Webhooks, WebhookTarget{URL: targetURL, Levels: levels})
+		notifications.Webhooks = append(notifications.Webhooks, WebhookTarget{URL: targetURL, Levels: levels, Format: NormalizeWebhookFormat(target.Format)})
 	}
 	return Config{
 		Env:                  env,

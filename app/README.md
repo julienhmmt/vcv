@@ -52,6 +52,7 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 | `/api/admin/logout`       | POST    | Admin logout (JSON)                                      |
 | `/api/admin/settings`     | GET/PUT | Admin settings (JSON, requires auth)                     |
 | `/api/admin/docs`         | GET     | Admin documentation HTML (requires auth)                 |
+| `/api/admin/webhook/test` | POST    | Send a test webhook message (requires auth)              |
 | `/api/admin/vault`        | POST    | Add a Vault instance template (requires auth)            |
 | `/api/admin/vault/{id}`   | DELETE  | Remove a Vault instance (requires auth)                  |
 | `/api/cache/invalidate`   | POST    | Invalidate the certificate cache (requires auth)         |
@@ -86,8 +87,9 @@ Configuration is loaded from the first file found in this order (see `settingsCa
 - `certificates.expiration_thresholds.critical`, `certificates.expiration_thresholds.warning`
 - `metrics.per_certificate` (default **false**; prefer aggregate vault|pki|status metrics. When true, emits per-series labels for `certificate_id` and `common_name` — lab only; startup scrape logs a Warn. Per-cert `status` is only valid|revoked|expired, not warning/critical tiers), `metrics.enhanced_metrics`
 - `metrics.pinned_certificates` (certificate ids tracked explicitly; restart required)
-- `notifications.webhook_url` (optional; empty disables). POSTs a JSON alert when a certificate crosses the warning or critical threshold — see `ALERTING.md`.
-- `notifications.webhooks[]` (routed targets: `url`, optional `levels`, per-target retry)
+- `notifications.webhook_url` (optional; empty disables). POSTs an alert when a certificate crosses the warning or critical threshold — see `ALERTING.md`.
+- `notifications.webhook_format` (optional): service that receives the alert (`slack`, `discord`, `teams`, `mattermost`, `rocketchat`, `matrix`, `ntfy`, `json`); empty detects it from the URL.
+- `notifications.webhooks[]` (routed targets: `url`, optional `levels` and `format`, per-target retry)
 - `vaults[]`: list of Vault instances
   - `address`, `token`
   - `pki_mounts` (source of truth; recommended)
@@ -170,8 +172,8 @@ vcv is designed for **private networks**. Do not expose the listen port to the p
 
 When `notifications.webhook_url` is configured, this is the app's only
 outbound network call (everything else is inbound HTTP or reads from
-Vault). The URL is operator-configured, not derived from any request input,
-so it carries the same trust level as a Vault address or CORS origin — no
+Vault). The URL is operator-configured (the admin test
+button also accepts one, behind the admin session), so it carries the same trust level as a Vault address or CORS origin — no
 additional allowlisting beyond requiring an absolute `http`/`https` URL.
 The admin API masks it like a Vault token (see `ALERTING.md`) since
 provider-issued webhook URLs commonly embed an auth token in the path.

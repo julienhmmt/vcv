@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/svelte'
 import type { SettingsFile, VaultInstance } from '$lib/types'
 
@@ -10,6 +10,7 @@ vi.mock('$lib/stores/i18n.svelte', () => ({
   }),
 }))
 
+import { api } from '$lib/api'
 import AdminPanel from '$lib/components/admin/AdminPanel.svelte'
 
 function settings(overrides: Partial<SettingsFile> = {}): SettingsFile {
@@ -376,5 +377,57 @@ describe('AdminPanel vault rows', () => {
     render(AdminPanel, { props: baseProps() })
     expect(screen.getByLabelText('Critical (days)')).toHaveValue(7)
     expect(screen.getByLabelText('Warning (days)')).toHaveValue(30)
+  })
+})
+
+describe('AdminPanel webhook service and test', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('saves the chosen service for the main and routed webhooks', async () => {
+    const onSave = vi.fn()
+    render(AdminPanel, {
+      props: { ...baseProps({ notifications: { webhook_url: '', webhooks: [{ url: '', original_index: 0 }] } }), onSave },
+    })
+    await fireEvent.change(screen.getByRole('combobox', { name: 'Webhook URL: Service' }), { target: { value: 'teams' } })
+    await fireEvent.change(screen.getByRole('combobox', { name: 'Routed webhook 1: Service' }), { target: { value: 'matrix' } })
+    await fireEvent.submit(screen.getByPlaceholderText('New webhook URL').closest('form') as HTMLFormElement)
+
+    const saved = onSave.mock.calls[0][0] as SettingsFile
+    expect(saved.notifications?.webhook_format).toBe('teams')
+    expect(saved.notifications?.webhooks).toEqual([{ url: '', format: 'matrix', original_index: 0 }])
+  })
+
+  it('tests the typed URL and hides the result after an edit', async () => {
+    const test = vi.spyOn(api, 'adminTestWebhook').mockResolvedValue({ delivered: false, status: 404 })
+    render(AdminPanel, { props: baseProps() })
+    const button = screen.getByRole('button', { name: 'Send a test' }) as HTMLButtonElement
+    expect(button.disabled).toBe(true)
+
+    const input = screen.getByPlaceholderText('New webhook URL')
+    await fireEvent.input(input, { target: { value: 'https://hooks.example.com/a' } })
+    await fireEvent.click(button)
+    expect(test).toHaveBeenCalledWith({ url: 'https://hooks.example.com/a', format: '' })
+    expect(await screen.findByText('The service refused the message (status 404).')).toBeInTheDocument()
+
+    await fireEvent.input(input, { target: { value: 'https://hooks.example.com/b' } })
+    expect(screen.queryByText('The service refused the message (status 404).')).toBeNull()
+  })
+
+  it.each([
+    [{ delivered: true }, 'Test message sent.'],
+    [{ delivered: false }, 'No answer from this URL.'],
+  ])('tests a stored routed URL: %o', async (response, message) => {
+    const test = vi.spyOn(api, 'adminTestWebhook').mockResolvedValue(response)
+    render(AdminPanel, { props: baseProps({ notifications: { webhook_url: '', webhooks: [{ url: '', original_index: 0 }] } }) })
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Send a test' })[1])
+    expect(test).toHaveBeenCalledWith({ url: '', format: '', original_index: 0 })
+    expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+
+  it('says when the test itself fails', async () => {
+    vi.spyOn(api, 'adminTestWebhook').mockRejectedValue(new Error('offline'))
+    render(AdminPanel, { props: baseProps({ notifications: { webhook_url: '', webhook_url_set: true } }) })
+    await fireEvent.click(screen.getByRole('button', { name: 'Send a test' }))
+    expect(await screen.findByText('The test could not be run.')).toBeInTheDocument()
   })
 })

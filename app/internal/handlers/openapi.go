@@ -98,6 +98,12 @@ func openAPIPaths() map[string]any {
 		},
 		"/api/admin/docs":     get("Admin documentation", "Embedded operational docs HTML. Requires admin session."),
 		"/api/admin/settings": get("Admin settings", "Masked settings JSON (tokens masked). Requires admin session. PUT accepts the same shape; blank/masked tokens preserve the stored value."),
+		"/api/admin/webhook/test": map[string]any{
+			"post": map[string]any{
+				"summary": "Send a test webhook message", "description": "Sends one message to the given url and format; a blank url uses the stored one (original_index for a routed webhook). Requires admin session.",
+				"responses": map[string]any{"200": map[string]any{"description": "Outcome: delivered, and the service's status when it refused"}, "400": map[string]any{"description": "Invalid webhook"}},
+			},
+		},
 		"/api/admin/vault": map[string]any{
 			"post": map[string]any{
 				"summary": "Add Vault instance", "description": "Requires admin session.",

@@ -23,7 +23,7 @@ VaultCertsViewer (vcv) peut surveiller simultanément plusieurs moteurs PKI via 
 - Détail du certificat avec navigation dans la chaîne de signature ; affiché en feuille sur mobile.
 - Choix de la langue (en, fr, es, de, it) et du thème (clair/sombre).
 - Panneau d'administration : gestion de la configuration via interface web (optionnel, protégé par bcrypt).
-- Webhooks d'expiration : alertes JSON au franchissement des seuils, avec cibles routées par sévérité. Voir [ALERTING.md](ALERTING.md).
+- Webhooks d'expiration pour Discord, Matrix, Mattermost, Microsoft Teams, ntfy, Rocket.Chat, Slack ou en JSON générique, avec cibles routées par sévérité. Voir [ALERTING.md](ALERTING.md).
 - Métriques Prometheus : voir le document [PROMETHEUS_METRICS.md](PROMETHEUS_METRICS.md).
 
 ## 🎯 Pourquoi cet outil existe-t-il ?
@@ -266,7 +266,7 @@ Les fonctionnalités du panneau d'administration sont les suivantes :
 - Configuration des seuils d'expiration des certificats
 - Configuration des CORS
 - Configuration des instances Vault/OpenBao (adresse, port, token, TLS, montages PKI à surveiller)
-- Configuration des notifications (URL de webhook et `webhooks[]` routés avec niveaux de sévérité)
+- Configuration des notifications (URL et service du webhook, `webhooks[]` routés avec niveaux de sévérité)
 
 L'enregistrement indique si un redémarrage est nécessaire : les seuils, les options de métriques, les origines CORS, ainsi que la connexion et le nom d'affichage d'un Vault ne sont pris en compte qu'après redémarrage.
 Les secrets (tokens Vault, URL de webhook, hash du mot de passe admin) sont masqués dans l'API de paramètres ; laissez un champ masqué inchangé pour conserver la valeur stockée.
@@ -296,7 +296,8 @@ Ces valeurs contrôlent :
 
 ## 🔔 Notifications par webhook
 
-Lorsque `notifications.webhook_url` est configuré, VaultCertsViewer envoie une alerte JSON à cette URL dès qu'un certificat franchit le seuil d'avertissement ou critique, même si personne n'a le tableau de bord ouvert.
+Lorsque `notifications.webhook_url` est configuré, VaultCertsViewer envoie une alerte à cette URL dès qu'un certificat franchit le seuil d'avertissement ou critique, même si personne n'a le tableau de bord ouvert.
+Choisissez le service (Discord, Teams, ntfy, etc.) et envoyez un message de test depuis la page d'administration.
 Vous pouvez aussi définir des cibles routées dans `notifications.webhooks[]`, avec des niveaux de sévérité.
 Comme un token Vault, l'URL de webhook est masquée dans l'API d'administration, car les URL fournies par les services contiennent souvent un jeton dans le chemin.
 Voir [ALERTING.md](ALERTING.md) pour le détail.

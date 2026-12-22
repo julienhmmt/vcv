@@ -5,9 +5,7 @@
 package notify
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -106,6 +104,22 @@ func (s *targetState) needsAlert(current tier, critical []certs.Certificate) boo
 	})
 }
 
+// newFirst orders certificates for a message, which may not list them all:
+// those not alerted yet, then the soonest to expire.
+func (s *targetState) newFirst(certificates []certs.Certificate) []certs.Certificate {
+	return slices.SortedStableFunc(slices.Values(certificates), func(a, b certs.Certificate) int {
+		_, alertedA := s.critical[a.ID]
+		_, alertedB := s.critical[b.ID]
+		if alertedA != alertedB {
+			if alertedA {
+				return 1
+			}
+			return -1
+		}
+		return a.ExpiresAt.Compare(b.ExpiresAt)
+	})
+}
+
 // record remembers a delivered alert.
 func (s *targetState) record(current tier, critical []certs.Certificate) {
 	s.tier = current
@@ -143,7 +157,7 @@ func resolveTargets(settings config.Config) []config.WebhookTarget {
 	var targets []config.WebhookTarget
 	if legacy := strings.TrimSpace(settings.Notifications.WebhookURL); legacy != "" {
 		seen[legacy] = struct{}{}
-		targets = append(targets, config.WebhookTarget{URL: legacy})
+		targets = append(targets, config.WebhookTarget{URL: legacy, Format: settings.Notifications.WebhookFormat})
 	}
 	for _, target := range settings.Notifications.Webhooks {
 		if target.URL == "" {
@@ -216,10 +230,14 @@ func (n *Notifier) Check(ctx context.Context) {
 	if current == tierNone {
 		return
 	}
-	var criticalCertificates []certs.Certificate
+	var criticalCertificates, expiring []certs.Certificate
 	for _, certificate := range certificates {
-		if certs.StatusAt(certificate, thresholds.Critical, thresholds.Warning, now) == certs.StatusCritical {
+		status := certs.StatusAt(certificate, thresholds.Critical, thresholds.Warning, now)
+		if status == certs.StatusCritical {
 			criticalCertificates = append(criticalCertificates, certificate)
+		}
+		if status == current.String() {
+			expiring = append(expiring, certificate)
 		}
 	}
 	for _, target := range targets {
@@ -234,7 +252,7 @@ func (n *Notifier) Check(ctx context.Context) {
 		if !state.needsAlert(current, criticalCertificates) {
 			continue
 		}
-		if deliverErr := n.deliverWithRetry(ctx, target.URL, current, warning, critical, thresholds); deliverErr != nil {
+		if deliverErr := n.deliverWithRetry(ctx, target, newMessage(current, warning, critical, thresholds, state.newFirst(expiring))); deliverErr != nil {
 			logger.Get().Warn().Err(deliverErr).Str("tier", current.String()).Msg("notify: webhook delivery failed, will retry next check")
 			continue
 		}
@@ -256,65 +274,66 @@ func (n *Notifier) listCertificates(ctx context.Context) ([]certs.Certificate, i
 // deliverWithRetry attempts delivery up to deliveryAttempts times with
 // backoff. The returned error never contains the webhook URL (see
 // errWebhookDeliveryFailed).
-func (n *Notifier) deliverWithRetry(ctx context.Context, webhookURL string, current tier, warning, critical int, thresholds config.ExpirationThresholds) error {
+func (n *Notifier) deliverWithRetry(ctx context.Context, target config.WebhookTarget, msg message) error {
 	var err error
 	for attempt := 0; attempt < deliveryAttempts; attempt++ {
 		if attempt > 0 {
 			n.sleep(deliveryBackoff[attempt-1])
 		}
-		if err = n.deliver(ctx, webhookURL, current, warning, critical, thresholds); err == nil {
+		if err = deliver(ctx, n.client, target.URL, target.Format, msg); err == nil {
 			return nil
 		}
 	}
 	return err
 }
 
-type webhookPayload struct {
-	// Text is a plain-language summary; Slack, Discord, and Mattermost all
-	// render a top-level "text" field out of the box with no extra config.
-	Text          string            `json:"text"`
-	Tier          string            `json:"tier"`
-	WarningCount  int               `json:"warning_count"`
-	CriticalCount int               `json:"critical_count"`
-	Thresholds    webhookThresholds `json:"thresholds"`
-}
-
-type webhookThresholds struct {
-	WarningDays  int `json:"warning_days"`
-	CriticalDays int `json:"critical_days"`
-}
-
-func (n *Notifier) deliver(ctx context.Context, webhookURL string, current tier, warning, critical int, thresholds config.ExpirationThresholds) error {
+func newMessage(current tier, warning, critical int, thresholds config.ExpirationThresholds, certificates []certs.Certificate) message {
 	count, days := warning, thresholds.Warning
 	if current == tierCritical {
 		count, days = critical, thresholds.Critical
 	}
-	payload := webhookPayload{
-		Text:          fmt.Sprintf("%d certificate(s) expiring within %d days or fewer (%s)", count, days, current),
-		Tier:          current.String(),
-		WarningCount:  warning,
-		CriticalCount: critical,
-		Thresholds:    webhookThresholds{WarningDays: thresholds.Warning, CriticalDays: thresholds.Critical},
+	return message{
+		tier:         current.String(),
+		summary:      fmt.Sprintf("%d certificate(s) expiring within %d days or fewer (%s)", count, days, current),
+		warning:      warning,
+		critical:     critical,
+		thresholds:   thresholds,
+		certificates: certificates,
 	}
+}
 
-	body, err := json.Marshal(payload)
+// deliver sends the message once. The returned error never contains the
+// webhook URL.
+func deliver(ctx context.Context, client *http.Client, webhookURL, format string, msg message) error {
+	req, err := newWebhookRequest(ctx, webhookURL, format, msg)
 	if err != nil {
-		return fmt.Errorf("marshal webhook payload: %w", err)
+		return err
 	}
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhookURL, bytes.NewReader(body))
-	if err != nil {
-		return errWebhookDeliveryFailed
-	}
-	req.Header.Set("Content-Type", "application/json")
-
-	resp, err := n.client.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		return errWebhookDeliveryFailed
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 300 {
-		return fmt.Errorf("webhook returned status %d", resp.StatusCode)
+		return &StatusError{Status: resp.StatusCode}
 	}
 	return nil
+}
+
+// StatusError reports a webhook that answered with a non-2xx status.
+type StatusError struct {
+	Status int
+}
+
+func (e *StatusError) Error() string {
+	return fmt.Sprintf("webhook returned status %d", e.Status)
+}
+
+// SendTest sends one test message, without retry or effect on the alerts
+// already sent.
+func SendTest(ctx context.Context, webhookURL, format string) error {
+	return deliver(ctx, &http.Client{Timeout: httpTimeout}, webhookURL, format, message{
+		tier:    "test",
+		summary: "Test message from VaultCertsViewer: this webhook works.",
+	})
 }

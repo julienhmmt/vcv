@@ -107,9 +107,35 @@ export interface CORSSettings {
   allow_credentials?: boolean
 }
 
+/** Body format of a webhook; empty detects the service from the URL. */
+export type WebhookFormat =
+  | ''
+  | 'json'
+  | 'slack'
+  | 'discord'
+  | 'teams'
+  | 'mattermost'
+  | 'rocketchat'
+  | 'matrix'
+  | 'ntfy'
+
+/** Webhook to test; a blank URL means the stored one (original_index for a routed webhook). */
+export interface WebhookTestRequest {
+  url: string
+  format: WebhookFormat
+  original_index?: number
+}
+
+export interface WebhookTestResponse {
+  delivered: boolean
+  /** Answer of the service when it refused; absent when it could not be reached. */
+  status?: number
+}
+
 export interface WebhookTarget {
   url: string
   levels?: string[]
+  format?: WebhookFormat
   /** Stored position stamped by the server on GET; lets a blank (masked) URL keep its own stored value on PUT. */
   original_index?: number
 }
@@ -118,6 +144,7 @@ export interface NotificationSettings {
   webhook_url?: string
   /** true when a URL is stored (the URL itself is masked); send false to remove it. */
   webhook_url_set?: boolean
+  webhook_format?: WebhookFormat
   webhooks?: WebhookTarget[]
 }
 

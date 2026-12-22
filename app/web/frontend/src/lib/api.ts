@@ -10,6 +10,8 @@ import type {
   PublicConfigResponse,
   SettingsFile,
   StatusResponse,
+  WebhookTestRequest,
+  WebhookTestResponse,
 } from './types'
 
 export class ApiError extends Error {
@@ -140,6 +142,13 @@ export const api = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(settings),
+    })
+  },
+  adminTestWebhook(webhook: WebhookTestRequest): Promise<WebhookTestResponse> {
+    return request<WebhookTestResponse>('/api/admin/webhook/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(webhook),
     })
   },
   adminAddVault(): Promise<AdminVaultAddedResponse> {

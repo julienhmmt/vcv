@@ -190,11 +190,8 @@ func TestNotifier_CertListError_NoOp(t *testing.T) {
 // request URL. deliver() must never let that raw error escape.
 func TestNotifier_DeliveryErrorNeverLeaksURL(t *testing.T) {
 	const secretURL = "http://127.0.0.1:1/services/T000SECRET/B111SECRET/XXXXSECRETTOKEN"
-	lister := fakeCertLister{certificates: []certs.Certificate{certExpiringIn("a", 20)}}
-	settings := func() (config.Config, error) { return settingsWithWebhook(secretURL), nil }
-	n := New(lister, settings)
 
-	err := n.deliver(context.Background(), secretURL, tierWarning, 1, 0, config.ExpirationThresholds{Warning: 30, Critical: 7})
+	err := SendTest(context.Background(), secretURL, config.WebhookFormatAuto)
 
 	require.Error(t, err)
 	assert.NotContains(t, err.Error(), "SECRET")
