@@ -52,6 +52,8 @@ func openAPIPaths() map[string]any {
 					map[string]any{"name": "issuer", "in": "query", "schema": map[string]any{"type": "string"}, "description": "Exact case-sensitive issuer common name."},
 					map[string]any{"name": "key_algorithm", "in": "query", "schema": map[string]any{"type": "string"}, "description": "Exact case-sensitive public key algorithm."},
 					map[string]any{"name": "key_size", "in": "query", "schema": map[string]any{"type": "integer", "minimum": 1}, "description": "Exact public key size in bits."},
+					map[string]any{"name": "min_days", "in": "query", "schema": map[string]any{"type": "integer", "minimum": 0}, "description": "Inclusive lower bound on days until expiry."},
+					map[string]any{"name": "max_days", "in": "query", "schema": map[string]any{"type": "integer", "minimum": 0}, "description": "Inclusive upper bound on days until expiry."},
 					map[string]any{"name": "sort", "in": "query", "schema": map[string]any{"type": "string"}, "description": "One of commonName,expiresAt,vault,pki."},
 					map[string]any{"name": "order", "in": "query", "schema": map[string]any{"type": "string"}, "description": "asc or desc (default asc)."},
 					map[string]any{"name": "page", "in": "query", "schema": map[string]any{"type": "integer"}, "description": "1-based page number."},

@@ -30,7 +30,7 @@ func TestCollector_SlowCheckSnapshotStampedAfterCheck(t *testing.T) {
 	}).Return(nil)
 	vaultInstances := []config.VaultInstance{{ID: "vault-a"}}
 	statusClients := map[string]vault.Client{"vault-a": mockVault}
-	raw := NewCertificateCollectorWithVaults(overall, statusClients, config.ExpirationThresholds{Critical: 7, Warning: 30}, config.MetricsConfig{}, vaultInstances)
+	raw := NewCertificateCollectorWithVaults(overall, statusClients, config.ExpirationThresholds{Critical: 7, Warning: 30}, config.MetricsConfig{}, vaultInstances, nil)
 	collector, ok := raw.(*certificateCollector)
 	require.True(t, ok)
 	collector.now = func() time.Time { return clock }

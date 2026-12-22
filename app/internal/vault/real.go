@@ -72,9 +72,11 @@ type realClient struct {
 	cache    *cache.Cache
 	stopChan chan struct{}
 	stopOnce sync.Once
-	// listMu guards inflight, the certificate listing currently running, if any.
-	listMu   sync.Mutex
-	inflight *listCall
+	// listMu guards inflight, the certificate listing currently running, if any,
+	// and generation, which InvalidateCache bumps.
+	listMu     sync.Mutex
+	inflight   *listCall
+	generation uint64
 }
 
 func decodeBase64String(value string) ([]byte, error) {
@@ -237,6 +239,7 @@ func (c *realClient) Shutdown() {
 // it runs. done is closed after certificates and err are set.
 type listCall struct {
 	done         chan struct{}
+	generation   uint64
 	certificates []certs.Certificate
 	err          error
 }
@@ -278,7 +281,7 @@ func (c *realClient) joinListing(ctx context.Context) *listCall {
 			return call
 		}
 	}
-	call := &listCall{done: make(chan struct{})}
+	call := &listCall{done: make(chan struct{}), generation: c.generation}
 	c.inflight = call
 	// Detached from the caller's ctx: a client disconnect or the server
 	// WriteTimeout must not abort the listing, or the cache never fills and
@@ -301,7 +304,7 @@ func (c *realClient) runListing(ctx context.Context, cancel context.CancelFunc, 
 			call.err = fmt.Errorf("certificate listing panicked: %v", recovered)
 		}
 	}()
-	call.certificates, call.err = c.listCertificates(ctx)
+	call.certificates, call.err = c.listCertificates(ctx, call.generation)
 }
 
 // cancelOnShutdown aborts the listing when the client is shut down. It exits
@@ -318,14 +321,17 @@ func (c *realClient) cancelOnShutdown(ctx context.Context, cancel context.Cancel
 // retries right after receiving a result sees the cache or starts a fresh listing.
 func (c *realClient) finishListing(call *listCall) {
 	c.listMu.Lock()
-	c.inflight = nil
+	// InvalidateCache may have dropped this listing and another one started.
+	if c.inflight == call {
+		c.inflight = nil
+	}
 	c.listMu.Unlock()
 	close(call.done)
 }
 
 // listCertificates lists every mount and caches a complete inventory. It does
 // not check the cache first: callers go through ListCertificates.
-func (c *realClient) listCertificates(ctx context.Context) ([]certs.Certificate, error) {
+func (c *realClient) listCertificates(ctx context.Context, generation uint64) ([]certs.Certificate, error) {
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Strs("mounts", c.mounts).
@@ -398,7 +404,7 @@ func (c *realClient) listCertificates(ctx context.Context) ([]certs.Certificate,
 			Msg("certificate listing incomplete, result not cached")
 		return allCertificates, nil
 	}
-	c.cache.Set(cacheVersion+":certificates", allCertificates)
+	c.cacheSet(generation, cacheVersion+":certificates", allCertificates)
 
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
@@ -644,6 +650,7 @@ func (c *realClient) GetCertificateDetails(ctx context.Context, serialNumber str
 		}
 	}
 
+	generation := c.cacheGeneration()
 	certificatePEM, err := c.fetchCertificatePEM(ctx, mount, serial)
 	if err != nil {
 		return certs.DetailedCertificate{}, err
@@ -694,7 +701,7 @@ func (c *realClient) GetCertificateDetails(ctx context.Context, serialNumber str
 	}
 
 	// Cache the full detailed certificate
-	c.cache.Set(cacheKey, details)
+	c.cacheSet(generation, cacheKey, details)
 
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
@@ -868,10 +875,31 @@ func (c *realClient) InvalidateCache() {
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Msg("invalidating vault client cache")
+	c.listMu.Lock()
+	c.generation++
+	c.inflight = nil
 	c.cache.Clear()
+	c.listMu.Unlock()
 	logger.Get().Debug().
 		Str("vault_addr", c.addr).
 		Msg("cache invalidated successfully")
+}
+
+// cacheGeneration identifies the cache content a Vault read started from.
+func (c *realClient) cacheGeneration() uint64 {
+	c.listMu.Lock()
+	defer c.listMu.Unlock()
+	return c.generation
+}
+
+// cacheSet stores data read from Vault, unless the cache was invalidated since
+// the read started: that data may predate what the user asked to refresh.
+func (c *realClient) cacheSet(generation uint64, key string, data any) {
+	c.listMu.Lock()
+	defer c.listMu.Unlock()
+	if generation == c.generation {
+		c.cache.Set(key, data)
+	}
 }
 
 func (c *realClient) CacheSize() int {
@@ -889,13 +917,16 @@ func getMapKeys(m map[string]any) []string {
 	return keys
 }
 
-// buildSANs collects the subject alternative names (DNS, IP, email) from a certificate.
+// buildSANs collects the subject alternative names (DNS, IP, email, URI) from a certificate.
 func buildSANs(cert *x509.Certificate) []string {
-	sans := make([]string, 0, len(cert.DNSNames)+len(cert.IPAddresses)+len(cert.EmailAddresses))
+	sans := make([]string, 0, len(cert.DNSNames)+len(cert.IPAddresses)+len(cert.EmailAddresses)+len(cert.URIs))
 	sans = append(sans, cert.DNSNames...)
 	for _, address := range cert.IPAddresses {
 		sans = append(sans, address.String())
 	}
 	sans = append(sans, cert.EmailAddresses...)
+	for _, uri := range cert.URIs {
+		sans = append(sans, uri.String())
+	}
 	return sans
 }
