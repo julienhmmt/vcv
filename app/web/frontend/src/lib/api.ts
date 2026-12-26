@@ -2,7 +2,6 @@ import type {
   AdminDocsResponse,
   AdminSessionResponse,
   AdminSettingsResponse,
-  AdminVaultAddedResponse,
   CertificatesEnvelope,
   DetailedCertificate,
   I18nResponse,
@@ -150,9 +149,6 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(webhook),
     })
-  },
-  adminAddVault(): Promise<AdminVaultAddedResponse> {
-    return request<AdminVaultAddedResponse>('/api/admin/vault', { method: 'POST' })
   },
   adminDeleteVault(id: string): Promise<void> {
     return requestVoid(`/api/admin/vault/${encodeURIComponent(id)}`, { method: 'DELETE' })

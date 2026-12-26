@@ -7,6 +7,16 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Each HTTP request is logged once, with its real duration.
+- The multi-replica warning only appears when `VCV_REPLICAS`, `REPLICA_COUNT` or `REPLICAS` declares more than one replica, no longer on every Kubernetes, Nomad, Fly or Knative deployment.
+- No CORS origin is allowed by default in dev either. Set `cors.allowed_origins` to allow one.
+
+### Removed
+
+- `POST /api/admin/vault`, which only returned a blank vault. The admin page creates it itself.
+
 ## [1.12.0] - 2026-12-22
 
 ### Added

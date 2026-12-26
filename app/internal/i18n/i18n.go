@@ -310,7 +310,6 @@ type Messages struct {
 	AdminErrTooManyAttempts          string `json:"adminErrTooManyAttempts"`
 	AdminErrLoadSettings             string `json:"adminErrLoadSettings"`
 	AdminErrSaveSettings             string `json:"adminErrSaveSettings"`
-	AdminErrAddVault                 string `json:"adminErrAddVault"`
 }
 
 // Response is the payload returned by the /api/i18n endpoint.
@@ -624,7 +623,6 @@ var englishMessages = Messages{
 	AdminErrTooManyAttempts:          "Too many attempts. Try again in a few minutes.",
 	AdminErrLoadSettings:             "Failed to load settings",
 	AdminErrSaveSettings:             "Failed to save settings",
-	AdminErrAddVault:                 "Failed to add vault",
 }
 
 var frenchMessages = Messages{
@@ -914,7 +912,6 @@ var frenchMessages = Messages{
 	AdminErrTooManyAttempts:          "Trop de tentatives. Réessayez dans quelques minutes.",
 	AdminErrLoadSettings:             "Échec du chargement des paramètres",
 	AdminErrSaveSettings:             "Échec de l'enregistrement des paramètres",
-	AdminErrAddVault:                 "Échec de l'ajout du coffre",
 }
 
 var spanishMessages = Messages{
@@ -1204,7 +1201,6 @@ var spanishMessages = Messages{
 	AdminErrTooManyAttempts:          "Demasiados intentos. Vuelva a intentarlo en unos minutos.",
 	AdminErrLoadSettings:             "Error al cargar la configuración",
 	AdminErrSaveSettings:             "Error al guardar la configuración",
-	AdminErrAddVault:                 "Error al añadir el vault",
 }
 
 var germanMessages = Messages{
@@ -1494,7 +1490,6 @@ var germanMessages = Messages{
 	AdminErrTooManyAttempts:          "Zu viele Versuche. Versuchen Sie es in einigen Minuten erneut.",
 	AdminErrLoadSettings:             "Einstellungen konnten nicht geladen werden",
 	AdminErrSaveSettings:             "Einstellungen konnten nicht gespeichert werden",
-	AdminErrAddVault:                 "Vault konnte nicht hinzugefügt werden",
 }
 
 var italianMessages = Messages{
@@ -1784,7 +1779,6 @@ var italianMessages = Messages{
 	AdminErrTooManyAttempts:          "Troppi tentativi. Riprova tra qualche minuto.",
 	AdminErrLoadSettings:             "Impossibile caricare le impostazioni",
 	AdminErrSaveSettings:             "Impossibile salvare le impostazioni",
-	AdminErrAddVault:                 "Impossibile aggiungere il vault",
 }
 
 // MessagesForLanguage returns the translations for a given language code.

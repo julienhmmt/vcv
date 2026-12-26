@@ -53,7 +53,6 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 | `/api/admin/settings`     | GET/PUT | Admin settings (JSON, requires auth)                     |
 | `/api/admin/docs`         | GET     | Admin documentation HTML (requires auth)                 |
 | `/api/admin/webhook/test` | POST    | Send a test webhook message (requires auth)              |
-| `/api/admin/vault`        | POST    | Add a Vault instance template (requires auth)            |
 | `/api/admin/vault/{id}`   | DELETE  | Remove a Vault instance (requires auth)                  |
 | `/api/cache/invalidate`   | POST    | Invalidate the certificate cache (requires auth)         |
 
@@ -163,9 +162,8 @@ vcv is designed for **private networks**. Do not expose the listen port to the p
 5. Admin panel: set `admin.password` to a bcrypt hash to enable; omit the field
    (or use an invalid hash) to disable. Sessions are in-process memory (sticky
    sessions or external store needed for horizontal scale). At startup with
-   admin enabled, the server logs a warning when it detects a multi-replica
-   environment (Kubernetes, Nomad, Fly, Knative, or `VCV_REPLICAS` /
-   `REPLICA_COUNT` / `REPLICAS` other than 0/1).
+   admin enabled, the server logs a warning when `VCV_REPLICAS`,
+   `REPLICA_COUNT` or `REPLICAS` declares more than one replica.
 6. TLS to Vault: `tls_insecure: false` plus CA material in production.
 
 ### Outbound webhook notifications

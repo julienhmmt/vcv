@@ -21,7 +21,6 @@ import (
 	vcverrors "vcv/internal/errors"
 	"vcv/internal/httputil"
 	"vcv/internal/logger"
-	"vcv/internal/middleware"
 	"vcv/internal/vault"
 )
 
@@ -409,35 +408,28 @@ func shouldFallbackToDirectWrite(err error) bool {
 	return false
 }
 
-// validateVaultInstance validates one vault entry and normalizes its PKI
-// mount fields. seen tracks duplicate IDs across the whole settings file.
-func validateVaultInstance(vault config.VaultInstance, seen map[string]struct{}) (config.VaultInstance, error) {
+// validateVaultInstance validates one vault entry. seen tracks duplicate IDs across the whole settings file.
+func validateVaultInstance(vault config.VaultInstance, seen map[string]struct{}) error {
 	id := strings.TrimSpace(vault.ID)
 	address := strings.TrimSpace(vault.Address)
 	token := strings.TrimSpace(vault.Token)
 	if id == "" {
-		return vault, vcverrors.ErrVaultIDEmpty
+		return vcverrors.ErrVaultIDEmpty
 	}
 	if _, ok := seen[id]; ok {
-		return vault, vcverrors.ErrDuplicateVaultID
+		return vcverrors.ErrDuplicateVaultID
 	}
 	seen[id] = struct{}{}
 	if address == "" {
-		return vault, errors.New("vault address is empty")
+		return errors.New("vault address is empty")
 	}
 	if _, err := url.ParseRequestURI(address); err != nil {
-		return vault, vcverrors.ErrInvalidAddress
+		return vcverrors.ErrInvalidAddress
 	}
 	if token == "" {
-		return vault, vcverrors.ErrInvalidToken
+		return vcverrors.ErrInvalidToken
 	}
-	if len(vault.PKIMounts) == 0 {
-		if strings.TrimSpace(vault.PKIMount) == "" {
-			vault.PKIMount = "pki"
-		}
-		vault.PKIMounts = []string{vault.PKIMount}
-	}
-	return vault, nil
+	return nil
 }
 
 // validateWebhookTarget rejects malformed routed targets: bad URLs,
@@ -504,19 +496,11 @@ func validateSettings(settings config.SettingsFile) error {
 
 	seen := make(map[string]struct{})
 	for _, vault := range settings.Vaults {
-		if _, err := validateVaultInstance(vault, seen); err != nil {
+		if err := validateVaultInstance(vault, seen); err != nil {
 			return err
 		}
 	}
 	return nil
-}
-
-func newVaultKey() (string, error) {
-	buf := make([]byte, 12)
-	if _, err := rand.Read(buf); err != nil {
-		return "", err
-	}
-	return base64.RawURLEncoding.EncodeToString(buf), nil
 }
 
 // isBcryptHash reports whether s looks like a bcrypt hash ($2a$/$2b$/$2y$).
@@ -524,8 +508,7 @@ func isBcryptHash(s string) bool {
 	return strings.HasPrefix(s, "$2a$") || strings.HasPrefix(s, "$2b$") || strings.HasPrefix(s, "$2y$")
 }
 
-// RegisterAdminRoutes wires the JSON admin API. HTMX routes have been removed
-// in favor of the Svelte admin panel that talks to /api/admin/*.
+// RegisterAdminRoutes wires the JSON admin API used by the Svelte admin panel.
 // Admin remains optional: missing/invalid password skips registration with a clear log.
 // proxy carries app.trust_proxy / app.trusted_auth_header (same trust as
 // global RateLimit / CSRF).
@@ -573,10 +556,6 @@ func RegisterAdminRoutes(router chi.Router, settingsPath string, env config.Envi
 			}
 			cacheClient.InvalidateCache()
 			w.WriteHeader(http.StatusNoContent)
-			requestID := middleware.GetRequestID(r.Context())
-			logger.HTTPEvent(r.Method, r.URL.Path, http.StatusNoContent, 0).
-				Str("request_id", requestID).
-				Msg("invalidated cache")
 			auditor.log(r, "admin.cache_invalidate", true, nil)
 		})
 	})
@@ -584,28 +563,17 @@ func RegisterAdminRoutes(router chi.Router, settingsPath string, env config.Envi
 	if proxy.TrustedAuthHeader != "" && !proxy.TrustProxy {
 		logger.Get().Warn().Msg("admin trusted_auth_header is set but trust_proxy is false: proxy identity ignored (header would be spoofable)")
 	}
-	if multiReplicaLikely() {
+	if multiReplicaConfigured() {
 		logger.Get().Warn().Msg("admin sessions are held in process memory; with more than one replica, use sticky sessions (or a single admin replica) or logins will flap")
 	}
 	return true
 }
 
-// multiReplicaLikely reports whether the process probably runs alongside
-// other replicas that do not share memory. Admin sessions live in the
-// process, so a second replica without sticky sessions drops logins.
-func multiReplicaLikely() bool {
-	if os.Getenv("KUBERNETES_SERVICE_HOST") != "" {
-		return true
-	}
-	if os.Getenv("NOMAD_ALLOC_ID") != "" {
-		return true
-	}
-	if os.Getenv("FLY_APP_NAME") != "" {
-		return true
-	}
-	if os.Getenv("K_SERVICE") != "" {
-		return true
-	}
+// multiReplicaConfigured reports whether the operator declared more than one
+// replica. Admin sessions live in the process, so a second replica without
+// sticky sessions drops logins. The platform alone (Kubernetes, Nomad, ...)
+// says nothing about the replica count, so it is not used as a signal.
+func multiReplicaConfigured() bool {
 	for _, key := range []string{"VCV_REPLICAS", "REPLICA_COUNT", "REPLICAS"} {
 		if n := strings.TrimSpace(os.Getenv(key)); n != "" && n != "0" && n != "1" {
 			return true

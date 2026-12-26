@@ -1,16 +1,7 @@
 package handlers
 
-import (
-	"net/http"
+import "net/http"
 
-	"vcv/internal/logger"
-	"vcv/internal/middleware"
-)
-
-func HealthCheck(w http.ResponseWriter, r *http.Request) {
-	requestID := middleware.GetRequestID(r.Context())
-	logger.HTTPEvent(r.Method, r.URL.Path, http.StatusOK, 0).
-		Str("request_id", requestID).
-		Msg("health check")
+func HealthCheck(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }

@@ -104,12 +104,6 @@ func openAPIPaths() map[string]any {
 				"responses": map[string]any{"200": map[string]any{"description": "Outcome: delivered, and the service's status when it refused"}, "400": map[string]any{"description": "Invalid webhook"}},
 			},
 		},
-		"/api/admin/vault": map[string]any{
-			"post": map[string]any{
-				"summary": "Add Vault instance", "description": "Requires admin session.",
-				"responses": map[string]any{"200": map[string]any{"description": "OK"}},
-			},
-		},
 		"/api/admin/vault/{id}": map[string]any{
 			"delete": map[string]any{
 				"summary": "Remove Vault instance", "description": "Requires admin session.",

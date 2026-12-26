@@ -132,8 +132,11 @@ func TestNormalizeVaultInstances(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if len(result) != tt.expected {
-				t.Fatalf("expected %d instances, got %d", tt.expected, len(result))
+			if len(result) != len(tt.instances) {
+				t.Fatalf("expected %d instances, got %d", len(tt.instances), len(result))
+			}
+			if enabled := enabledVaultInstances(result); len(enabled) != tt.expected {
+				t.Fatalf("expected %d enabled instances, got %d", tt.expected, len(enabled))
 			}
 		})
 	}
@@ -309,7 +312,7 @@ func TestConvertVaultInstanceToLegacy(t *testing.T) {
 		TLSServerName:   "vault.example.com",
 	}
 
-	legacy := convertVaultInstanceToLegacy(instance)
+	legacy := VaultClientConfig(instance)
 
 	if legacy.Addr != instance.Address {
 		t.Fatalf("expected Addr %s, got %s", instance.Address, legacy.Addr)
@@ -379,7 +382,7 @@ func TestVaultPKIMounts(t *testing.T) {
 	}
 }
 
-func TestNormalizeAllVaultInstances_CleansPKIMounts(t *testing.T) {
+func TestNormalizeVaultInstances_CleansPKIMounts(t *testing.T) {
 	tests := []struct {
 		name     string
 		instance VaultInstance
@@ -394,7 +397,7 @@ func TestNormalizeAllVaultInstances_CleansPKIMounts(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.instance.ID, tt.instance.Address, tt.instance.Token = "v1", "https://vault.example.test", "t"
-			got, err := NormalizeAllVaultInstances([]VaultInstance{tt.instance})
+			got, err := normalizeVaultInstances([]VaultInstance{tt.instance})
 			if err != nil {
 				t.Fatal(err)
 			}

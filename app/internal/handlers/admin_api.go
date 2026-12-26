@@ -46,11 +46,6 @@ type adminSettingsResponse struct {
 	RestartRequired bool                `json:"restart_required"`
 }
 
-type adminVaultAddedResponse struct {
-	Key   string               `json:"key"`
-	Vault config.VaultInstance `json:"vault"`
-}
-
 const (
 	contentTypeHeader = "Content-Type"
 	contentTypeJSON   = "application/json"
@@ -172,25 +167,6 @@ func registerAdminAPIRoutes(
 		r.Put("/api/admin/settings", adminSettingsPut(store, vaultStatusClients, refreshRegistry, auditor))
 
 		r.Post("/api/admin/webhook/test", adminWebhookTest(store, auditor))
-
-		r.Post("/api/admin/vault", func(w http.ResponseWriter, req *http.Request) {
-			key, err := newVaultKey()
-			if err != nil {
-				writeJSONError(w, http.StatusInternalServerError, "failed to allocate vault key")
-				return
-			}
-			enabled := true
-			vault := config.VaultInstance{
-				ID:          "",
-				Address:     "",
-				Token:       "",
-				PKIMount:    "pki",
-				PKIMounts:   []string{"pki"},
-				DisplayName: "",
-				Enabled:     &enabled,
-			}
-			writeJSON(w, http.StatusOK, adminVaultAddedResponse{Key: key, Vault: vault})
-		})
 
 		r.Delete("/api/admin/vault/{id}", adminVaultDelete(store, refreshRegistry, auditor))
 	})
