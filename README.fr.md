@@ -142,7 +142,7 @@ VaultCertsViewer peut surveiller simultanément plusieurs moteurs PKI via une se
 - **Pagination** : Taille de page configurable (25/50/100/tout) avec première/dernière page et saut de page
 - **Répartition** : Visualisation de la répartition des certificats par statut
 - **Pagination** : Taille de page configurable (25/50/100/tout) avec contrôles de navigation
-- **Options de tri** : Tri par vault, moteur PKI, nom commun, date de création et date d'expiration
+- **Options de tri** : Tri par vault, moteur PKI, nom commun et date d'expiration
 
 ### 🐳 docker-compose
 
@@ -274,7 +274,7 @@ Un nouveau Vault, ou un Vault dont l'adresse change, exige un nouveau token.
 
 Le champ `admin.password` doit contenir une valeur **hash bcrypt** (préfixe `$2a$`, `$2b$` ou `$2y$`).
 
-Si le champ est absent ou n'est pas un hash bcrypt, la route `/admin` est désactivée et le panneau d'administration est inaccessible.
+Si le champ est absent ou n'est pas un hash bcrypt, l'API d'administration est désactivée et personne ne peut se connecter sur `/admin`.
 
 ## ⏱️ Seuils d'expiration des certificats
 

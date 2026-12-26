@@ -82,7 +82,9 @@ listed in both places delivers once):
 ```
 
 - `levels` gates delivery to `"warning"` and/or `"critical"`; empty means
-  all tiers. Unknown levels are rejected at save time.
+  all tiers. Unknown levels are rejected at save time. A `["warning"]` target
+  is alerted even while other certificates are critical, and lists only the
+  certificates in the warning window.
 - Tracking of sent alerts and immediate retries are per target: one failing
   endpoint does not delay or suppress the others, and only the failed one
   is retried on the next check.

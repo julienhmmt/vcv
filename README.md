@@ -143,7 +143,7 @@ VaultCertsViewer can monitor multiple PKI engines simultaneously through a singl
 - **Expiry range**: Filter by minimum/maximum days to expiry
 - **Partitioning**: Visualize certificate partitioning by expiration date
 - **Pagination**: Configurable page size (25/50/100/all) with first/last and page-jump controls
-- **Sort options**: Sort by vault, PKI mount, common name, creation or expiration date
+- **Sort options**: Sort by vault, PKI mount, common name or expiration date
 
 ### 🐳 docker-compose
 
@@ -181,7 +181,7 @@ docker run -d \
 
 ## 🔐 Vault/OpenBao TLS configuration
 
-VCV supports configuring Vault/OpenBao TLS verification and custom CA bundles either through `settings.json`.
+VCV supports configuring Vault/OpenBao TLS verification and custom CA bundles through `settings.json`.
 
 Per Vault or OpenBao instance (`vaults[]`), you can configure:
 
@@ -271,7 +271,7 @@ Saving shows whether a restart is needed: changes to thresholds, metrics options
 
 The `admin.password` field must contain a **bcrypt hash** (prefix `$2a$`, `$2b$`, or `$2y$`).
 
-If the field is missing or not a bcrypt hash, the admin route is disabled and the `/admin` page is not accessible.
+If the field is missing or not a bcrypt hash, the admin API is disabled and nobody can sign in on `/admin`.
 
 ## ⏱️ Certificate expiration thresholds
 

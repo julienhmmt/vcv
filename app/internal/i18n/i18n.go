@@ -23,6 +23,7 @@ type Messages struct {
 	AppTitle                    string `json:"appTitle"`
 	AppSubtitle                 string `json:"appSubtitle"`
 	ButtonToggleTheme           string `json:"buttonToggleTheme"`
+	ButtonClear                 string `json:"buttonClear"`
 	ButtonClose                 string `json:"buttonClose"`
 	ButtonCopyLink              string `json:"buttonCopyLink"`
 	ButtonDensity               string `json:"buttonDensity"`
@@ -342,6 +343,7 @@ var englishMessages = Messages{
 	AppSubtitle:                    msgAppSubtitle,
 	SearchShortcutHint:             msgSearchShortcutHint,
 	ButtonToggleTheme:              "Toggle theme",
+	ButtonClear:                    "Clear",
 	ButtonClose:                    "Close",
 	ButtonCopyLink:                 "Copy link",
 	ButtonDensity:                  "Row density",
@@ -632,6 +634,7 @@ var frenchMessages = Messages{
 	AppSubtitle:                    "Surveillez les expirations de certificats Vault/OpenBao",
 	SearchShortcutHint:             "Appuyez sur / pour cibler la recherche",
 	ButtonToggleTheme:              "Changer de thème",
+	ButtonClear:                    "Effacer",
 	ButtonClose:                    "Fermer",
 	ButtonCopyLink:                 "Copier le lien",
 	ButtonDensity:                  "Densité des lignes",
@@ -922,6 +925,7 @@ var spanishMessages = Messages{
 	AppSubtitle:                    msgAppSubtitle,
 	SearchShortcutHint:             msgSearchShortcutHint,
 	ButtonToggleTheme:              "Cambiar tema",
+	ButtonClear:                    "Borrar",
 	ButtonClose:                    "Cerrar",
 	ButtonCopyLink:                 "Copiar enlace",
 	ButtonDensity:                  "Densidad de filas",
@@ -1212,6 +1216,7 @@ var germanMessages = Messages{
 	AppSubtitle:                    msgAppSubtitle,
 	SearchShortcutHint:             msgSearchShortcutHint,
 	ButtonToggleTheme:              "Design umschalten",
+	ButtonClear:                    "Löschen",
 	ButtonClose:                    "Schließen",
 	ButtonCopyLink:                 "Link kopieren",
 	ButtonDensity:                  "Zeilendichte",
@@ -1502,6 +1507,7 @@ var italianMessages = Messages{
 	AppSubtitle:                    msgAppSubtitle,
 	SearchShortcutHint:             msgSearchShortcutHint,
 	ButtonToggleTheme:              "Cambia tema",
+	ButtonClear:                    "Cancella",
 	ButtonClose:                    "Chiudi",
 	ButtonCopyLink:                 "Copia link",
 	ButtonDensity:                  "Densità righe",
