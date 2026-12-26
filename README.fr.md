@@ -264,7 +264,7 @@ Un panneau d'administration permet de configurer plusieurs paramètres de l'appl
 Les fonctionnalités du panneau d'administration sont les suivantes :
 
 - Configuration des seuils d'expiration des certificats
-- Configuration des CORS
+- Configuration des CORS (aucune autre origine autorisée par défaut)
 - Configuration des instances Vault/OpenBao (adresse, port, token, TLS, montages PKI à surveiller)
 - Configuration des notifications (URL et service du webhook, `webhooks[]` routés avec niveaux de sévérité)
 
@@ -374,7 +374,8 @@ Voir [ALERTING.md](ALERTING.md) pour la configuration des alertes.
 - **Journal d'audit** : Connexions admin, enregistrements de paramètres, suppressions de Vault et invalidations de cache sont journalisés avec l'IP cliente et le résultat
 - **Protection CSRF** : Les requêtes modifiant l'état et transportant des cookies doivent provenir de la même origine (contrôle de `Sec-Fetch-Site`, `Origin` ou `Referer`) ; aucun token n'est utilisé. Les clients sans cookie, comme l'automatisation, restent autorisés
 - **En-têtes de sécurité** : Inclut HSTS, X-Frame-Options, X-Content-Type-Options, CSP
-- **Suivi des requêtes** : Toutes les requêtes incluent des ID uniques pour la corrélation des logs
+- **Logs des requêtes** : Une ligne de log par requête HTTP, avec sa durée et un ID unique pour la corrélation
+- **Plusieurs réplicas** : Les sessions admin sont gardées en mémoire. Activez l'affinité de session (« sticky sessions ») et indiquez le nombre de réplicas dans `VCV_REPLICAS` pour obtenir un rappel dans les logs au démarrage
 - **Limites de taille** : Taille maximale de corps de requête de 1 Mo
 
 ## 🔎 Pour aller plus loin

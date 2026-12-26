@@ -188,7 +188,8 @@ VCV_TAG=1.10.0 make docker-build
 - **Multi-vault**: All instances (including disabled) init at startup so admin can toggle without restart. First enabled vault is primary. Registry remains initialized for disabled vaults.
 - **SPA + JSON API only**: no server-rendered HTML for app UI.
 - **Embedded FS**: `app/web/dist` via `go:embed` in `app/web/web.go`.
-- **Admin**: bcrypt `admin.password` in settings; disabled if missing/invalid. Sessions in-process memory (sticky sessions if scaled horizontally). Mutates writable settings file.
+- **Admin**: bcrypt `admin.password` in settings; disabled if missing/invalid. Sessions in-process memory (sticky sessions if scaled horizontally; startup warning only when `VCV_REPLICAS` / `REPLICA_COUNT` / `REPLICAS` > 1). New vaults are created in the browser and persisted by `PUT /api/admin/settings`. Mutates writable settings file.
+- **Request logging**: `middleware.Logger` writes the single line per request. Handlers log failures with `HTTPError`; never add a success `HTTPEvent` in a handler.
 - **Private-network threat model**: unauthenticated cert/status/metrics APIs by design; put network ACL / reverse proxy in front for production. Documented in `app/README.md`.
 
 ## Code conventions
@@ -274,7 +275,7 @@ Copy `settings.example.json` → `settings.json` (or `settings.dev.json` for loc
 | `admin.password` | bcrypt hash to enable admin |
 | `metrics.per_certificate` | Default false (high cardinality) |
 | `metrics.enhanced_metrics` | Optional richer collectors |
-| `cors.allowed_origins` / `allow_credentials` | Browser cross-origin |
+| `cors.allowed_origins` / `allow_credentials` | Browser cross-origin; no origin allowed by default, dev included |
 
 TLS: prefer `tls_ca_cert_base64`; `tls_insecure: true` only for labs (runtime warns).
 
