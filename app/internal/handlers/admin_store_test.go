@@ -14,6 +14,15 @@ import (
 	vcverrors "vcv/internal/errors"
 )
 
+// saveSettings replaces the stored settings through the production update path.
+func saveSettings(store *adminSettingsStore, settings config.SettingsFile) error {
+	_, err := store.update(func(current *config.SettingsFile) error {
+		*current = settings
+		return nil
+	})
+	return err
+}
+
 func TestAdminSettingsStore_SaveFallsBackToDirectWrite(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("read-only directory cannot block root")
@@ -25,7 +34,7 @@ func TestAdminSettingsStore_SaveFallsBackToDirectWrite(t *testing.T) {
 	t.Cleanup(func() { _ = os.Chmod(dir, 0o755) })
 
 	store := newAdminSettingsStore(path, config.EnvDev)
-	err := store.save(config.SettingsFile{App: config.AppSettings{Env: "dev", Port: 52001}})
+	err := saveSettings(store, config.SettingsFile{App: config.AppSettings{Env: "dev", Port: 52001}})
 	require.NoError(t, err)
 
 	data, readErr := os.ReadFile(path)
@@ -43,7 +52,7 @@ func TestAdminSettingsStore_SaveRenameFailureWithoutFallbackReturnsError(t *test
 	require.NoError(t, os.Mkdir(path, 0o755))
 
 	store := newAdminSettingsStore(path, config.EnvDev)
-	err := store.save(config.SettingsFile{App: config.AppSettings{Env: "dev", Port: 52001}})
+	err := store.saveLocked(config.SettingsFile{App: config.AppSettings{Env: "dev", Port: 52001}})
 	assert.Error(t, err)
 }
 
@@ -56,7 +65,7 @@ func TestAdminSettingsStore_SaveValidationErrorLeavesFileUnchanged(t *testing.T)
 	invalid := config.SettingsFile{}
 	invalid.Notifications.WebhookURL = "ftp://example.com/hook"
 
-	err := store.save(invalid)
+	err := saveSettings(store, invalid)
 	require.ErrorIs(t, err, vcverrors.ErrInvalidWebhookURL)
 
 	data, readErr := os.ReadFile(path)
@@ -96,5 +105,5 @@ func TestAdminSettingsStore_SaveMkdirFailureReturnsError(t *testing.T) {
 	require.NoError(t, os.WriteFile(blocker, []byte("x"), 0o600))
 
 	store := newAdminSettingsStore(filepath.Join(blocker, "settings.json"), config.EnvDev)
-	assert.Error(t, store.save(config.SettingsFile{}))
+	assert.Error(t, store.saveLocked(config.SettingsFile{}))
 }

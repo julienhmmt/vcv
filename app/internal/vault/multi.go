@@ -172,7 +172,8 @@ func (c *multiClient) GetIntermediateCA(ctx context.Context, certificateID strin
 	return details, nil
 }
 
-func (c *multiClient) InvalidateCache() {
+// uniqueClients returns each client once, even when several vault IDs share it.
+func (c *multiClient) uniqueClients() map[Client]struct{} {
 	unique := make(map[Client]struct{})
 	for _, client := range c.clientsByVault {
 		if client == nil {
@@ -180,116 +181,51 @@ func (c *multiClient) InvalidateCache() {
 		}
 		unique[client] = struct{}{}
 	}
-	for client := range unique {
+	return unique
+}
+
+func (c *multiClient) InvalidateCache() {
+	for client := range c.uniqueClients() {
 		client.InvalidateCache()
 	}
 }
 
-// certListResult carries the per-vault outcome of a certificate listing.
-type certListResult struct {
-	vaultID      string
-	certificates []certs.Certificate
-	err          error
-}
-
-// listFromVault fetches certificates from a single vault instance, logging
-// the outcome.
-func (c *multiClient) listFromVault(ctx context.Context, vaultID string, client Client) certListResult {
-	logger.Get().Debug().
-		Str("vault_id", vaultID).
-		Msg("fetching certificates from vault instance")
-	certificates, err := client.ListCertificates(ctx)
-	if err != nil {
-		logger.Get().Error().
-			Str("vault_id", vaultID).
-			Err(err).
-			Msg("failed to fetch certificates from vault instance")
-		return certListResult{vaultID: vaultID, certificates: []certs.Certificate{}, err: err}
-	}
-	logger.Get().Debug().
-		Str("vault_id", vaultID).
-		Int("certificate_count", len(certificates)).
-		Msg("successfully fetched certificates from vault instance")
-	return certListResult{vaultID: vaultID, certificates: certificates, err: nil}
-}
-
-// collectListResults drains the result channel, merging successful listings
-// (with vault-prefixed IDs) and tracking the last failure.
-func collectListResults(resultChan <-chan certListResult) ([]certs.Certificate, int, error) {
+// mergeByVault flattens per-vault listings into one sorted inventory and
+// returns the failed vaults apart, logging each failure.
+func mergeByVault(results []ListCertificatesByVaultResult) ([]certs.Certificate, []ListCertificatesByVaultResult) {
 	all := make([]certs.Certificate, 0)
-	successCount := 0
-	var lastError error
-	for res := range resultChan {
-		if res.err != nil {
-			lastError = res.err
+	failed := make([]ListCertificatesByVaultResult, 0)
+	for _, result := range results {
+		if result.ListError != nil {
+			logger.Get().Error().
+				Str("vault_id", result.VaultID).
+				Err(result.ListError).
+				Msg("failed to fetch certificates from vault instance")
+			failed = append(failed, result)
 			continue
 		}
-		successCount += 1
-		for _, certificate := range res.certificates {
-			prefixed := certificate
-			prefixed.ID = fmt.Sprintf("%s|%s", res.vaultID, certificate.ID)
-			all = append(all, prefixed)
-		}
+		all = append(all, result.Certificates...)
 	}
-	return all, successCount, lastError
+	sort.Slice(all, func(i, j int) bool {
+		if all[i].CommonName != all[j].CommonName {
+			return all[i].CommonName < all[j].CommonName
+		}
+		return all[i].ID < all[j].ID
+	})
+	return all, failed
 }
 
+// ListCertificates merges the certificates of every active vault. It fails
+// only when no vault could be listed.
 func (c *multiClient) ListCertificates(ctx context.Context) ([]certs.Certificate, error) {
-	active := c.activeVaultIDs()
-	if len(active) == 0 {
-		logger.Get().Debug().Msg("no vault instances configured for certificate listing")
+	results := c.ListCertificatesByVault(ctx)
+	if len(results) == 0 {
 		return []certs.Certificate{}, ErrVaultNotConfigured
 	}
-
-	logger.Get().Debug().
-		Strs("vault_ids", active).
-		Int("vault_count", len(active)).
-		Msg("listing certificates from all vault instances")
-
-	resultChan := make(chan certListResult, len(active))
-	var wg sync.WaitGroup
-
-	for _, vaultID := range active {
-		client := c.clientsByVault[vaultID]
-		if client == nil {
-			logger.Get().Error().
-				Str("vault_id", vaultID).
-				Msg("missing vault client for certificate listing")
-			resultChan <- certListResult{vaultID: vaultID, certificates: []certs.Certificate{}, err: fmt.Errorf(errMissingVaultClient, vaultID)}
-			continue
-		}
-		wg.Add(1)
-		go func(id string, cl Client) {
-			defer wg.Done()
-			resultChan <- c.listFromVault(ctx, id, cl)
-		}(vaultID, client)
+	all, failed := mergeByVault(results)
+	if len(failed) == len(results) {
+		return []certs.Certificate{}, failed[len(failed)-1].ListError
 	}
-	go func() {
-		wg.Wait()
-		close(resultChan)
-	}()
-	all, successCount, lastError := collectListResults(resultChan)
-
-	logger.Get().Debug().
-		Int("total_certificates", len(all)).
-		Int("successful_vaults", successCount).
-		Int("total_vaults", len(active)).
-		Msg("completed certificate listing from all vault instances")
-
-	if successCount == 0 {
-		if lastError != nil {
-			return []certs.Certificate{}, lastError
-		}
-		return []certs.Certificate{}, ErrVaultNotConfigured
-	}
-	sort.Slice(all, func(leftIndex int, rightIndex int) bool {
-		left := all[leftIndex]
-		right := all[rightIndex]
-		if left.CommonName != right.CommonName {
-			return left.CommonName < right.CommonName
-		}
-		return left.ID < right.ID
-	})
 	return all, nil
 }
 
@@ -297,67 +233,11 @@ func (c *multiClient) ListCertificates(ctx context.Context) ([]certs.Certificate
 // of per-vault errors alongside successful certificates. Used by the HTTP
 // handler to expose partial-success state to the frontend.
 func (c *multiClient) ListCertificatesEnvelope(ctx context.Context) ([]certs.Certificate, []VaultError) {
-	active := c.activeVaultIDs()
-	if len(active) == 0 {
-		return []certs.Certificate{}, []VaultError{}
+	all, failed := mergeByVault(c.ListCertificatesByVault(ctx))
+	errs := make([]VaultError, 0, len(failed))
+	for _, result := range failed {
+		errs = append(errs, VaultError{VaultID: result.VaultID, Message: PublicErrorMessage(result.ListError)})
 	}
-
-	type result struct {
-		vaultID      string
-		certificates []certs.Certificate
-		err          error
-	}
-	resultChan := make(chan result, len(active))
-	var wg sync.WaitGroup
-
-	for _, vaultID := range active {
-		client := c.clientsByVault[vaultID]
-		if client == nil {
-			resultChan <- result{vaultID: vaultID, err: fmt.Errorf(errMissingVaultClient, vaultID)}
-			continue
-		}
-		wg.Add(1)
-		go func(id string, cl Client) {
-			defer wg.Done()
-			certificates, err := cl.ListCertificates(ctx)
-			if err != nil {
-				resultChan <- result{vaultID: id, err: err}
-				return
-			}
-			resultChan <- result{vaultID: id, certificates: certificates}
-		}(vaultID, client)
-	}
-	go func() {
-		wg.Wait()
-		close(resultChan)
-	}()
-
-	all := make([]certs.Certificate, 0)
-	errs := make([]VaultError, 0)
-	for res := range resultChan {
-		if res.err != nil {
-			logger.Get().Error().
-				Str("vault_id", res.vaultID).
-				Err(res.err).
-				Msg("failed to fetch certificates from vault instance")
-			errs = append(errs, VaultError{VaultID: res.vaultID, Message: PublicErrorMessage(res.err)})
-			continue
-		}
-		for _, certificate := range res.certificates {
-			prefixed := certificate
-			prefixed.ID = fmt.Sprintf("%s|%s", res.vaultID, certificate.ID)
-			all = append(all, prefixed)
-		}
-	}
-
-	sort.Slice(all, func(leftIndex int, rightIndex int) bool {
-		left := all[leftIndex]
-		right := all[rightIndex]
-		if left.CommonName != right.CommonName {
-			return left.CommonName < right.CommonName
-		}
-		return left.ID < right.ID
-	})
 	sort.Slice(errs, func(i, j int) bool { return errs[i].VaultID < errs[j].VaultID })
 	return all, errs
 }
@@ -366,6 +246,14 @@ func (c *multiClient) ListCertificatesEnvelope(ctx context.Context) ([]certs.Cer
 // vault must not serialize a metrics scrape) and returns results in vault order.
 func (c *multiClient) ListCertificatesByVault(ctx context.Context) []ListCertificatesByVaultResult {
 	active := c.activeVaultIDs()
+	if len(active) == 0 {
+		logger.Get().Debug().Msg("no vault instances configured for certificate listing")
+		return []ListCertificatesByVaultResult{}
+	}
+	logger.Get().Debug().
+		Strs("vault_ids", active).
+		Int("vault_count", len(active)).
+		Msg("listing certificates from all vault instances")
 	results := make([]ListCertificatesByVaultResult, len(active))
 	var wg sync.WaitGroup
 	for i, vaultID := range active {
@@ -381,18 +269,28 @@ func (c *multiClient) ListCertificatesByVault(ctx context.Context) []ListCertifi
 		}(i, vaultID, client)
 	}
 	wg.Wait()
+	logger.Get().Debug().
+		Int("total_vaults", len(active)).
+		Msg("completed certificate listing from all vault instances")
 	return results
 }
 
 // listVaultWithDuration lists one vault, timing the call and prefixing IDs
 // with the vault ID.
 func listVaultWithDuration(ctx context.Context, vaultID string, client Client) ListCertificatesByVaultResult {
+	logger.Get().Debug().
+		Str("vault_id", vaultID).
+		Msg("fetching certificates from vault instance")
 	start := time.Now()
 	certificates, err := client.ListCertificates(ctx)
 	duration := time.Since(start)
 	if err != nil {
 		return ListCertificatesByVaultResult{VaultID: vaultID, Certificates: []certs.Certificate{}, Duration: duration, ListError: err}
 	}
+	logger.Get().Debug().
+		Str("vault_id", vaultID).
+		Int("certificate_count", len(certificates)).
+		Msg("successfully fetched certificates from vault instance")
 	prefixed := make([]certs.Certificate, 0, len(certificates))
 	for _, certificate := range certificates {
 		value := certificate
@@ -403,15 +301,8 @@ func listVaultWithDuration(ctx context.Context, vaultID string, client Client) L
 }
 
 func (c *multiClient) CacheSize() int {
-	unique := make(map[Client]struct{})
-	for _, client := range c.clientsByVault {
-		if client == nil {
-			continue
-		}
-		unique[client] = struct{}{}
-	}
 	total := 0
-	for client := range unique {
+	for client := range c.uniqueClients() {
 		if sizer, ok := client.(CacheSizer); ok {
 			total += sizer.CacheSize()
 		}
@@ -420,14 +311,7 @@ func (c *multiClient) CacheSize() int {
 }
 
 func (c *multiClient) Shutdown() {
-	unique := make(map[Client]struct{})
-	for _, client := range c.clientsByVault {
-		if client == nil {
-			continue
-		}
-		unique[client] = struct{}{}
-	}
-	for client := range unique {
+	for client := range c.uniqueClients() {
 		client.Shutdown()
 	}
 }

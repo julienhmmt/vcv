@@ -149,11 +149,6 @@ func listCertificatesHandler(vaultClient vault.Client, thresholds config.Expirat
 		w.Header().Set("ETag", etag)
 		w.Header().Set("Cache-Control", certsListCacheControl)
 		if clientETag := req.Header.Get("If-None-Match"); matchETag(clientETag, etag) {
-			logger.HTTPEvent(req.Method, req.URL.Path, http.StatusNotModified, 0).
-				Str("request_id", requestID).
-				Int("count", len(pageItems)).
-				Int("total", total).
-				Msg("certificates not modified")
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
@@ -166,14 +161,6 @@ func listCertificatesHandler(vaultClient vault.Client, thresholds config.Expirat
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
-		logger.HTTPEvent(req.Method, req.URL.Path, http.StatusOK, 0).
-			Str("request_id", requestID).
-			Int("count", len(pageItems)).
-			Int("total", total).
-			Int("page", listQuery.page).
-			Int("vault_errors", len(vaultErrors)).
-			Strs("mounts", selectedMounts).
-			Msg("certificates listed successfully")
 	}
 }
 
@@ -214,10 +201,6 @@ func certDetailsHandler(vaultClient vault.Client) http.HandlerFunc {
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
-		logger.HTTPEvent(req.Method, req.URL.Path, http.StatusOK, 0).
-			Str("request_id", requestID).
-			Str("serial_number", certificateID).
-			Msg("fetched certificate details")
 	}
 }
 
@@ -251,10 +234,6 @@ func certCAHandler(vaultClient vault.Client) http.HandlerFunc {
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
-		logger.HTTPEvent(req.Method, req.URL.Path, http.StatusOK, 0).
-			Str("request_id", requestID).
-			Str("certificate_id", certificateID).
-			Msg("served intermediate CA")
 	}
 }
 
@@ -291,11 +270,6 @@ func certPEMHandler(vaultClient vault.Client) http.HandlerFunc {
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
-		requestID := middleware.GetRequestID(req.Context())
-		logger.HTTPEvent(req.Method, req.URL.Path, http.StatusOK, 0).
-			Str("request_id", requestID).
-			Str("serial_number", certificateID).
-			Msg("served certificate PEM")
 	}
 }
 

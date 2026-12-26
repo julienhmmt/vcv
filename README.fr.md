@@ -8,7 +8,7 @@ VaultCertsViewer (vcv) peut surveiller simultanément plusieurs moteurs PKI via 
 
 **Compatible avec OpenBao** : VCV fonctionne avec HashiCorp Vault et OpenBao, car ils partagent la même API PKI. Testé avec OpenBao 2.4+ et Vault 1.20+ (au 02/2026).
 
-![Mode clair](img/VaultCertsViewer-1.10.0-light.png)
+![Mode clair](img/VaultCertsViewer-1.12.0-light.png)
 
 ## ✨ Quelles sont les fonctionnalités ?
 
@@ -43,35 +43,35 @@ VaultCertsViewer permet aux équipes plateforme et sécurité d'avoir une vue ra
 
 Page principale :
 
-![Page principale](img/VaultCertsViewer-1.10.0-light.png)
+![Page principale](img/VaultCertsViewer-1.12.0-light.png)
 
 Connexion admin :
 
-![Connexion admin](img/VaultCertsViewer-1.10.0-login.png)
+![Connexion admin](img/VaultCertsViewer-1.12.0-login.png)
 
 Page d'administration :
 
-![Page d'administration](img/VaultCertsViewer-1.10.0-admin.png)
+![Page d'administration](img/VaultCertsViewer-1.12.0-admin.png)
 
 ### Mode sombre
 
 Page principale :
 
-![Page principale](img/VaultCertsViewer-1.10.0-dark.png)
+![Page principale](img/VaultCertsViewer-1.12.0-dark.png)
 
 ## Modal de détail d'un certificat
 
-![Détail du certificat](img/VaultCertsViewer-1.10.0-detail-cert.png)
+![Détail du certificat](img/VaultCertsViewer-1.12.0-detail-cert.png)
 
 Autorité de signature (CA intermédiaire ou racine), en un clic :
 
-![Vue de l'autorité de signature](img/VaultCertsViewer-1.10.0-detail-cert-ca.png)
+![Vue de l'autorité de signature](img/VaultCertsViewer-1.12.0-detail-cert-ca.png)
 
 ## Sélecteur de sources de certificats
 
 Choisissez les instances Vault/OpenBao et les montages PKI à afficher :
 
-![Sélecteur de sources de certificats](img/VaultCertsViewer-1.10.0-sources.png)
+![Sélecteur de sources de certificats](img/VaultCertsViewer-1.12.0-sources.png)
 
 ## 🚀 Comment le déployer et l'utiliser pour Hashicorp Vault ?
 
@@ -142,7 +142,7 @@ VaultCertsViewer peut surveiller simultanément plusieurs moteurs PKI via une se
 - **Pagination** : Taille de page configurable (25/50/100/tout) avec première/dernière page et saut de page
 - **Répartition** : Visualisation de la répartition des certificats par statut
 - **Pagination** : Taille de page configurable (25/50/100/tout) avec contrôles de navigation
-- **Options de tri** : Tri par vault, moteur PKI, nom commun, date de création et date d'expiration
+- **Options de tri** : Tri par vault, moteur PKI, nom commun et date d'expiration
 
 ### 🐳 docker-compose
 
@@ -274,7 +274,7 @@ Un nouveau Vault, ou un Vault dont l'adresse change, exige un nouveau token.
 
 Le champ `admin.password` doit contenir une valeur **hash bcrypt** (préfixe `$2a$`, `$2b$` ou `$2y$`).
 
-Si le champ est absent ou n'est pas un hash bcrypt, la route `/admin` est désactivée et le panneau d'administration est inaccessible.
+Si le champ est absent ou n'est pas un hash bcrypt, l'API d'administration est désactivée et personne ne peut se connecter sur `/admin`.
 
 ## ⏱️ Seuils d'expiration des certificats
 

@@ -33,7 +33,6 @@ function baseProps(settingsOverrides: Partial<SettingsFile> = {}) {
     error: null,
     successMessage: null,
     onSave: vi.fn(),
-    onAddVault: vi.fn(async () => null),
     onInvalidateCache: vi.fn(),
     onLogout: vi.fn(),
   }
@@ -202,14 +201,12 @@ async function openVault(name: string): Promise<void> {
 
 describe('AdminPanel unsaved edits survive vault add and remove', () => {
   it('adding a vault keeps an unsaved threshold edit and lists the new vault', async () => {
-    const onAddVault = vi.fn(async () => ({ ...vault('staging', 'Staging'), original_id: undefined, token: 't' }))
-    render(AdminPanel, { props: { ...baseProps(), onAddVault } })
+    render(AdminPanel, { props: baseProps() })
 
     await fireEvent.input(screen.getByDisplayValue('30'), { target: { value: '14' } })
     await fireEvent.click(screen.getByRole('button', { name: 'Add vault' }))
 
-    expect(onAddVault).toHaveBeenCalledTimes(1)
-    expect(await screen.findByText('Staging')).toBeInTheDocument()
+    expect(await screen.findByText('A token is required for a new vault.')).toBeInTheDocument()
     expect(screen.getByDisplayValue('14')).toBeInTheDocument()
   })
 
@@ -301,21 +298,9 @@ describe('AdminPanel validation', () => {
   })
 
   it('requires a token for a newly added vault', async () => {
-    const onAddVault = vi.fn(async () => ({ id: 'new', address: 'https://new.example', enabled: true }))
-    render(AdminPanel, { props: { ...baseProps(), onAddVault } })
+    render(AdminPanel, { props: baseProps() })
     await fireEvent.click(screen.getByRole('button', { name: 'Add vault' }))
     expect(await screen.findByText('A token is required for a new vault.')).toBeInTheDocument()
-  })
-
-  it('ignores a second Add vault click while the first is pending', async () => {
-    let resolve: (v: VaultInstance) => void = () => {}
-    const onAddVault = vi.fn(() => new Promise<VaultInstance>((r) => (resolve = r)))
-    render(AdminPanel, { props: { ...baseProps(), onAddVault } })
-    const add = screen.getByRole('button', { name: 'Add vault' })
-    await fireEvent.click(add)
-    await fireEvent.click(add)
-    expect(onAddVault).toHaveBeenCalledTimes(1)
-    resolve(vault('late', 'Late'))
   })
 
   it('clears stale feedback when the admin edits again', async () => {

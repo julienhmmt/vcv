@@ -53,7 +53,6 @@ This document describes the technical structure of VaultCertsViewer (vcv), a sin
 | `/api/admin/settings`     | GET/PUT | Admin settings (JSON, requires auth)                     |
 | `/api/admin/docs`         | GET     | Admin documentation HTML (requires auth)                 |
 | `/api/admin/webhook/test` | POST    | Send a test webhook message (requires auth)              |
-| `/api/admin/vault`        | POST    | Add a Vault instance template (requires auth)            |
 | `/api/admin/vault/{id}`   | DELETE  | Remove a Vault instance (requires auth)                  |
 | `/api/cache/invalidate`   | POST    | Invalidate the certificate cache (requires auth)         |
 
@@ -154,18 +153,17 @@ vcv is designed for **private networks**. Do not expose the listen port to the p
 
     ```hcl
     path "pki/certs"   { capabilities = ["list"] }
-    path "pki/cert/*"  { capabilities = ["read"] }
+    path "pki/certs/*" { capabilities = ["read", "list"] }
     path "sys/health"  { capabilities = ["read"] }
     ```
 
-    Recommended scope: read/list on `<mount>/certs`, `<mount>/certs/revoked`, `<mount>/cert/*`, and `<mount>/cert/ca` only. The signing chain is also read from `<mount>/issuers` and `<mount>/issuer/<id>/json`, which Vault and OpenBao serve without a policy. Certificate IDs are validated as hex serials before any Vault read, so a crafted ID cannot make the token read other paths.
+    VCV lists `<mount>/certs` and `<mount>/certs/revoked`; without the second one the whole mount fails. It also reads `<mount>/cert/*`, `<mount>/issuers` and `<mount>/issuer/<id>/json`, which Vault and OpenBao serve without a policy. Certificate IDs are validated as hex serials before any Vault read, so a crafted ID cannot make the token read other paths.
 
 5. Admin panel: set `admin.password` to a bcrypt hash to enable; omit the field
    (or use an invalid hash) to disable. Sessions are in-process memory (sticky
    sessions or external store needed for horizontal scale). At startup with
-   admin enabled, the server logs a warning when it detects a multi-replica
-   environment (Kubernetes, Nomad, Fly, Knative, or `VCV_REPLICAS` /
-   `REPLICA_COUNT` / `REPLICAS` other than 0/1).
+   admin enabled, the server logs a warning when `VCV_REPLICAS`,
+   `REPLICA_COUNT` or `REPLICAS` declares more than one replica.
 6. TLS to Vault: `tls_insecure: false` plus CA material in production.
 
 ### Outbound webhook notifications
@@ -211,7 +209,7 @@ with Playwright. A lab compose stack with no proxy in front should leave it
 
 ## Logging
 
-- Initialized in `cmd/server/main.go` via `internal/logger.Init`.
+- Initialized in `cmd/server/main.go` via `internal/logger.InitWithOptions`.
 - Middlewares emit structured HTTP events with `request_id`, status, duration.
 - Handlers use `HTTPEvent`/`HTTPError` helpers; panic recovery logs stack traces.
 - Version info logged at startup.

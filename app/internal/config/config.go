@@ -33,10 +33,8 @@ type Config struct {
 	// TrustedAuthHeader names the request header carrying the reverse-proxy
 	// authenticated identity (e.g. X-Forwarded-User from OAuth2-Proxy) for
 	// audit logging. Honored only when TrustProxy is true; empty disables.
-	TrustedAuthHeader string
-	CORS              CORSConfig
-	// Vault is deprecated; prefer Vaults / AllVaults. Kept for legacy logging and helpers.
-	Vault                VaultConfig
+	TrustedAuthHeader    string
+	CORS                 CORSConfig
 	Vaults               []VaultInstance
 	AllVaults            []VaultInstance
 	ExpirationThresholds ExpirationThresholds
@@ -201,19 +199,12 @@ func Load() (Config, error) {
 
 	cfg := buildConfigFromSettings(*settings)
 	cfg.SettingsPath = settingsPath
-	allVaults, allNormalizeErr := NormalizeAllVaultInstances(settings.Vaults)
-	if allNormalizeErr != nil {
-		return Config{}, fmt.Errorf("invalid settings file %s: %w", settingsPath, allNormalizeErr)
-	}
-	cfg.AllVaults = allVaults
-	vaults, normalizeErr := normalizeVaultInstances(settings.Vaults)
+	allVaults, normalizeErr := normalizeVaultInstances(settings.Vaults)
 	if normalizeErr != nil {
 		return Config{}, fmt.Errorf("invalid settings file %s: %w", settingsPath, normalizeErr)
 	}
-	cfg.Vaults = vaults
-	if len(vaults) > 0 {
-		cfg.Vault = convertVaultInstanceToLegacy(vaults[0])
-	}
+	cfg.AllVaults = allVaults
+	cfg.Vaults = enabledVaultInstances(allVaults)
 
 	return cfg, nil
 }
@@ -268,7 +259,9 @@ func buildConfigFromSettings(settings SettingsFile) Config {
 		logOutput = "stdout"
 	}
 	logFilePath := strings.TrimSpace(settings.App.Logging.FilePath)
-	cors := loadCORSConfig(env)
+	// No cross-origin access unless configured: the UI is same-origin and the
+	// Vite dev server proxies /api.
+	cors := CORSConfig{AllowedOrigins: []string{}, AllowCredentials: true}
 	if len(settings.CORS.AllowedOrigins) > 0 {
 		cors.AllowedOrigins = settings.CORS.AllowedOrigins
 		cors.AllowCredentials = settings.CORS.AllowCredentials
@@ -319,7 +312,6 @@ func buildConfigFromSettings(settings SettingsFile) Config {
 		TrustProxy:           settings.App.TrustProxy,
 		TrustedAuthHeader:    strings.TrimSpace(settings.App.TrustedAuthHeader),
 		CORS:                 cors,
-		Vault:                VaultConfig{},
 		Vaults:               []VaultInstance{},
 		ExpirationThresholds: expirations,
 		Metrics:              metrics,
@@ -354,26 +346,11 @@ func defaultLogFormat(env Environment) string {
 	}
 }
 
-func loadCORSConfig(env Environment) CORSConfig {
-	switch env {
-	case EnvProd:
-		return CORSConfig{
-			AllowedOrigins:   []string{},
-			AllowCredentials: true,
-		}
-	default:
-		return CORSConfig{
-			AllowedOrigins:   []string{"http://localhost:4321", "http://localhost:3000"},
-			AllowCredentials: true,
-		}
-	}
-}
-
-func convertVaultInstanceToLegacy(instance VaultInstance) VaultConfig {
-	pkiMounts := VaultPKIMounts(instance)
+// VaultClientConfig returns the client connection settings of a vault instance.
+func VaultClientConfig(instance VaultInstance) VaultConfig {
 	return VaultConfig{
 		Addr:            instance.Address,
-		PKIMounts:       pkiMounts,
+		PKIMounts:       VaultPKIMounts(instance),
 		ReadToken:       instance.Token,
 		TLSCACertBase64: instance.TLSCACertBase64,
 		TLSCACert:       instance.TLSCACert,
