@@ -222,7 +222,7 @@ func TestMultiClient_InvalidateCache_And_Shutdown_Unique(t *testing.T) {
 // TestMultiClient_Logging tests that logging works correctly for multi-vault operations
 func TestMultiClient_Logging(t *testing.T) {
 	// Setup logger to capture output
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 	var buf syncBuffer
 	logger.SetOutput(&buf)
 
@@ -282,7 +282,7 @@ func TestMultiClient_Logging(t *testing.T) {
 // TestMultiClient_LoggingErrors tests that error logging works correctly for multi-vault operations
 func TestMultiClient_LoggingErrors(t *testing.T) {
 	// Setup logger to capture output
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 	var buf syncBuffer
 	logger.SetOutput(&buf)
 
@@ -328,7 +328,7 @@ func TestMultiClient_LoggingErrors(t *testing.T) {
 // TestMultiClient_LoggingNoVaults tests logging when no vaults are configured
 func TestMultiClient_LoggingNoVaults(t *testing.T) {
 	// Setup logger to capture output
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
 

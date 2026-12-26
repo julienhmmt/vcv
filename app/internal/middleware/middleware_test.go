@@ -95,7 +95,7 @@ func TestRequestID_UsesProvidedID(t *testing.T) {
 }
 
 func TestCSRFProtection_AllowsSameOriginWithOriginHeader(t *testing.T) {
-	h := middleware.CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	h := middleware.CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	req := httptest.NewRequest(http.MethodPost, "http://example.com/admin/login", strings.NewReader(""))
@@ -108,7 +108,7 @@ func TestCSRFProtection_AllowsSameOriginWithOriginHeader(t *testing.T) {
 }
 
 func TestCSRFProtection_BlocksCrossOriginWithOriginHeader(t *testing.T) {
-	h := middleware.CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	h := middleware.CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	req := httptest.NewRequest(http.MethodPost, "http://example.com/admin/login", strings.NewReader(""))
@@ -121,7 +121,7 @@ func TestCSRFProtection_BlocksCrossOriginWithOriginHeader(t *testing.T) {
 }
 
 func TestCSRFProtection_BlocksCrossSiteFetchMetadata(t *testing.T) {
-	h := middleware.CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	h := middleware.CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	req := httptest.NewRequest(http.MethodPost, "http://example.com/api/cache/invalidate", strings.NewReader(""))
@@ -134,7 +134,7 @@ func TestCSRFProtection_BlocksCrossSiteFetchMetadata(t *testing.T) {
 }
 
 func TestCSRFProtection_AllowsSameSiteFetchMetadata(t *testing.T) {
-	h := middleware.CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	h := middleware.CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	req := httptest.NewRequest(http.MethodPost, "http://example.com/api/cache/invalidate", strings.NewReader(""))
@@ -147,7 +147,7 @@ func TestCSRFProtection_AllowsSameSiteFetchMetadata(t *testing.T) {
 }
 
 func TestCSRFProtection_AllowsNonBrowserRequest(t *testing.T) {
-	h := middleware.CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	h := middleware.CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	req := httptest.NewRequest(http.MethodPost, "http://example.com/api/cache/invalidate", strings.NewReader(""))
@@ -159,7 +159,7 @@ func TestCSRFProtection_AllowsNonBrowserRequest(t *testing.T) {
 }
 
 func TestCSRFProtection_BlocksCookieWithoutOrigin(t *testing.T) {
-	h := middleware.CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	h := middleware.CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	req := httptest.NewRequest(http.MethodPost, "http://example.com/api/admin/logout", strings.NewReader(""))

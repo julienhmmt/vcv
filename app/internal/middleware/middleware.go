@@ -214,11 +214,6 @@ func sanitizeRequestID(value string) string {
 	return trimmed
 }
 
-// CSRFProtection is CSRF middleware with trustProxy=false (fail-closed on X-Forwarded-*).
-func CSRFProtection(next http.Handler) http.Handler {
-	return CSRFProtectionWithTrust(false)(next)
-}
-
 // verifyUnsafeOrigin validates Origin/Referer headers for unsafe methods and
 // writes a 403 when the request must be rejected. Returns true when the
 // request may proceed.

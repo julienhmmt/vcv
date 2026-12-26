@@ -99,29 +99,29 @@ VCV est particulièrement utile si vous :
 
 Mode clair :
 
-![Page principale - mode clair](img/VaultCertsViewer-1.10.0-light.png)
+![Page principale - mode clair](img/VaultCertsViewer-1.12.0-light.png)
 
 Mode sombre :
 
-![Page principale - mode sombre](img/VaultCertsViewer-1.10.0-dark.png)
+![Page principale - mode sombre](img/VaultCertsViewer-1.12.0-dark.png)
 
 ### Détail d'un certificat et autorité de signature
 
-![Détail du certificat](img/VaultCertsViewer-1.10.0-detail-cert.png)
+![Détail du certificat](img/VaultCertsViewer-1.12.0-detail-cert.png)
 
 En un clic, l'autorité de signature (CA intermédiaire ou racine) :
 
-![Vue de l'autorité de signature](img/VaultCertsViewer-1.10.0-detail-cert-ca.png)
+![Vue de l'autorité de signature](img/VaultCertsViewer-1.12.0-detail-cert-ca.png)
 
 ### Choisir ses sources de certificats
 
-![Sélecteur de sources de certificats](img/VaultCertsViewer-1.10.0-sources.png)
+![Sélecteur de sources de certificats](img/VaultCertsViewer-1.12.0-sources.png)
 
 ### Connexion et panneau d'administration
 
-![Connexion admin](img/VaultCertsViewer-1.10.0-login.png)
+![Connexion admin](img/VaultCertsViewer-1.12.0-login.png)
 
-![Page d'administration](img/VaultCertsViewer-1.10.0-admin.png)
+![Page d'administration](img/VaultCertsViewer-1.12.0-admin.png)
 
 ## Pourquoi VCV est volontairement "petit”
 

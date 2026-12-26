@@ -380,7 +380,7 @@ func TestAdminSettingsStore_Save(t *testing.T) {
 		},
 	}
 
-	err := store.save(settings)
+	err := saveSettings(store, settings)
 	assert.NoError(t, err)
 
 	// Verify file was created and contains valid JSON
@@ -708,7 +708,7 @@ func TestAdminSettingsStore_Save_ValidationError(t *testing.T) {
 		},
 	}
 
-	err := store.save(settings)
+	err := saveSettings(store, settings)
 	assert.Error(t, err)
 }
 

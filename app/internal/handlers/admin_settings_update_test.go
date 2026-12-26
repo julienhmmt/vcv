@@ -106,7 +106,7 @@ func TestAdminSettingsStore_SaveEnforcesOwnerOnlyMode(t *testing.T) {
 	require.NoError(t, os.WriteFile(path, []byte("{}"), 0o644))
 	store := newAdminSettingsStore(path, config.EnvDev)
 
-	require.NoError(t, store.save(fullyPopulatedSettings()))
+	require.NoError(t, saveSettings(store, fullyPopulatedSettings()))
 
 	info, err := os.Stat(path)
 	require.NoError(t, err)

@@ -239,7 +239,7 @@ volumes:
 - **Status filtering**: Clickable overview chips, certificate type and days-to-expiry range filters
 - **Saved views & deep links**: Up to 10 saved filter views; shareable URLs including the open certificate
 - **Pagination**: Configurable page sizes (25/50/100/all) with first/last and page jump
-- **Sort options**: By vault, PKI mount, common name, creation/expiration dates
+- **Sort options**: By vault, PKI mount, common name, expiration date
 - **Real-time status**: Live Vault connection monitoring with header indicator
 - **Expiry webhooks**: alerts on warning/critical threshold crossings, routed per severity
 - **Internationalization**: 5 languages with URL parameter support (?lang=xx)

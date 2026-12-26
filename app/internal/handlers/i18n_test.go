@@ -37,7 +37,7 @@ func TestRegisterI18nRoutes_Success(t *testing.T) {
 		t.Error("expected language to be set")
 	}
 
-	if len(response.Messages.AppTitle) == 0 {
+	if len(response.Messages.ButtonRefresh) == 0 {
 		t.Error("expected messages to be populated")
 	}
 }

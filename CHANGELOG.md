@@ -17,6 +17,13 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `POST /api/admin/vault`, which only returned a blank vault. The admin page creates it itself.
 
+### Fixed
+
+- A webhook limited to the `warning` level is alerted even while another certificate is critical. It received nothing until now.
+- The clear button of the source selector is translated for screen readers.
+- The Vault policy in `app/README.md` allows listing revoked certificates, without which the inventory stayed empty.
+- The metrics reference no longer documents environment variables that VCV never reads.
+
 ## [1.12.0] - 2026-12-22
 
 ### Added
