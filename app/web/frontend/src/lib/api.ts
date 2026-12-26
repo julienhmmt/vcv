@@ -6,7 +6,6 @@ import type {
   CertificatesEnvelope,
   DetailedCertificate,
   I18nResponse,
-  PemResponse,
   PublicConfigResponse,
   SettingsFile,
   StatusResponse,
@@ -101,9 +100,6 @@ export const api = {
   },
   getCertificateDetails(id: string): Promise<DetailedCertificate> {
     return request<DetailedCertificate>(`/api/certs/${encodeURIComponent(id)}/details`)
-  },
-  getCertificatePem(id: string): Promise<PemResponse> {
-    return request<PemResponse>(`/api/certs/${encodeURIComponent(id)}/pem`)
   },
   status(): Promise<StatusResponse> {
     return request<StatusResponse>('/api/status')

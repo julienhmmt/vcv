@@ -64,11 +64,6 @@ func settingOrEnv(envKey, configured string) string {
 	return strings.TrimSpace(configured)
 }
 
-// Init initializes the logger with the specified log level
-func Init(level string) {
-	InitWithOptions(Options{Level: level})
-}
-
 // InitWithOptions initializes the logger from the application settings.
 // LOG_OUTPUT, LOG_FORMAT and LOG_FILE_PATH take precedence when set.
 func InitWithOptions(options Options) {

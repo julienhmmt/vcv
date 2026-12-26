@@ -20,7 +20,6 @@ const (
 
 // Messages contains all translatable UI strings used by the web interface.
 type Messages struct {
-	AppTitle                    string `json:"appTitle"`
 	AppSubtitle                 string `json:"appSubtitle"`
 	ButtonToggleTheme           string `json:"buttonToggleTheme"`
 	ButtonClose                 string `json:"buttonClose"`
@@ -33,7 +32,6 @@ type Messages struct {
 	SavedViewsEvicted           string `json:"savedViewsEvicted"`
 	SavedViewsNamePlaceholder   string `json:"savedViewsNamePlaceholder"`
 	SavedViewsSave              string `json:"savedViewsSave"`
-	SavedViewsSaved             string `json:"savedViewsSaved"`
 	SavedViewsTitle             string `json:"savedViewsTitle"`
 	ButtonDetails               string `json:"buttonDetails"`
 	ButtonDownloadPEM           string `json:"buttonDownloadPEM"`
@@ -60,8 +58,6 @@ type Messages struct {
 	ColumnCreatedAt             string `json:"columnCreatedAt"`
 	ColumnExpiresAt             string `json:"columnExpiresAt"`
 	ColumnSAN                   string `json:"columnSan"`
-	ColumnStatus                string `json:"columnStatus"`
-	DashboardCertsLabel         string `json:"dashboardCertsLabel"`
 	DashboardOverviewLabel      string `json:"dashboardOverviewLabel"`
 	DaysRemaining               string `json:"daysRemaining"`
 	DaysRemainingShort          string `json:"daysRemainingShort"`
@@ -89,7 +85,6 @@ type Messages struct {
 	LabelKeyAlgorithm           string `json:"labelKeyAlgorithm"`
 	LabelLanguage               string `json:"labelLanguage"`
 	LabelLoading                string `json:"labelLoading"`
-	LabelPEM                    string `json:"labelPem"`
 	LabelRootCA                 string `json:"labelRootCA"`
 	LabelIntermediateCA         string `json:"labelIntermediateCA"`
 	LabelSerialNumber           string `json:"labelSerialNumber"`
@@ -110,7 +105,6 @@ type Messages struct {
 	MountStatsVaults            string `json:"mountStatsVaults"`
 	NotificationCritical        string `json:"notificationCritical"`
 	NotificationWarning         string `json:"notificationWarning"`
-	PaginationInfo              string `json:"paginationInfo"`
 	PaginationFirst             string `json:"paginationFirst"`
 	PaginationJumpLabel         string `json:"paginationJumpLabel"`
 	PaginationLast              string `json:"paginationLast"`
@@ -139,7 +133,6 @@ type Messages struct {
 	SearchShortcutHint          string `json:"searchShortcutHint"`
 	SelectAll                   string `json:"selectAll"`
 	FilterChipSearch            string `json:"filterChipSearch"`
-	FilterChipStatus            string `json:"filterChipStatus"`
 	FilterChipCertType          string `json:"filterChipCertType"`
 	FilterChipSources           string `json:"filterChipSources"`
 	FilterChipExpiry            string `json:"filterChipExpiry"`
@@ -177,8 +170,6 @@ type Messages struct {
 	AdminVaultAddress           string `json:"adminVaultAddress"`
 	AdminVaultPKIMounts         string `json:"adminVaultPKIMounts"`
 	AdminVaultToken             string `json:"adminVaultToken"`
-	AdminVaultTokenReveal       string `json:"adminVaultTokenReveal"`
-	AdminVaultTokenHide         string `json:"adminVaultTokenHide"`
 	AdminVaultTLSCABase64       string `json:"adminVaultTLSCABase64"`
 	AdminVaultTLSCAFile         string `json:"adminVaultTLSCAFile"`
 	AdminVaultTLSCAPath         string `json:"adminVaultTLSCAPath"`
@@ -192,7 +183,6 @@ type Messages struct {
 	AdminVaultDisabled          string `json:"adminVaultDisabled"`
 	AdminVaultRemove            string `json:"adminVaultRemove"`
 	AdminVaultTLSTip            string `json:"adminVaultTLSTip"`
-	AdminLoginHint              string `json:"adminLoginHint"`
 	AdminVaultsEmpty            string `json:"adminVaultsEmpty"`
 	AdminCORSOriginsHint        string `json:"adminCORSOriginsHint"`
 	AdminVaultTokenHint         string `json:"adminVaultTokenHint"`
@@ -209,8 +199,6 @@ type Messages struct {
 	AdminNavVaults                 string `json:"adminNavVaults"`
 	AdminMetricsPerCertificateDesc string `json:"adminMetricsPerCertificateDesc"`
 	AdminMetricsEnhancedDesc       string `json:"adminMetricsEnhancedDesc"`
-	AdminVaultCollapse             string `json:"adminVaultCollapse"`
-	AdminVaultExpand               string `json:"adminVaultExpand"`
 	AdminVaultPKIMountsHint        string `json:"adminVaultPKIMountsHint"`
 	AdminVaultTLSOptions           string `json:"adminVaultTLSOptions"`
 
@@ -261,9 +249,7 @@ type Messages struct {
 	AdminUnsavedChanges              string `json:"adminUnsavedChanges"`
 	AdminDiscard                     string `json:"adminDiscard"`
 	AdminVaultUnknown                string `json:"adminVaultUnknown"`
-	NavAdmin                         string `json:"navAdmin"`
 	ToastRefreshing                  string `json:"toastRefreshing"`
-	ToastRefreshFailed               string `json:"toastRefreshFailed"`
 	SkipToContent                    string `json:"skipToContent"`
 	VaultsUnreachable                string `json:"vaultsUnreachable"`
 	VaultsUnreachableHint            string `json:"vaultsUnreachableHint"`
@@ -338,7 +324,6 @@ const (
 )
 
 var englishMessages = Messages{
-	AppTitle:                       "VaultCertsViewer",
 	AppSubtitle:                    msgAppSubtitle,
 	SearchShortcutHint:             msgSearchShortcutHint,
 	ButtonToggleTheme:              "Toggle theme",
@@ -352,7 +337,6 @@ var englishMessages = Messages{
 	SavedViewsEvicted:              "Saved view limit reached: the oldest view was removed.",
 	SavedViewsNamePlaceholder:      "View name",
 	SavedViewsSave:                 "Save current view",
-	SavedViewsSaved:                "View saved",
 	SavedViewsTitle:                "Saved views",
 	ButtonDetails:                  "Details",
 	ButtonDownloadPEM:              "Download PEM",
@@ -379,8 +363,6 @@ var englishMessages = Messages{
 	ColumnCreatedAt:                "Created at",
 	ColumnExpiresAt:                "Expires at",
 	ColumnSAN:                      "SAN",
-	ColumnStatus:                   "Status",
-	DashboardCertsLabel:            "certs",
 	DashboardOverviewLabel:         "Certificate status overview",
 	DaysRemaining:                  "{{days}} days remaining",
 	DaysRemainingShort:             "{{days}}d",
@@ -409,7 +391,6 @@ var englishMessages = Messages{
 	CaChainLabel:                   "Certificate chain",
 	LabelCertificate:               "Certificate",
 	LabelCertificateType:           "Certificate type",
-	LabelPEM:                       "PEM Certificate",
 	LabelRootCA:                    "Root CA",
 	LabelIntermediateCA:            "Intermediate CA",
 	LabelSerialNumber:              "Serial Number",
@@ -430,7 +411,6 @@ var englishMessages = Messages{
 	MountStatsVaults:               "Vaults",
 	NotificationCritical:           "{{count}} certificate(s) expiring within {{threshold}} days or less!",
 	NotificationWarning:            "{{count}} certificate(s) expiring within {{threshold}} days or less",
-	PaginationInfo:                 "Page {{current}} of {{total}}",
 	PaginationFirst:                "First page",
 	PaginationJumpLabel:            "Page",
 	PaginationLast:                 "Last page",
@@ -458,7 +438,6 @@ var englishMessages = Messages{
 	SearchPlaceholder:              "Search by Serial Number, Common Name (CN) or SAN",
 	SelectAll:                      "Select all",
 	FilterChipSearch:               "Search",
-	FilterChipStatus:               "Status",
 	FilterChipCertType:             "Type",
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Expiry",
@@ -496,8 +475,6 @@ var englishMessages = Messages{
 	AdminVaultAddress:              "Address",
 	AdminVaultPKIMounts:            "PKI mounts",
 	AdminVaultToken:                "Token",
-	AdminVaultTokenReveal:          "Reveal",
-	AdminVaultTokenHide:            "Hide",
 	AdminVaultTLSCABase64:          "TLS CA cert (base64)",
 	AdminVaultTLSCAFile:            "TLS CA cert (file path)",
 	AdminVaultTLSCAPath:            "TLS CA path (directory)",
@@ -511,7 +488,6 @@ var englishMessages = Messages{
 	AdminVaultDisabled:             "Disabled",
 	AdminVaultRemove:               "Remove",
 	AdminVaultTLSTip:               "Provide the CA as base64 or as a file or directory path. Base64 takes precedence. To encode a PEM bundle: base64 < ca.pem | tr -d '\\n'",
-	AdminLoginHint:                 "Use the bcrypt-hashed password configured in settings.json.",
 	AdminVaultsEmpty:               "No Vault instances configured yet. Click \"Add vault\" to get started.",
 	AdminCORSOriginsHint:           "Sites allowed to call the API from a browser, separated by commas.",
 	AdminVaultTokenHint:            "Leave blank to keep the stored token.",
@@ -527,8 +503,6 @@ var englishMessages = Messages{
 	AdminNavVaults:                 "Vaults",
 	AdminMetricsPerCertificateDesc: "High cardinality. Enable only if Prometheus is configured for it.",
 	AdminMetricsEnhancedDesc:       "Adds gauges and histograms that group certificates by time to expiry.",
-	AdminVaultCollapse:             "Collapse",
-	AdminVaultExpand:               "Expand",
 	AdminVaultPKIMountsHint:        "Comma-separated. First mount is the default.",
 	AdminVaultTLSOptions:           "TLS options",
 	CopyFailed:                     "Copy failed: clipboard unavailable",
@@ -575,9 +549,7 @@ var englishMessages = Messages{
 	AdminUnsavedChanges:              "Unsaved changes",
 	AdminDiscard:                     "Discard",
 	AdminVaultUnknown:                "Unknown",
-	NavAdmin:                         "Admin",
 	ToastRefreshing:                  "Refreshing…",
-	ToastRefreshFailed:               "Refresh failed",
 	SkipToContent:                    "Skip to main content",
 	VaultsUnreachable:                "{count} vault(s) unreachable",
 	VaultsUnreachableHint:            "Showing partial results.",
@@ -628,7 +600,6 @@ var englishMessages = Messages{
 }
 
 var frenchMessages = Messages{
-	AppTitle:                       "VaultCertsViewer",
 	AppSubtitle:                    "Surveillez les expirations de certificats Vault/OpenBao",
 	SearchShortcutHint:             "Appuyez sur / pour cibler la recherche",
 	ButtonToggleTheme:              "Changer de thème",
@@ -642,7 +613,6 @@ var frenchMessages = Messages{
 	SavedViewsEvicted:              "Limite de vues atteinte : la vue la plus ancienne a été supprimée.",
 	SavedViewsNamePlaceholder:      "Nom de la vue",
 	SavedViewsSave:                 "Enregistrer la vue actuelle",
-	SavedViewsSaved:                "Vue enregistrée",
 	SavedViewsTitle:                "Vues enregistrées",
 	ButtonDetails:                  "Détails",
 	ButtonDownloadPEM:              "Télécharger PEM",
@@ -669,8 +639,6 @@ var frenchMessages = Messages{
 	ColumnCreatedAt:                "Créé le",
 	ColumnExpiresAt:                "Expire le",
 	ColumnSAN:                      "SAN",
-	ColumnStatus:                   "Statut",
-	DashboardCertsLabel:            "certs",
 	DashboardOverviewLabel:         "Vue d'ensemble du statut des certificats",
 	DaysRemaining:                  "{{days}} jours restants",
 	DaysRemainingShort:             "{{days}}j",
@@ -699,7 +667,6 @@ var frenchMessages = Messages{
 	CaChainLabel:                   "Chaîne de certificats",
 	LabelCertificate:               "Certificat",
 	LabelCertificateType:           "Type de certificat",
-	LabelPEM:                       "Certificat PEM",
 	LabelRootCA:                    "Autorité racine",
 	LabelIntermediateCA:            "Autorité intermédiaire",
 	LabelSerialNumber:              "Numéro de série",
@@ -720,7 +687,6 @@ var frenchMessages = Messages{
 	MountStatsVaults:               "Vaults",
 	NotificationCritical:           "{{count}} certificat(s) expirant dans {{threshold}} jours ou moins !",
 	NotificationWarning:            "{{count}} certificat(s) expirant dans {{threshold}} jours ou moins",
-	PaginationInfo:                 "Page {{current}} sur {{total}}",
 	PaginationFirst:                "Première page",
 	PaginationJumpLabel:            "Page",
 	PaginationLast:                 "Dernière page",
@@ -748,7 +714,6 @@ var frenchMessages = Messages{
 	SearchPlaceholder:              "Rechercher par numéro de série, nom commun (CN) ou SAN",
 	SelectAll:                      "Tout sélectionner",
 	FilterChipSearch:               "Recherche",
-	FilterChipStatus:               "Statut",
 	FilterChipCertType:             "Type",
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Expiration",
@@ -786,8 +751,6 @@ var frenchMessages = Messages{
 	AdminVaultAddress:              "Adresse",
 	AdminVaultPKIMounts:            "Montages PKI",
 	AdminVaultToken:                "Jeton",
-	AdminVaultTokenReveal:          "Révéler",
-	AdminVaultTokenHide:            "Masquer",
 	AdminVaultTLSCABase64:          "Certificat CA TLS (base64)",
 	AdminVaultTLSCAFile:            "Certificat CA TLS (chemin du fichier)",
 	AdminVaultTLSCAPath:            "Chemin CA TLS (répertoire)",
@@ -801,7 +764,6 @@ var frenchMessages = Messages{
 	AdminVaultDisabled:             "Désactivé",
 	AdminVaultRemove:               "Supprimer",
 	AdminVaultTLSTip:               "Fournissez la CA en base64, ou via un chemin de fichier ou de répertoire. Le base64 est prioritaire. Pour encoder un bundle PEM : base64 < ca.pem | tr -d '\\n'",
-	AdminLoginHint:                 "Utilisez le mot de passe haché en bcrypt configuré dans settings.json.",
 	AdminVaultsEmpty:               "Aucune instance Vault configurée. Cliquez sur « Ajouter un vault » pour commencer.",
 	AdminCORSOriginsHint:           "Sites autorisés à appeler l'API depuis un navigateur, séparés par des virgules.",
 	AdminVaultTokenHint:            "Laissez vide pour conserver le jeton enregistré.",
@@ -817,8 +779,6 @@ var frenchMessages = Messages{
 	AdminNavVaults:                 "Vaults",
 	AdminMetricsPerCertificateDesc: "Haute cardinalité. Activer uniquement si Prometheus est configuré pour cela.",
 	AdminMetricsEnhancedDesc:       "Ajoute des jauges et histogrammes regroupant les certificats par délai d'expiration.",
-	AdminVaultCollapse:             "Réduire",
-	AdminVaultExpand:               "Développer",
 	AdminVaultPKIMountsHint:        "Séparés par des virgules. Le premier montage est utilisé par défaut.",
 	AdminVaultTLSOptions:           "Options TLS",
 	CopyFailed:                     "Échec de la copie: presse-papiers indisponible",
@@ -865,9 +825,7 @@ var frenchMessages = Messages{
 	AdminUnsavedChanges:              "Modifications non enregistrées",
 	AdminDiscard:                     "Abandonner",
 	AdminVaultUnknown:                "Inconnu",
-	NavAdmin:                         "Administration",
 	ToastRefreshing:                  "Actualisation…",
-	ToastRefreshFailed:               "Échec de l'actualisation",
 	SkipToContent:                    "Aller au contenu principal",
 	VaultsUnreachable:                "{count} vault(s) injoignable(s)",
 	VaultsUnreachableHint:            "Résultats partiels affichés.",
@@ -918,7 +876,6 @@ var frenchMessages = Messages{
 }
 
 var spanishMessages = Messages{
-	AppTitle:                       "VaultCertsViewer",
 	AppSubtitle:                    msgAppSubtitle,
 	SearchShortcutHint:             msgSearchShortcutHint,
 	ButtonToggleTheme:              "Cambiar tema",
@@ -932,7 +889,6 @@ var spanishMessages = Messages{
 	SavedViewsEvicted:              "Límite de vistas guardadas alcanzado: se eliminó la vista más antigua.",
 	SavedViewsNamePlaceholder:      "Nombre de la vista",
 	SavedViewsSave:                 "Guardar vista actual",
-	SavedViewsSaved:                "Vista guardada",
 	SavedViewsTitle:                "Vistas guardadas",
 	ButtonDetails:                  "Detalles",
 	ButtonDownloadPEM:              "Descargar PEM",
@@ -959,8 +915,6 @@ var spanishMessages = Messages{
 	ColumnCreatedAt:                "Creado el",
 	ColumnExpiresAt:                "Caduca el",
 	ColumnSAN:                      "SAN",
-	ColumnStatus:                   "Estado",
-	DashboardCertsLabel:            "certs",
 	DashboardOverviewLabel:         "Resumen del estado de los certificados",
 	DaysRemaining:                  "{{days}} días restantes",
 	DaysRemainingShort:             "{{days}}d",
@@ -989,7 +943,6 @@ var spanishMessages = Messages{
 	CaChainLabel:                   "Cadena de certificados",
 	LabelCertificate:               "Certificado",
 	LabelCertificateType:           "Tipo de certificado",
-	LabelPEM:                       "Certificado PEM",
 	LabelRootCA:                    "CA raíz",
 	LabelIntermediateCA:            "CA intermedia",
 	LabelSerialNumber:              "Número de serie",
@@ -1010,7 +963,6 @@ var spanishMessages = Messages{
 	MountStatsVaults:               "Vaults",
 	NotificationCritical:           "{{count}} certificado(s) caducando en {{threshold}} días o menos!",
 	NotificationWarning:            "{{count}} certificado(s) caducando en {{threshold}} días o menos",
-	PaginationInfo:                 "Página {{current}} de {{total}}",
 	PaginationFirst:                "Primera página",
 	PaginationJumpLabel:            "Página",
 	PaginationLast:                 "Última página",
@@ -1038,7 +990,6 @@ var spanishMessages = Messages{
 	SearchPlaceholder:              "Buscar por Número de Serie, Nombre Común (CN) o SAN",
 	SelectAll:                      "Seleccionar todo",
 	FilterChipSearch:               "Search",
-	FilterChipStatus:               "Status",
 	FilterChipCertType:             "Type",
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Caducidad",
@@ -1079,8 +1030,6 @@ var spanishMessages = Messages{
 	AdminVaultAddress:              "Dirección",
 	AdminVaultPKIMounts:            "Montajes PKI",
 	AdminVaultToken:                "Token",
-	AdminVaultTokenReveal:          "Revelar",
-	AdminVaultTokenHide:            "Ocultar",
 	AdminVaultTLSCABase64:          "Certificado CA TLS (base64)",
 	AdminVaultTLSCAFile:            "Certificado CA TLS (ruta del archivo)",
 	AdminVaultTLSCAPath:            "Ruta CA TLS (directorio)",
@@ -1091,7 +1040,6 @@ var spanishMessages = Messages{
 	AdminVaultEnabled:              "Habilitado",
 	AdminVaultRemove:               "Eliminar",
 	AdminVaultTLSTip:               "Proporcione la CA en base64 o mediante una ruta de archivo o directorio. El base64 tiene prioridad. Para codificar un paquete PEM: base64 < ca.pem | tr -d '\\n'",
-	AdminLoginHint:                 "Use la contraseña hasheada con bcrypt configurada en settings.json.",
 	AdminVaultsEmpty:               "No hay instancias de Vault configuradas. Haga clic en \"Agregar vault\" para comenzar.",
 	AdminCORSOriginsHint:           "Sitios que pueden llamar a la API desde un navegador, separados por comas.",
 	AdminVaultTokenHint:            "Déjelo en blanco para conservar el token guardado.",
@@ -1107,8 +1055,6 @@ var spanishMessages = Messages{
 	AdminNavVaults:                 "Vaults",
 	AdminMetricsPerCertificateDesc: "Alta cardinalidad. Habilítelo solo si Prometheus está configurado para ello.",
 	AdminMetricsEnhancedDesc:       "Añade medidores e histogramas que agrupan los certificados por tiempo hasta la expiración.",
-	AdminVaultCollapse:             "Contraer",
-	AdminVaultExpand:               "Expandir",
 	AdminVaultPKIMountsHint:        "Separados por comas. El primer mount es el predeterminado.",
 	AdminVaultTLSOptions:           "Opciones TLS",
 	CopyFailed:                     "Error al copiar: portapapeles no disponible",
@@ -1155,9 +1101,7 @@ var spanishMessages = Messages{
 	AdminUnsavedChanges:              "Cambios sin guardar",
 	AdminDiscard:                     "Descartar",
 	AdminVaultUnknown:                "Desconocido",
-	NavAdmin:                         "Administración",
 	ToastRefreshing:                  "Actualizando…",
-	ToastRefreshFailed:               "Error al actualizar",
 	SkipToContent:                    "Ir al contenido principal",
 	VaultsUnreachable:                "{count} vault(s) inaccesible(s)",
 	VaultsUnreachableHint:            "Mostrando resultados parciales.",
@@ -1208,7 +1152,6 @@ var spanishMessages = Messages{
 }
 
 var germanMessages = Messages{
-	AppTitle:                       "VaultCertsViewer",
 	AppSubtitle:                    msgAppSubtitle,
 	SearchShortcutHint:             msgSearchShortcutHint,
 	ButtonToggleTheme:              "Design umschalten",
@@ -1222,7 +1165,6 @@ var germanMessages = Messages{
 	SavedViewsEvicted:              "Limite gespeicherter Ansichten erreicht: Die älteste Ansicht wurde entfernt.",
 	SavedViewsNamePlaceholder:      "Name der Ansicht",
 	SavedViewsSave:                 "Aktuelle Ansicht speichern",
-	SavedViewsSaved:                "Ansicht gespeichert",
 	SavedViewsTitle:                "Gespeicherte Ansichten",
 	ButtonDetails:                  "Details",
 	ButtonDownloadPEM:              "PEM herunterladen",
@@ -1249,8 +1191,6 @@ var germanMessages = Messages{
 	ColumnCreatedAt:                "Erstellt am",
 	ColumnExpiresAt:                "Gültig bis",
 	ColumnSAN:                      "SAN",
-	ColumnStatus:                   "Status",
-	DashboardCertsLabel:            "Zert.",
 	DashboardOverviewLabel:         "Übersicht über den Zertifikatsstatus",
 	DaysRemaining:                  "{{days}} verbleibende Tage",
 	DaysRemainingShort:             "{{days}}T",
@@ -1279,7 +1219,6 @@ var germanMessages = Messages{
 	CaChainLabel:                   "Zertifikatskette",
 	LabelCertificate:               "Zertifikat",
 	LabelCertificateType:           "Zertifikatstyp",
-	LabelPEM:                       "PEM-Zertifikat",
 	LabelRootCA:                    "Stamm-CA",
 	LabelIntermediateCA:            "Zwischen-CA",
 	LabelSerialNumber:              "Seriennummer",
@@ -1300,7 +1239,6 @@ var germanMessages = Messages{
 	MountStatsVaults:               "Vaults",
 	NotificationCritical:           "{{count}} Zertifikat(e) laufen in {{threshold}} Tagen oder weniger ab!",
 	NotificationWarning:            "{{count}} Zertifikat(e) laufen in {{threshold}} Tagen oder weniger ab",
-	PaginationInfo:                 "Seite {{current}} von {{total}}",
 	PaginationFirst:                "Erste Seite",
 	PaginationJumpLabel:            "Seite",
 	PaginationLast:                 "Letzte Seite",
@@ -1328,7 +1266,6 @@ var germanMessages = Messages{
 	SearchPlaceholder:              "Suche nach Seriennummer, Common Name (CN) oder SAN",
 	SelectAll:                      "Alle auswählen",
 	FilterChipSearch:               "Search",
-	FilterChipStatus:               "Status",
 	FilterChipCertType:             "Type",
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Ablauf",
@@ -1369,8 +1306,6 @@ var germanMessages = Messages{
 	AdminVaultAddress:              "Adresse",
 	AdminVaultPKIMounts:            "PKI-Mounts",
 	AdminVaultToken:                "Token",
-	AdminVaultTokenReveal:          "Anzeigen",
-	AdminVaultTokenHide:            "Verbergen",
 	AdminVaultTLSCABase64:          "TLS-CA-Zertifikat (base64)",
 	AdminVaultTLSCAFile:            "TLS-CA-Zertifikat (Dateipfad)",
 	AdminVaultTLSCAPath:            "TLS-CA-Pfad (Verzeichnis)",
@@ -1381,7 +1316,6 @@ var germanMessages = Messages{
 	AdminVaultEnabled:              "Aktiviert",
 	AdminVaultRemove:               "Entfernen",
 	AdminVaultTLSTip:               "Geben Sie die CA als Base64 oder als Datei- oder Verzeichnispfad an. Base64 hat Vorrang. PEM-Bundle kodieren: base64 < ca.pem | tr -d '\\n'",
-	AdminLoginHint:                 "Verwenden Sie das bcrypt-gehashte Passwort aus settings.json.",
 	AdminVaultsEmpty:               "Noch keine Vault-Instanzen konfiguriert. Klicken Sie auf \"Vault hinzufügen\", um zu beginnen.",
 	AdminCORSOriginsHint:           "Websites, die die API aus dem Browser aufrufen dürfen, durch Kommas getrennt.",
 	AdminVaultTokenHint:            "Leer lassen, um das gespeicherte Token zu behalten.",
@@ -1397,8 +1331,6 @@ var germanMessages = Messages{
 	AdminNavVaults:                 "Vaults",
 	AdminMetricsPerCertificateDesc: "Hohe Kardinalität. Nur aktivieren, wenn Prometheus dafür konfiguriert ist.",
 	AdminMetricsEnhancedDesc:       "Fügt Gauges und Histogramme hinzu, die Zertifikate nach Restlaufzeit gruppieren.",
-	AdminVaultCollapse:             "Einklappen",
-	AdminVaultExpand:               "Ausklappen",
 	AdminVaultPKIMountsHint:        "Durch Kommas getrennt. Der erste Mount ist der Standard.",
 	AdminVaultTLSOptions:           "TLS-Optionen",
 	CopyFailed:                     "Kopieren fehlgeschlagen: Zwischenablage nicht verfügbar",
@@ -1445,9 +1377,7 @@ var germanMessages = Messages{
 	AdminUnsavedChanges:              "Ungespeicherte Änderungen",
 	AdminDiscard:                     "Verwerfen",
 	AdminVaultUnknown:                "Unbekannt",
-	NavAdmin:                         "Verwaltung",
 	ToastRefreshing:                  "Aktualisierung…",
-	ToastRefreshFailed:               "Aktualisierung fehlgeschlagen",
 	SkipToContent:                    "Zum Hauptinhalt springen",
 	VaultsUnreachable:                "{count} Vault(s) nicht erreichbar",
 	VaultsUnreachableHint:            "Teilergebnisse werden angezeigt.",
@@ -1498,7 +1428,6 @@ var germanMessages = Messages{
 }
 
 var italianMessages = Messages{
-	AppTitle:                       "VaultCertsViewer",
 	AppSubtitle:                    msgAppSubtitle,
 	SearchShortcutHint:             msgSearchShortcutHint,
 	ButtonToggleTheme:              "Cambia tema",
@@ -1512,7 +1441,6 @@ var italianMessages = Messages{
 	SavedViewsEvicted:              "Limite di viste salvate raggiunto: la vista più vecchia è stata rimossa.",
 	SavedViewsNamePlaceholder:      "Nome della vista",
 	SavedViewsSave:                 "Salva vista attuale",
-	SavedViewsSaved:                "Vista salvata",
 	SavedViewsTitle:                "Viste salvate",
 	ButtonDetails:                  "Dettagli",
 	ButtonDownloadPEM:              "Scarica PEM",
@@ -1539,8 +1467,6 @@ var italianMessages = Messages{
 	ColumnCreatedAt:                "Creato il",
 	ColumnExpiresAt:                "Scade il",
 	ColumnSAN:                      "SAN",
-	ColumnStatus:                   "Stato",
-	DashboardCertsLabel:            "cert.",
 	DashboardOverviewLabel:         "Panoramica dello stato dei certificati",
 	DaysRemaining:                  "{{days}} giorni rimanenti",
 	DaysRemainingShort:             "{{days}}g",
@@ -1569,7 +1495,6 @@ var italianMessages = Messages{
 	CaChainLabel:                   "Catena di certificati",
 	LabelCertificate:               "Certificato",
 	LabelCertificateType:           "Tipo di certificato",
-	LabelPEM:                       "Certificato PEM",
 	LabelRootCA:                    "CA radice",
 	LabelIntermediateCA:            "CA intermedia",
 	LabelSerialNumber:              "Numero di serie",
@@ -1590,7 +1515,6 @@ var italianMessages = Messages{
 	MountStatsVaults:               "Vaults",
 	NotificationCritical:           "{{count}} certificato/i in scadenza entro {{threshold}} giorni o meno!",
 	NotificationWarning:            "{{count}} certificato/i in scadenza entro {{threshold}} giorni o meno",
-	PaginationInfo:                 "Pagina {{current}} di {{total}}",
 	PaginationFirst:                "Prima pagina",
 	PaginationJumpLabel:            "Pagina",
 	PaginationLast:                 "Ultima pagina",
@@ -1618,7 +1542,6 @@ var italianMessages = Messages{
 	SearchPlaceholder:              "Cerca per Numero di Serie, Nome Comune (CN) o SAN",
 	SelectAll:                      "Seleziona tutto",
 	FilterChipSearch:               "Search",
-	FilterChipStatus:               "Status",
 	FilterChipCertType:             "Type",
 	FilterChipSources:              "Sources",
 	FilterChipExpiry:               "Scadenza",
@@ -1659,8 +1582,6 @@ var italianMessages = Messages{
 	AdminVaultAddress:              "Indirizzo",
 	AdminVaultPKIMounts:            "Mount PKI",
 	AdminVaultToken:                "Token",
-	AdminVaultTokenReveal:          "Mostra",
-	AdminVaultTokenHide:            "Nascondi",
 	AdminVaultTLSCABase64:          "Certificato CA TLS (base64)",
 	AdminVaultTLSCAFile:            "Certificato CA TLS (percorso file)",
 	AdminVaultTLSCAPath:            "Percorso CA TLS (directory)",
@@ -1671,7 +1592,6 @@ var italianMessages = Messages{
 	AdminVaultEnabled:              "Abilitato",
 	AdminVaultRemove:               "Rimuovi",
 	AdminVaultTLSTip:               "Fornisci la CA in base64 o come percorso di file o directory. Il base64 ha la precedenza. Per codificare un bundle PEM: base64 < ca.pem | tr -d '\\n'",
-	AdminLoginHint:                 "Utilizzare la password hashata con bcrypt impostata in settings.json.",
 	AdminVaultsEmpty:               "Nessuna istanza Vault configurata. Fai clic su \"Aggiungi vault\" per iniziare.",
 	AdminCORSOriginsHint:           "Siti autorizzati a chiamare l'API da un browser, separati da virgole.",
 	AdminVaultTokenHint:            "Lascia vuoto per mantenere il token salvato.",
@@ -1687,8 +1607,6 @@ var italianMessages = Messages{
 	AdminNavVaults:                 "Vaults",
 	AdminMetricsPerCertificateDesc: "Alta cardinalità. Abilitare solo se Prometheus è configurato per questo.",
 	AdminMetricsEnhancedDesc:       "Aggiunge gauge e istogrammi che raggruppano i certificati per tempo alla scadenza.",
-	AdminVaultCollapse:             "Comprimi",
-	AdminVaultExpand:               "Espandi",
 	AdminVaultPKIMountsHint:        "Separati da virgole. Il primo mount è il predefinito.",
 	AdminVaultTLSOptions:           "Opzioni TLS",
 	CopyFailed:                     "Copia non riuscita: appunti non disponibili",
@@ -1735,9 +1653,7 @@ var italianMessages = Messages{
 	AdminUnsavedChanges:              "Modifiche non salvate",
 	AdminDiscard:                     "Scarta",
 	AdminVaultUnknown:                "Sconosciuto",
-	NavAdmin:                         "Amministrazione",
 	ToastRefreshing:                  "Aggiornamento…",
-	ToastRefreshFailed:               "Aggiornamento non riuscito",
 	SkipToContent:                    "Vai al contenuto principale",
 	VaultsUnreachable:                "{count} vault non raggiungibile/i",
 	VaultsUnreachableHint:            "Risultati parziali mostrati.",

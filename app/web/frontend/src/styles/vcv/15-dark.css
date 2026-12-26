@@ -44,12 +44,6 @@
   border-color: var(--vcv-color-border);
 }
 
-[data-theme="dark"] .vcv-table-footer {
-  background: var(--vcv-color-bg);
-  border-color: var(--vcv-color-border);
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 20%);
-}
-
 [data-theme="dark"] .vcv-page-info {
   color: var(--vcv-color-text-subtle);
 }
@@ -58,10 +52,6 @@
   background: var(--vcv-color-bg);
   color: var(--vcv-color-text-subtle);
   border-bottom-color: var(--vcv-color-border);
-}
-
-[data-theme="dark"] .vcv-sort {
-  color: var(--vcv-color-text-subtle);
 }
 
 [data-theme="dark"] .vcv-table tbody tr.vcv-row-valid {
@@ -137,18 +127,6 @@
 }
 
 /* vcv-cd-expiry-value-* now use --vcv-status-*-text tokens which are theme-aware */
-
-[data-theme="dark"] .vcv-expires-date {
-  color: var(--vcv-color-text-subtle);
-}
-
-[data-theme="dark"] .vcv-expires-date-critical {
-  color: var(--vcv-status-critical-text);
-}
-
-[data-theme="dark"] .vcv-expires-date-expired {
-  color: var(--vcv-color-expired-strong);
-}
 
 [data-theme="dark"] .vcv-cert-meta-item {
   background: rgb(255 255 255 / 5%);

@@ -25,42 +25,11 @@
   color: var(--vcv-color-muted);
 }
 
-.vcv-table-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  margin: 1rem 0;
-  background: var(--vcv-color-surface);
-  border: 1px solid var(--vcv-color-border);
-  border-radius: var(--vcv-radius-lg);
-  box-shadow: var(--vcv-shadow-card);
-}
-
 .vcv-page-buttons {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
-}
-
-.vcv-export-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.vcv-export-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--vcv-color-muted);
-}
-
-.vcv-refresh-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
 }
 
 .vcv-last-updated {
@@ -76,11 +45,6 @@
   text-align: center;
 }
 
-.vcv-page-count {
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 .vcv-button-pill {
   border-radius: 0.75rem;
   padding: 0 1rem;
@@ -93,18 +57,6 @@
 }
 
 @media (480px >= width) {
-  .vcv-table-footer {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .vcv-export-group {
-    display: grid;
-    gap: 0.5rem;
-    grid-template-columns: auto 1fr 1fr;
-    align-items: center;
-  }
 
   /* Needs the parent in the selector to beat `.vcv-pagination-bar .vcv-page-buttons`
      (display: flex) in 14-overview.css. */
@@ -126,8 +78,7 @@
     order: -1;
   }
 
-  .vcv-page-info,
-  .vcv-page-count {
+  .vcv-page-info {
     grid-column: 1 / -1;
     justify-self: center;
   }
@@ -135,10 +86,6 @@
   .vcv-page-info {
     min-width: 0;
     order: -2;
-  }
-
-  .vcv-page-count {
-    order: -1;
   }
 }
 
