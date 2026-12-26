@@ -110,7 +110,6 @@
   border-color: rgb(129 140 248 / 22%);
 }
 
-
 /* Certificate detail as a full-screen sheet on phones */
 @media (768px >= width) {
   [data-slot="dialog-content"].vcv-cd-dialog {
@@ -201,27 +200,9 @@
   }
 
   .vcv-button-icon,
-  .vcv-select-compact,
-  .vcv-clear-filter,
-  .vcv-active-reset {
+  .vcv-select-compact {
     min-height: 2.75rem;
     min-width: 2.75rem;
-  }
-
-  .vcv-active-chip {
-    height: 2.25rem;
-  }
-
-  .vcv-active-chip-clear {
-    height: 1.75rem;
-    position: relative;
-    width: 1.75rem;
-  }
-
-  .vcv-active-chip-clear::after {
-    content: "";
-    inset: -0.375rem;
-    position: absolute;
   }
 }
 

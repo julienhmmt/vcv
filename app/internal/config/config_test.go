@@ -282,20 +282,14 @@ func TestDefaultLogFormat(t *testing.T) {
 	}
 }
 
-func TestLoadCORSConfig(t *testing.T) {
-	devConfig := loadCORSConfig(EnvDev)
-	if len(devConfig.AllowedOrigins) != 2 {
-		t.Fatalf("expected 2 default origins for dev, got %d", len(devConfig.AllowedOrigins))
-	}
-	if !devConfig.AllowCredentials {
-		t.Fatalf("expected allow credentials true for dev, got %v", devConfig.AllowCredentials)
-	}
-
-	prodConfig := loadCORSConfig(EnvProd)
-	if len(prodConfig.AllowedOrigins) != 0 {
-		t.Fatalf("expected no origins for prod, got %v", prodConfig.AllowedOrigins)
-	}
-	if !prodConfig.AllowCredentials {
-		t.Fatalf("expected allow credentials true for prod, got %v", prodConfig.AllowCredentials)
+func TestBuildConfigFromSettings_NoDefaultCORSOrigins(t *testing.T) {
+	for _, env := range []string{"", "dev", "prod"} {
+		cors := buildConfigFromSettings(SettingsFile{App: AppSettings{Env: env}}).CORS
+		if len(cors.AllowedOrigins) != 0 {
+			t.Fatalf("env %q: expected no default origins, got %v", env, cors.AllowedOrigins)
+		}
+		if !cors.AllowCredentials {
+			t.Fatalf("env %q: expected allow credentials true", env)
+		}
 	}
 }

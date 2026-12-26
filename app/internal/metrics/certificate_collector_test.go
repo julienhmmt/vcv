@@ -21,7 +21,6 @@ import (
 )
 
 func TestCollector_ErrorStopsCollection(t *testing.T) {
-	t.Setenv("VCV_METRICS_PER_CERTIFICATE", "false")
 	mockVault := new(vault.MockClient)
 	mockVault.On("ListCertificates", mock.Anything).Return([]certs.Certificate{}, assert.AnError)
 	mockVault.On("CheckConnection", mock.Anything).Return(assert.AnError)
@@ -43,8 +42,6 @@ func TestCollector_ErrorStopsCollection(t *testing.T) {
 }
 
 func TestCollector_SuccessMetrics(t *testing.T) {
-	t.Setenv("VCV_METRICS_PER_CERTIFICATE", "true")
-	t.Setenv("VCV_METRICS_ENHANCED", "true")
 	now := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
 	certsList := []certs.Certificate{
 		{ID: "pki:active-soon", CommonName: "soon", ExpiresAt: now.Add(10 * 24 * time.Hour), CreatedAt: now.Add(-20 * 24 * time.Hour), Revoked: false},
@@ -143,8 +140,6 @@ func TestCollector_PerCertificateEnabled_NoPanic(t *testing.T) {
 
 func TestCollector_EnhancedMetrics(t *testing.T) {
 
-	t.Setenv("VCV_METRICS_PER_CERTIFICATE", "false")
-	t.Setenv("VCV_METRICS_ENHANCED", "true")
 	now := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
 	certsList := []certs.Certificate{
 		{ID: "pki:cert1", CommonName: "cert1", ExpiresAt: now.Add(5 * 24 * time.Hour), CreatedAt: now.Add(-25 * 24 * time.Hour), Revoked: false},
@@ -191,8 +186,6 @@ func TestCollector_EnhancedMetrics(t *testing.T) {
 }
 
 func TestCollector_ThresholdMetrics(t *testing.T) {
-	t.Setenv("VCV_METRICS_PER_CERTIFICATE", "false")
-	t.Setenv("VCV_METRICS_ENHANCED", "false")
 	now := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
 	certsList := []certs.Certificate{
 		{ID: "pki:cert1", CommonName: "cert1", ExpiresAt: now.Add(1 * 24 * time.Hour), Revoked: false},
@@ -223,8 +216,6 @@ func TestCollector_ThresholdMetrics(t *testing.T) {
 }
 
 func TestCollector_ZeroExpiresAtExcludedFromBuckets(t *testing.T) {
-	t.Setenv("VCV_METRICS_PER_CERTIFICATE", "false")
-	t.Setenv("VCV_METRICS_ENHANCED", "true")
 	now := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
 	certsList := []certs.Certificate{
 		{ID: "pki:cert1", CommonName: "cert1", ExpiresAt: now.Add(5 * 24 * time.Hour), Revoked: false},

@@ -8,7 +8,7 @@ VaultCertsViewer can simultaneously monitor multiple PKI engines through a singl
 
 **OpenBao compatible**: VCV works seamlessly with both HashiCorp Vault and OpenBao, as they share the same PKI API. Tested with OpenBao 2.4+ and Vault 1.20+ (as of 02/2026).
 
-![Light mode](img/VaultCertsViewer-1.10.0-light.png)
+![Light mode](img/VaultCertsViewer-1.12.0-light.png)
 
 ## ✨ What it does?
 
@@ -45,35 +45,35 @@ VaultCertsViewer gives platform and security teams a fast, **read-only** view of
 
 Main page:
 
-![Main page](img/VaultCertsViewer-1.10.0-light.png)
+![Main page](img/VaultCertsViewer-1.12.0-light.png)
 
 Admin login:
 
-![Admin login](img/VaultCertsViewer-1.10.0-login.png)
+![Admin login](img/VaultCertsViewer-1.12.0-login.png)
 
 Admin panel:
 
-![Admin panel](img/VaultCertsViewer-1.10.0-admin.png)
+![Admin panel](img/VaultCertsViewer-1.12.0-admin.png)
 
 ### Dark mode
 
 Main page:
 
-![Main page](img/VaultCertsViewer-1.10.0-dark.png)
+![Main page](img/VaultCertsViewer-1.12.0-dark.png)
 
 ## Certificate detail modal
 
-![Certificate detail](img/VaultCertsViewer-1.10.0-detail-cert.png)
+![Certificate detail](img/VaultCertsViewer-1.12.0-detail-cert.png)
 
 Signing authority (intermediate/root CA) view, one click away:
 
-![Signing authority view](img/VaultCertsViewer-1.10.0-detail-cert-ca.png)
+![Signing authority view](img/VaultCertsViewer-1.12.0-detail-cert-ca.png)
 
 ## Certificate sources selector
 
 Choose which Vault/OpenBao instances and PKI mounts to display:
 
-![Certificate sources selector](img/VaultCertsViewer-1.10.0-sources.png)
+![Certificate sources selector](img/VaultCertsViewer-1.12.0-sources.png)
 
 ## 🚀 How to deploy and use for Hashicorp Vault
 
@@ -143,7 +143,7 @@ VaultCertsViewer can monitor multiple PKI engines simultaneously through a singl
 - **Expiry range**: Filter by minimum/maximum days to expiry
 - **Partitioning**: Visualize certificate partitioning by expiration date
 - **Pagination**: Configurable page size (25/50/100/all) with first/last and page-jump controls
-- **Sort options**: Sort by vault, PKI mount, common name, creation or expiration date
+- **Sort options**: Sort by vault, PKI mount, common name or expiration date
 
 ### 🐳 docker-compose
 
@@ -181,7 +181,7 @@ docker run -d \
 
 ## 🔐 Vault/OpenBao TLS configuration
 
-VCV supports configuring Vault/OpenBao TLS verification and custom CA bundles either through `settings.json`.
+VCV supports configuring Vault/OpenBao TLS verification and custom CA bundles through `settings.json`.
 
 Per Vault or OpenBao instance (`vaults[]`), you can configure:
 
@@ -271,7 +271,7 @@ Saving shows whether a restart is needed: changes to thresholds, metrics options
 
 The `admin.password` field must contain a **bcrypt hash** (prefix `$2a$`, `$2b$`, or `$2y$`).
 
-If the field is missing or not a bcrypt hash, the admin route is disabled and the `/admin` page is not accessible.
+If the field is missing or not a bcrypt hash, the admin API is disabled and nobody can sign in on `/admin`.
 
 ## ⏱️ Certificate expiration thresholds
 
