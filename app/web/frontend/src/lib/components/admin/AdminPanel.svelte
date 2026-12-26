@@ -34,7 +34,6 @@
     successMessage: string | null
     restartRequired?: boolean
     onSave: (next: SettingsFile) => void
-    onAddVault: () => Promise<VaultInstance | null>
     onInvalidateCache: () => void
     onLogout: () => void
     /** Called when the admin edits after feedback was shown, so stale messages clear. */
@@ -53,7 +52,6 @@
     successMessage,
     restartRequired = false,
     onSave,
-    onAddVault,
     onInvalidateCache,
     onLogout,
     onEdit,
@@ -153,20 +151,22 @@
 
   // Add and remove edit only the unsaved working copy; Save persists the list.
   async function addVault(): Promise<void> {
-    if (addingVault) return
-    addingVault = true
-    try {
-      const vault = await onAddVault()
-      if (!vault) return
-      vaultKeys = [...vaultKeys, nextVaultKey++]
-      working = { ...working, vaults: [...working.vaults, vault] }
-      // The new row can land below the fold; move there so it is never missed.
-      await tick()
-      const rows = document.querySelectorAll('.ve-item')
-      rows[rows.length - 1]?.querySelector<HTMLInputElement>('.ve-body input')?.focus()
-    } finally {
-      addingVault = false
+    const vault: VaultInstance = {
+      id: '',
+      address: '',
+      token: '',
+      pki_mount: 'pki',
+      pki_mounts: ['pki'],
+      display_name: '',
+      tls_insecure: false,
+      enabled: true,
     }
+    vaultKeys = [...vaultKeys, nextVaultKey++]
+    working = { ...working, vaults: [...working.vaults, vault] }
+    // The new row can land below the fold; move there so it is never missed.
+    await tick()
+    const rows = document.querySelectorAll('.ve-item')
+    rows[rows.length - 1]?.querySelector<HTMLInputElement>('.ve-body input')?.focus()
   }
 
   function removeVault(index: number): void {
@@ -263,7 +263,6 @@
     if (dirty) event.preventDefault()
   }
 
-  let addingVault = false
 
   function submit(event: SubmitEvent): void {
     event.preventDefault()

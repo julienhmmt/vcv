@@ -187,11 +187,6 @@ export interface AdminDocsResponse {
   html: string
 }
 
-export interface AdminVaultAddedResponse {
-  key: string
-  vault: VaultInstance
-}
-
 /** Public config from GET /api/config (no secrets). */
 export interface PublicConfigResponse {
   expirationThresholds: ExpirationThresholds
