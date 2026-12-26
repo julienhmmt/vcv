@@ -512,7 +512,7 @@ func assertLogContains(t *testing.T, buf *bytes.Buffer, expected []string) {
 // TestRealClient_Logging tests that logging works correctly for vault operations
 func TestRealClient_Logging(t *testing.T) {
 	// Setup logger to capture output
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
 
@@ -572,7 +572,7 @@ func TestRealClient_Logging(t *testing.T) {
 // TestRealClient_LoggingErrors tests that error logging works correctly
 func TestRealClient_LoggingErrors(t *testing.T) {
 	// Setup logger to capture output
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
 

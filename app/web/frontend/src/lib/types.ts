@@ -50,11 +50,6 @@ export interface CertificatesEnvelope {
   counts: CertStatusCounts
 }
 
-export interface PemResponse {
-  serialNumber: string
-  pem: string
-}
-
 export interface VaultStatusEntry {
   id: string
   display_name: string

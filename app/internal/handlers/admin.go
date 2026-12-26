@@ -331,15 +331,6 @@ func (s *adminSettingsStore) loadLocked() (config.SettingsFile, error) {
 	return settings, nil
 }
 
-func (s *adminSettingsStore) save(settings config.SettingsFile) error {
-	if err := validateSettings(settings); err != nil {
-		return err
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.saveLocked(settings)
-}
-
 func (s *adminSettingsStore) saveLocked(settings config.SettingsFile) error {
 	payload, err := json.MarshalIndent(settings, "", "  ")
 	if err != nil {

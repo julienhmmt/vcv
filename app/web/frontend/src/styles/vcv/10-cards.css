@@ -29,10 +29,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.vcv-expiry-count-empty {
-  visibility: hidden;
-}
-
 /* Date + time on one line */
 .vcv-expiry-datetime {
   display: flex;
@@ -135,57 +131,6 @@
   height: 1.25rem;
   padding: 0 0.45rem;
   font-size: 0.75rem;
-}
-
-/* Expiration cell - Clean and fluid */
-.vcv-expires-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  align-items: flex-start;
-  justify-content: flex-start;
-}
-
-.vcv-expires-cell-critical,
-.vcv-expires-cell-warning,
-.vcv-expires-cell-expired {
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.vcv-expires-cell-critical::before,
-.vcv-expires-cell-warning::before,
-.vcv-expires-cell-expired::before {
-  display: none;
-}
-
-.vcv-expires-date {
-  color: var(--vcv-color-text-subtle);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.vcv-expires-date-expired {
-  color: var(--vcv-color-text-subtle);
-  font-weight: 600;
-}
-
-.vcv-expires-date-warning {
-  color: var(--vcv-status-warning-text);
-  font-weight: 600;
-}
-
-.vcv-expires-date-critical {
-  color: var(--vcv-status-critical-text);
-  font-weight: 600;
-}
-
-.vcv-expires-date-ok {
-  color: var(--vcv-color-success-text);
 }
 
 /* Days remaining - text only with dot */

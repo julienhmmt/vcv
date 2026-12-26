@@ -173,7 +173,7 @@ VCV_TAG=1.10.0 make docker-build
 - **Entry points**: `src/main.ts` → `App.svelte` (`/`); `src/admin.ts` → `Admin.svelte` (`/admin`). HTML shells: `src/index.html`, `src/admin.html`.
 - **Stores** (`src/lib/stores/*.svelte.ts`): `certs`, `config` (expiration thresholds from `/api/config`), `status`, `theme`, `i18n`, `admin`. API wrapper: `lib/api.ts`. Types: `lib/types.ts`.
 - **Domain components** (`src/lib/components/`):
-  - `CertTable` / `CertMobileList` / `CertCard` / `CertStatusBadge` / `PaginationBar`
+  - `CertTable` / `CertMobileList` / `CertCard` / `PaginationBar`
   - `CertDetailModal` (details + CA/signing authority + PEM copy)
   - `CertTypeSelect`, `CommandPalette`, `ActiveFilters`, `StatusOverview`
   - `MountSelectorDialog`, `VaultStatusPill`, `ErrorBanner`, `TableSkeleton`
