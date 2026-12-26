@@ -19,15 +19,14 @@ Expiration thresholds are configurable via `settings.json`:
 }
 ```
 
-Or via environment variables (legacy):
-
-- `VCV_EXPIRE_CRITICAL` (default: 7 days)
-- `VCV_EXPIRE_WARNING` (default: 30 days)
+Defaults: 7 days (critical) and 30 days (warning).
 
 ### Metrics flags
 
-- `VCV_METRICS_PER_CERTIFICATE=true` - Enable high-cardinality per-certificate metrics (disabled by default)
-- `VCV_METRICS_ENHANCED=true` - Enable enhanced metrics like expiry buckets (enabled by default)
+Also in `settings.json` (restart required):
+
+- `metrics.per_certificate`: high-cardinality per-certificate metrics (default `false`)
+- `metrics.enhanced_metrics`: enhanced metrics like expiry buckets (default `true`)
 
 ## Core metrics
 
@@ -93,7 +92,7 @@ Or via environment variables (legacy):
 
 ## Per-certificate metrics (high cardinality)
 
-**⚠️ Warning**: These metrics are disabled by default due to high cardinality. Enable with `VCV_METRICS_PER_CERTIFICATE=true`.
+**⚠️ Warning**: These metrics are disabled by default due to high cardinality. Enable with `metrics.per_certificate: true` in `settings.json`.
 
 | Metric                                     | Type  | Labels                                                       | Description                                           |
 | ------------------------------------------ | ----- | ------------------------------------------------------------ | ----------------------------------------------------- |
@@ -519,6 +518,6 @@ sum(vcv_certificates_expiring_soon_count{level="warning"})
 
 ### High cardinality issues
 
-1. Disable per-certificate metrics: `VCV_METRICS_PER_CERTIFICATE=false`
+1. Disable per-certificate metrics: `metrics.per_certificate: false` in `settings.json`
 2. Use aggregated metrics instead
 3. Consider increasing Prometheus memory limits if needed

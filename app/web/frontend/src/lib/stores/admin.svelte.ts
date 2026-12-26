@@ -26,7 +26,6 @@ export interface AdminStore {
   logout(): Promise<void>
   loadSettings(): Promise<void>
   saveSettings(settings: SettingsFile): Promise<boolean>
-  addVault(): Promise<VaultInstance | null>
   invalidateCache(): Promise<void>
   clearMessages(): void
 }
@@ -151,20 +150,6 @@ export function createAdminStore(i18n: I18nStore): AdminStore {
     }
   }
 
-  // Returns a blank vault for the caller to add to its unsaved working copy.
-  // Never touches `settings`, so pending admin edits survive. Nothing is
-  // persisted until the admin saves.
-  async function addVault(): Promise<VaultInstance | null> {
-    error = null
-    try {
-      const response = await api.adminAddVault()
-      return response.vault
-    } catch (err: unknown) {
-      applyError(err, i18n.t('adminErrAddVault', 'Failed to add vault'))
-      return null
-    }
-  }
-
   async function invalidateCache(): Promise<void> {
     error = null
     successMessage = null
@@ -208,7 +193,6 @@ export function createAdminStore(i18n: I18nStore): AdminStore {
     logout,
     loadSettings,
     saveSettings,
-    addVault,
     invalidateCache,
     clearMessages,
   }

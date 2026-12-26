@@ -222,7 +222,7 @@ func TestRateLimit_OptionsMethod(t *testing.T) {
 }
 
 func TestCSRFProtection_SameOrigin(t *testing.T) {
-	handler := CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	handler := CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))
 
@@ -236,7 +236,7 @@ func TestCSRFProtection_SameOrigin(t *testing.T) {
 }
 
 func TestCSRFProtection_DifferentOrigin(t *testing.T) {
-	handler := CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	handler := CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))
 
@@ -250,7 +250,7 @@ func TestCSRFProtection_DifferentOrigin(t *testing.T) {
 }
 
 func TestCSRFProtection_SafeMethods(t *testing.T) {
-	handler := CSRFProtection(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	handler := CSRFProtectionWithTrust(false)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))
 

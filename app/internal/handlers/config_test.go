@@ -98,7 +98,7 @@ func TestGetConfig_CustomValues(t *testing.T) {
 func TestGetConfig_EncodingError(t *testing.T) {
 	cfg := config.Config{
 		ExpirationThresholds: config.ExpirationThresholds{Critical: 7, Warning: 30},
-		Vault:                config.VaultConfig{PKIMounts: []string{"pki"}},
+		Vaults:               []config.VaultInstance{{ID: "v1", PKIMounts: []string{"pki"}}},
 	}
 
 	handler := GetConfig(cfg, nil)
@@ -114,7 +114,6 @@ func TestGetConfig_EncodingError(t *testing.T) {
 func TestGetConfig_NilSlicesAndVaultFiltering(t *testing.T) {
 	cfg := config.Config{
 		ExpirationThresholds: config.ExpirationThresholds{Critical: 1, Warning: 2},
-		Vault:                config.VaultConfig{PKIMounts: nil},
 		Vaults: []config.VaultInstance{
 			{ID: "", DisplayName: "ignored", PKIMounts: []string{"pki"}},
 			{ID: "v1", DisplayName: "", PKIMounts: nil},

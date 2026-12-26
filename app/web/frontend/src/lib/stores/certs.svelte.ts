@@ -1,7 +1,7 @@
 import { api, ApiError } from '$lib/api'
 import type { CertsQuery } from '$lib/api'
 import type { I18nStore } from '$lib/stores/i18n.svelte'
-import type { Certificate, CertStatusCounts, VaultListError } from '$lib/types'
+import type { Certificate, VaultListError } from '$lib/types'
 
 export interface CertsStore {
   /** Current table page: server-filtered, server-sorted. */
@@ -11,8 +11,6 @@ export interface CertsStore {
   /** Filtered total across all pages (drives result counts and pagination). */
   readonly total: number
   readonly totalPages: number
-  /** Server status breakdown (informational; dashboard keeps client counts). */
-  readonly counts: CertStatusCounts | null
   readonly vaultErrors: VaultListError[]
   readonly loading: boolean
   readonly error: string | null
@@ -35,7 +33,6 @@ export function createCertsStore(i18n: I18nStore): CertsStore {
   let inventory = $state<Certificate[]>([])
   let total = $state(0)
   let totalPages = $state(1)
-  let counts = $state<CertStatusCounts | null>(null)
   let vaultErrors = $state<VaultListError[]>([])
   let tableLoading = $state(false)
   let inventoryLoading = $state(false)
@@ -57,7 +54,6 @@ export function createCertsStore(i18n: I18nStore): CertsStore {
       certificates = envelope.certificates ?? []
       total = envelope.total ?? certificates.length
       totalPages = Math.max(1, envelope.total_pages ?? 1)
-      counts = envelope.counts ?? null
       vaultErrors = envelope.errors ?? []
     } catch (err: unknown) {
       if (gen !== tableGen) return
@@ -65,7 +61,6 @@ export function createCertsStore(i18n: I18nStore): CertsStore {
       certificates = []
       total = 0
       totalPages = 1
-      counts = null
       vaultErrors = []
     } finally {
       // Only the latest in-flight request may clear loading.
@@ -106,9 +101,6 @@ export function createCertsStore(i18n: I18nStore): CertsStore {
     },
     get totalPages() {
       return totalPages
-    },
-    get counts() {
-      return counts
     },
     get vaultErrors() {
       return vaultErrors

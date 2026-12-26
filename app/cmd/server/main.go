@@ -216,17 +216,15 @@ func buildRouter(deps routerDeps) (*chi.Mux, error) {
 
 // initVaultClients creates clients for ALL vaults (including disabled) so
 // they can be toggled at runtime via the admin panel without a restart, and
-// returns them plus the primary client. Sets cfg.Vault to the primary
-// instance's config for logging/legacy use.
-func initVaultClients(cfg *config.Config, log *logger.Logger) (map[string]vault.Client, vault.Client) {
-	allClients := make(map[string]vault.Client, len(cfg.AllVaults))
+// returns them plus the primary client (the first enabled one).
+func initVaultClients(instances []config.VaultInstance, log *logger.Logger) (map[string]vault.Client, vault.Client) {
+	allClients := make(map[string]vault.Client, len(instances))
 	var primaryVaultClient vault.Client
-	for _, instance := range cfg.AllVaults {
+	for _, instance := range instances {
 		if instance.ID == "" {
 			continue
 		}
-		vaultCfg := config.VaultConfig{Addr: instance.Address, PKIMounts: instance.PKIMounts, ReadToken: instance.Token, TLSCACertBase64: instance.TLSCACertBase64, TLSCACert: instance.TLSCACert, TLSCAPath: instance.TLSCAPath, TLSServerName: instance.TLSServerName, TLSInsecure: instance.TLSInsecure}
-		client, err := vault.NewClientFromConfig(vaultCfg)
+		client, err := vault.NewClientFromConfig(config.VaultClientConfig(instance))
 		if err != nil {
 			log.Error().Err(err).
 				Str("vault_id", instance.ID).
@@ -236,7 +234,6 @@ func initVaultClients(cfg *config.Config, log *logger.Logger) (map[string]vault.
 		allClients[instance.ID] = client
 		if primaryVaultClient == nil && config.IsVaultEnabled(instance) {
 			primaryVaultClient = client
-			cfg.Vault = config.VaultConfig{Addr: instance.Address, PKIMounts: instance.PKIMounts, ReadToken: instance.Token, TLSCACertBase64: instance.TLSCACertBase64, TLSCACert: instance.TLSCACert, TLSCAPath: instance.TLSCAPath, TLSServerName: instance.TLSServerName, TLSInsecure: instance.TLSInsecure}
 		}
 	}
 	if primaryVaultClient == nil {
@@ -289,17 +286,15 @@ func run(ctx context.Context) error {
 		Str("log_level", cfg.LogLevel).
 		Str("log_format", cfg.LogFormat).
 		Msg("Configuration loaded")
-	allClients, primaryVaultClient := initVaultClients(&cfg, log)
+	allClients, primaryVaultClient := initVaultClients(cfg.AllVaults, log)
 
 	vaultRegistry := vault.NewRegistry(cfg.AllVaults)
 	multiVaultClient := vault.NewMultiClient(cfg.AllVaults, allClients, vaultRegistry)
 
 	log.Info().
-		Str("vault_addr", cfg.Vault.Addr).
-		Strs("vault_mounts", cfg.Vault.PKIMounts).
 		Int("vault_instances_total", len(cfg.AllVaults)).
 		Int("vault_instances_enabled", len(cfg.Vaults)).
-		Msg("Vault client initialized")
+		Msg("Vault clients initialized")
 	vault.StartTokenRenewal(ctx, allClients, vaultRegistry)
 
 	promRegistry := prometheus.NewRegistry()
