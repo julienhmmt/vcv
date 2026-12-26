@@ -333,6 +333,7 @@
   letter-spacing: 0.07em;
   color: #6366f1;
 }
+
 @media (640px >= width) {
   .vcv-cd-passport {
     grid-template-columns: 1fr;

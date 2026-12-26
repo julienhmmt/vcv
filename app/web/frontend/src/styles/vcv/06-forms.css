@@ -57,7 +57,6 @@
 }
 
 @media (480px >= width) {
-
   /* Needs the parent in the selector to beat `.vcv-pagination-bar .vcv-page-buttons`
      (display: flex) in 14-overview.css. */
   .vcv-pagination-bar .vcv-page-buttons {
