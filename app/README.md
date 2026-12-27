@@ -82,7 +82,7 @@ Configuration is loaded from the first file found in this order (see `settingsCa
 - `app.env`, `app.port`
 - `app.logging.level`, `app.logging.format`, `app.logging.output`, `app.logging.file_path`
 - `app.trust_proxy`, `app.trusted_auth_header` (see *Reverse proxy* below)
-- `cors.allowed_origins`, `cors.allow_credentials`
+- `cors.allowed_origins`, `cors.allow_credentials` (no origin is allowed by default, in dev as in prod; the Vite dev server proxies `/api`, so it needs none)
 - `certificates.expiration_thresholds.critical`, `certificates.expiration_thresholds.warning`
 - `metrics.per_certificate` (default **false**; prefer aggregate vault|pki|status metrics. When true, emits per-series labels for `certificate_id` and `common_name` — lab only; startup scrape logs a Warn. Per-cert `status` is only valid|revoked|expired, not warning/critical tiers), `metrics.enhanced_metrics`
 - `metrics.pinned_certificates` (certificate ids tracked explicitly; restart required)
@@ -108,7 +108,7 @@ Precedence rules for TLS material:
 
 The configuration supports defining multiple Vault instances (`vaults[]`).
 
-- The first enabled Vault instance becomes the primary Vault.
+- The first enabled Vault instance becomes the primary Vault. The top-level `pkiMounts` of `/api/config` lists its mounts and follows runtime toggles.
 - Disabled vaults remain initialized so they can be toggled at runtime via the admin panel.
 - `PUT /api/admin/settings` returns `restart_required: true` when a saved field is only read at startup (expiration thresholds, metrics options, CORS, vault connection settings and display name). A new vault needs a real token (masked or blank is rejected), and changing a vault address requires a new token.
 - The admin password hash is masked in the settings API.
@@ -163,7 +163,8 @@ vcv is designed for **private networks**. Do not expose the listen port to the p
    (or use an invalid hash) to disable. Sessions are in-process memory (sticky
    sessions or external store needed for horizontal scale). At startup with
    admin enabled, the server logs a warning when `VCV_REPLICAS`,
-   `REPLICA_COUNT` or `REPLICAS` declares more than one replica.
+   `REPLICA_COUNT` or `REPLICAS` declares more than one replica. VCV does not detect the
+   replica count, so set one of them when you scale out.
 6. TLS to Vault: `tls_insecure: false` plus CA material in production.
 
 ### Outbound webhook notifications
@@ -210,8 +211,9 @@ with Playwright. A lab compose stack with no proxy in front should leave it
 ## Logging
 
 - Initialized in `cmd/server/main.go` via `internal/logger.InitWithOptions`.
-- Middlewares emit structured HTTP events with `request_id`, status, duration.
-- Handlers use `HTTPEvent`/`HTTPError` helpers; panic recovery logs stack traces.
+- The logging middleware writes one `info` line per HTTP request (`HTTPEvent`) with `request_id`, status and `duration_ms`, plus a line at the start of the request at `debug` level.
+- Handlers log only failures (`HTTPError`), with the same `request_id`; they do not log successes again. Panic recovery logs stack traces.
+- At `debug` level, each Vault listing also logs its certificate count.
 - Version info logged at startup.
 
 ## Internationalization

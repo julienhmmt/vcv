@@ -27,6 +27,8 @@ Backend is JSON-only; there are no server-rendered HTML routes. Everything the U
 
    Never bypass the global chain: RequestID → Logger → Recoverer → SecurityHeaders → CORS → RateLimit → BodyLimit → CSRFProtection. A new **state-changing** route that reads cookies **must** sit behind CSRFProtection.
 
+   The Logger middleware already writes one line per request: log failures with `logger.HTTPError`, not successes.
+
 3. **Auth decision** — cert/status/config/i18n/version/probes/metrics are unauthenticated **by design** (private-network threat model). Do not add auth without an explicit product decision; do not remove it from admin routes.
 
 4. **Frontend client** — add the method to `src/lib/api.ts` via the internal `request<T>()` / `requestVoid()` helpers (they already set `credentials: 'same-origin'` and parse `body.error`). Add types to `src/lib/types.ts`. Components never call `fetch` directly.
