@@ -9,7 +9,8 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Each HTTP request is logged once, with its real duration.
+- Each HTTP request is logged once, with its real duration. The extra success lines, with their `count`, `mounts` and `serial_number` fields, are gone: update any log query that relies on them.
+- The top-level `pkiMounts` of `/api/config` follows the first Vault enabled at runtime instead of the one enabled at startup.
 - The multi-replica warning only appears when `VCV_REPLICAS`, `REPLICA_COUNT` or `REPLICAS` declares more than one replica, no longer on every Kubernetes, Nomad, Fly or Knative deployment.
 - No CORS origin is allowed by default in dev either. Set `cors.allowed_origins` to allow one.
 

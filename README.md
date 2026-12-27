@@ -262,7 +262,7 @@ An administration panel lets you configure some settings of the application. It 
 The following settings can be configured in the administration panel:
 
 - Certificate expiration thresholds
-- CORS
+- CORS (no other origin allowed by default)
 - Vault/OpenBao instances (address, port, token, TLS, PKI mounts)
 - Metrics options (`per_certificate`, `enhanced_metrics`, pinned certificates)
 - Notifications (webhook URL and service, routed `webhooks[]` with severity levels)
@@ -367,7 +367,8 @@ See [ALERTING.md](ALERTING.md) for alerting configuration.
 - **Audit log**: Admin sign-ins, settings saves, vault removals and cache invalidations are logged with client IP and outcome
 - **CSRF protection**: Unsafe methods carrying cookies require a same-origin `Origin` or `Referer` (no tokens; cookieless clients such as automation are still allowed)
 - **Security headers**: Includes HSTS, X-Frame-Options, X-Content-Type-Options, CSP
-- **Request ID tracking**: All requests include unique IDs for log correlation
+- **Request logging**: One log line per HTTP request, with its duration and a unique ID for correlation
+- **Several replicas**: Admin sessions live in process memory. Use sticky sessions, and set `VCV_REPLICAS` to the replica count to get a reminder in the startup logs
 - **Body size limits**: 1MB maximum request body size
 
 ## 🔎 More details
