@@ -142,8 +142,8 @@ func TestMessagesForLanguage_AllLanguages(t *testing.T) {
 	for _, lang := range languages {
 		t.Run(string(lang), func(t *testing.T) {
 			msg := MessagesForLanguage(lang)
-			if msg.AppTitle == "" {
-				t.Errorf("MessagesForLanguage(%v).AppTitle is empty", lang)
+			if msg.ButtonRefresh == "" {
+				t.Errorf("MessagesForLanguage(%v).ButtonRefresh is empty", lang)
 			}
 			if msg.ButtonClose == "" {
 				t.Errorf("MessagesForLanguage(%v).ButtonClose is empty", lang)

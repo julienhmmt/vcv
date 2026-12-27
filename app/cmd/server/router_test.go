@@ -39,8 +39,7 @@ func TestBuildRouter_BasicEndpoints(t *testing.T) {
 		Env:                  config.EnvDev,
 		Port:                 "52000",
 		ExpirationThresholds: config.ExpirationThresholds{Critical: 7, Warning: 30},
-		Vault:                config.VaultConfig{PKIMounts: []string{"pki"}},
-		Vaults:               []config.VaultInstance{},
+		Vaults:               []config.VaultInstance{{ID: "v1", PKIMounts: []string{"pki"}}},
 	}
 	primary := &vault.MockClient{}
 	primary.On("CheckConnection", mock.Anything).Return(nil)

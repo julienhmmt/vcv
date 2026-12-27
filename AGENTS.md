@@ -162,7 +162,7 @@ VCV_TAG=1.10.0 make docker-build
 - **Config resolution** (first file found): `settings.dev.json` → `settings.prod.json` → `settings.json` → `./settings.json` → `/app/config/settings.json`. **No Vault env-var-only config path** — a settings file is required. `app.logging` comes from the file; `LOG_OUTPUT` / `LOG_FORMAT` / `LOG_FILE_PATH` override it when set.
 - **Handler registration**: `RegisterStaticRoutes`, `RegisterCertRoutes`, `RegisterAdminRoutes`, `RegisterI18nRoutes`; health/ready/status/version/config/metrics wired in `main.go`.
 - **Cert routes**: `GET /api/certs` (partial-success envelope), `/api/certs/{id}/details`, `/api/certs/{id}/ca`, `/api/certs/{id}/pem`. Optional `?mounts=` filter.
-- **Admin API** (session cookie): `/api/admin/session`, `login`, `logout`, `docs`, `settings` GET/PUT, `POST /api/admin/vault`, `DELETE /api/admin/vault/{id}`; optional `POST /api/cache/invalidate`.
+- **Admin API** (session cookie): `/api/admin/session`, `login`, `logout`, `docs`, `settings` GET/PUT, `DELETE /api/admin/vault/{id}`; optional `POST /api/cache/invalidate`.
 - **Certificate model**: `InferCertType` from ExtKeyUsage → `machine` / `user` / `both` / `unknown`. CA viewer uses `caType` intermediate/root on details.
 - **Partial-success envelope**: `GET /api/certs` returns `certificates` + per-vault `errors []vault.VaultError` so one failed vault warns in UI instead of failing the whole list.
 - **i18n**: `internal/i18n` Messages + maps; `GET /api/i18n?lang=`. Frontend uses `t(key, fallback?, params?)` only — do not hardcode UI strings.
@@ -173,7 +173,7 @@ VCV_TAG=1.10.0 make docker-build
 - **Entry points**: `src/main.ts` → `App.svelte` (`/`); `src/admin.ts` → `Admin.svelte` (`/admin`). HTML shells: `src/index.html`, `src/admin.html`.
 - **Stores** (`src/lib/stores/*.svelte.ts`): `certs`, `config` (expiration thresholds from `/api/config`), `status`, `theme`, `i18n`, `admin`. API wrapper: `lib/api.ts`. Types: `lib/types.ts`.
 - **Domain components** (`src/lib/components/`):
-  - `CertTable` / `CertMobileList` / `CertCard` / `CertStatusBadge` / `PaginationBar`
+  - `CertTable` / `CertMobileList` / `CertCard` / `PaginationBar`
   - `CertDetailModal` (details + CA/signing authority + PEM copy)
   - `CertTypeSelect`, `CommandPalette`, `ActiveFilters`, `StatusOverview`
   - `MountSelectorDialog`, `VaultStatusPill`, `ErrorBanner`, `TableSkeleton`
@@ -188,7 +188,8 @@ VCV_TAG=1.10.0 make docker-build
 - **Multi-vault**: All instances (including disabled) init at startup so admin can toggle without restart. First enabled vault is primary. Registry remains initialized for disabled vaults.
 - **SPA + JSON API only**: no server-rendered HTML for app UI.
 - **Embedded FS**: `app/web/dist` via `go:embed` in `app/web/web.go`.
-- **Admin**: bcrypt `admin.password` in settings; disabled if missing/invalid. Sessions in-process memory (sticky sessions if scaled horizontally). Mutates writable settings file.
+- **Admin**: bcrypt `admin.password` in settings; disabled if missing/invalid. Sessions in-process memory (sticky sessions if scaled horizontally; startup warning only when `VCV_REPLICAS` / `REPLICA_COUNT` / `REPLICAS` > 1). New vaults are created in the browser and persisted by `PUT /api/admin/settings`. Mutates writable settings file.
+- **Request logging**: `middleware.Logger` writes the single line per request. Handlers log failures with `HTTPError`; never add a success `HTTPEvent` in a handler.
 - **Private-network threat model**: unauthenticated cert/status/metrics APIs by design; put network ACL / reverse proxy in front for production. Documented in `app/README.md`.
 
 ## Code conventions
@@ -274,7 +275,7 @@ Copy `settings.example.json` → `settings.json` (or `settings.dev.json` for loc
 | `admin.password` | bcrypt hash to enable admin |
 | `metrics.per_certificate` | Default false (high cardinality) |
 | `metrics.enhanced_metrics` | Optional richer collectors |
-| `cors.allowed_origins` / `allow_credentials` | Browser cross-origin |
+| `cors.allowed_origins` / `allow_credentials` | Browser cross-origin; no origin allowed by default, dev included |
 
 TLS: prefer `tls_ca_cert_base64`; `tls_insecure: true` only for labs (runtime warns).
 

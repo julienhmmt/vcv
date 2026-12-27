@@ -52,12 +52,28 @@ func (t tier) String() string {
 	}
 }
 
-func currentTier(warning, critical int) tier {
-	if critical > 0 {
-		return tierCritical
+// certificatesByTier groups the expiring certificates by their own tier.
+func certificatesByTier(certificates []certs.Certificate, thresholds config.ExpirationThresholds, now time.Time) map[tier][]certs.Certificate {
+	byTier := make(map[tier][]certs.Certificate)
+	for _, certificate := range certificates {
+		switch certs.StatusAt(certificate, thresholds.Critical, thresholds.Warning, now) {
+		case certs.StatusCritical:
+			byTier[tierCritical] = append(byTier[tierCritical], certificate)
+		case certs.StatusWarning:
+			byTier[tierWarning] = append(byTier[tierWarning], certificate)
+		}
 	}
-	if warning > 0 {
-		return tierWarning
+	return byTier
+}
+
+// targetTier returns the highest tier with certificates that the target
+// subscribes to, so a warning-only target still hears about warnings while
+// another certificate is critical.
+func targetTier(target config.WebhookTarget, byTier map[tier][]certs.Certificate) tier {
+	for _, candidate := range []tier{tierCritical, tierWarning} {
+		if len(byTier[candidate]) > 0 && wantsTier(target, candidate) {
+			return candidate
+		}
 	}
 	return tierNone
 }
@@ -172,7 +188,7 @@ func resolveTargets(settings config.Config) []config.WebhookTarget {
 	return targets
 }
 
-// wantsTier reports whether the target subscribes to the current tier.
+// wantsTier reports whether the target subscribes to a tier.
 // Empty levels mean all tiers; unknown level names never match.
 func wantsTier(target config.WebhookTarget, current tier) bool {
 	if len(target.Levels) == 0 {
@@ -186,7 +202,7 @@ func wantsTier(target config.WebhookTarget, current tier) bool {
 	return false
 }
 
-// Check lists certificates, computes the expiry tier, and delivers a
+// Check lists certificates, computes the expiry tier of each target, and delivers a
 // webhook to every subscribed target that needs an alert. One check sends at
 // most one alert per target, however many certificates it covers. All failures
 // (settings load, cert list, delivery) are logged and swallowed - a broken
@@ -214,45 +230,37 @@ func (n *Notifier) Check(ctx context.Context) {
 	thresholds := settings.ExpirationThresholds
 	now := n.now()
 	warning, critical := certs.CountExpiring(certificates, thresholds.Warning, thresholds.Critical, now)
-	current := currentTier(warning, critical)
+	byTier := certificatesByTier(certificates, thresholds, now)
 
 	n.mu.Lock()
 	defer n.mu.Unlock()
 
-	// On a partial listing a missing certificate may just be unreadable this
-	// round, so keep the dedup state instead of lowering it.
 	for _, state := range n.states {
-		if failedVaults == 0 {
-			state.tier = min(state.tier, current)
-		}
 		maps.DeleteFunc(state.critical, func(_ string, expiresAt time.Time) bool { return expiresAt.Before(now) })
 	}
-	if current == tierNone {
-		return
-	}
-	var criticalCertificates, expiring []certs.Certificate
-	for _, certificate := range certificates {
-		status := certs.StatusAt(certificate, thresholds.Critical, thresholds.Warning, now)
-		if status == certs.StatusCritical {
-			criticalCertificates = append(criticalCertificates, certificate)
-		}
-		if status == current.String() {
-			expiring = append(expiring, certificate)
-		}
-	}
 	for _, target := range targets {
-		if !wantsTier(target, current) {
-			continue
-		}
+		current := targetTier(target, byTier)
 		state, ok := n.states[target.URL]
 		if !ok {
 			state = &targetState{critical: make(map[string]time.Time)}
 			n.states[target.URL] = state
 		}
+		// On a partial listing a missing certificate may just be unreadable this
+		// round, so keep the dedup state instead of lowering it.
+		if failedVaults == 0 {
+			state.tier = min(state.tier, current)
+		}
+		if current == tierNone {
+			continue
+		}
+		var criticalCertificates []certs.Certificate
+		if current == tierCritical {
+			criticalCertificates = byTier[tierCritical]
+		}
 		if !state.needsAlert(current, criticalCertificates) {
 			continue
 		}
-		if deliverErr := n.deliverWithRetry(ctx, target, newMessage(current, warning, critical, thresholds, state.newFirst(expiring))); deliverErr != nil {
+		if deliverErr := n.deliverWithRetry(ctx, target, newMessage(current, warning, critical, thresholds, state.newFirst(byTier[current]))); deliverErr != nil {
 			logger.Get().Warn().Err(deliverErr).Str("tier", current.String()).Msg("notify: webhook delivery failed, will retry next check")
 			continue
 		}
@@ -288,13 +296,13 @@ func (n *Notifier) deliverWithRetry(ctx context.Context, target config.WebhookTa
 }
 
 func newMessage(current tier, warning, critical int, thresholds config.ExpirationThresholds, certificates []certs.Certificate) message {
-	count, days := warning, thresholds.Warning
+	days := thresholds.Warning
 	if current == tierCritical {
-		count, days = critical, thresholds.Critical
+		days = thresholds.Critical
 	}
 	return message{
 		tier:         current.String(),
-		summary:      fmt.Sprintf("%d certificate(s) expiring within %d days or fewer (%s)", count, days, current),
+		summary:      fmt.Sprintf("%d certificate(s) expiring within %d days or fewer (%s)", len(certificates), days, current),
 		warning:      warning,
 		critical:     critical,
 		thresholds:   thresholds,

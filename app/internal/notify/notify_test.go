@@ -405,6 +405,45 @@ func TestNotifier_LevelsGateDelivery(t *testing.T) {
 	assert.Equal(t, int32(1), calls.Load())
 }
 
+func TestNotifier_WarningOnlyTarget_AlertsWhileAnotherIsCritical(t *testing.T) {
+	var received []webhookPayload
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var payload webhookPayload
+		assert.NoError(t, json.NewDecoder(r.Body).Decode(&payload))
+		received = append(received, payload)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	lister := &mutableCertLister{}
+	n := New(lister, func() (config.Config, error) {
+		return settingsWithTargets(config.WebhookTarget{URL: server.URL, Levels: []string{"warning"}}), nil
+	})
+	n.sleep = noSleep
+
+	steps := []struct {
+		name         string
+		certificates []certs.Certificate
+		wantAlerts   int
+	}{
+		{"only a critical certificate", []certs.Certificate{certExpiringIn("a", 3)}, 0},
+		{"one enters the warning window", []certs.Certificate{certExpiringIn("a", 3), certExpiringIn("b", 20)}, 1},
+		{"no change", []certs.Certificate{certExpiringIn("a", 3), certExpiringIn("b", 20)}, 1},
+		{"it becomes critical", []certs.Certificate{certExpiringIn("a", 3), certExpiringIn("b", 3)}, 1},
+		{"another enters the warning window", []certs.Certificate{certExpiringIn("b", 3), certExpiringIn("c", 20)}, 2},
+	}
+	for _, step := range steps {
+		lister.certificates = step.certificates
+		n.Check(context.Background())
+		require.Len(t, received, step.wantAlerts, step.name)
+	}
+
+	assert.Equal(t, "warning", received[0].Tier)
+	assert.Contains(t, received[0].Text, "1 certificate(s) expiring within 30 days")
+	require.Len(t, received[0].Certificates, 1)
+	assert.Equal(t, "b", received[0].Certificates[0].ID)
+}
+
 func TestNotifier_FailedTargetRetriesAlone(t *testing.T) {
 	serverA, callsA := countingServer(t, 0)
 	serverB, callsB := countingServer(t, deliveryAttempts)

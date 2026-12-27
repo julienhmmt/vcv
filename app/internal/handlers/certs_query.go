@@ -32,11 +32,10 @@ type certsQuery struct {
 	certType     string              // "all" = all types
 	sortKey      string              // "" keeps backend default order
 	ascending    bool
-	page         int  // 1-based
-	pageSize     int  // <= 0 = all
-	paged        bool // pagination explicitly requested
-	minDays      int  // -1 = unset, inclusive lower bound on days-to-expiry
-	maxDays      int  // -1 = unset, inclusive upper bound on days-to-expiry
+	page         int // 1-based
+	pageSize     int // <= 0 = all
+	minDays      int // -1 = unset, inclusive lower bound on days-to-expiry
+	maxDays      int // -1 = unset, inclusive upper bound on days-to-expiry
 	issuer       string
 	keyAlgorithm string
 	keySize      int
@@ -124,7 +123,6 @@ func parseCertsQuery(query url.Values) (certsQuery, error) {
 			return certsQuery{}, fmt.Errorf("invalid page %q: want an integer >= 1", raw)
 		}
 		parsed.page = page
-		parsed.paged = true
 	}
 	if raw := strings.TrimSpace(query.Get("page_size")); raw != "" {
 		if strings.EqualFold(raw, "all") {
@@ -139,7 +137,6 @@ func parseCertsQuery(query url.Values) (certsQuery, error) {
 			}
 			parsed.pageSize = size
 		}
-		parsed.paged = true
 	}
 	return parsed, nil
 }

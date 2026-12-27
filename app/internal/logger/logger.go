@@ -64,11 +64,6 @@ func settingOrEnv(envKey, configured string) string {
 	return strings.TrimSpace(configured)
 }
 
-// Init initializes the logger with the specified log level
-func Init(level string) {
-	InitWithOptions(Options{Level: level})
-}
-
 // InitWithOptions initializes the logger from the application settings.
 // LOG_OUTPUT, LOG_FORMAT and LOG_FILE_PATH take precedence when set.
 func InitWithOptions(options Options) {
@@ -153,8 +148,9 @@ func Get() *zerolog.Logger {
 
 // SetOutput changes the destination for log output.
 // This is useful for redirecting logs to a file or a buffer during testing.
+// Writes are serialized: vaults are listed, and logged, concurrently.
 func SetOutput(w io.Writer) {
-	log.Logger = log.Output(w)
+	log.Logger = log.Output(zerolog.SyncWriter(w))
 }
 
 // Event is an alias for zerolog.Event to allow building log entries without importing zerolog.
