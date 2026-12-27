@@ -3,12 +3,19 @@ name: Lint
 
 on:
   push: null
-  pull_request: null
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 permissions: {}
 
+# Closing a PR supersedes its checks without starting jobs on the merge commit.
+concurrency:
+  group: lint-${{ github.event_name }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   super-linter:
+    if: github.event.action != 'closed'
     name: Super Linter
     runs-on: ubuntu-latest
     timeout-minutes: 15
