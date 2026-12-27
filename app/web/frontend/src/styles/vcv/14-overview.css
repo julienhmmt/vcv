@@ -1,5 +1,3 @@
-/* Dashboard */
-
 /* Status overview: a proportion bar over a row of filter chips */
 .vcv-overview {
   display: flex;
@@ -167,48 +165,6 @@
   outline-offset: 1px;
 }
 
-.vcv-clear-filter {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--vcv-status-critical-text);
-  border-color: var(--vcv-color-danger-border);
-  background: var(--vcv-color-danger-surface);
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.75rem;
-  transition-property: background-color, border-color, color, box-shadow, opacity, transform;
-  transition-duration: 0.15s;
-  transition-timing-function: ease;
-}
-
-.vcv-clear-filter:hover:not(:disabled) {
-  background: var(--vcv-color-danger-fill);
-  color: var(--vcv-color-on-accent);
-  border-color: var(--vcv-color-danger-strong);
-}
-
-.vcv-donut-tooltip {
-  position: fixed;
-  z-index: 100;
-  pointer-events: none;
-  background: var(--vcv-color-text-strong);
-  color: var(--vcv-color-bg);
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.375rem 0.625rem;
-  border-radius: 0.25rem;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
-  transition: opacity 0.1s ease;
-}
-
-.vcv-timeline-empty {
-  text-align: center;
-  padding: 1.5rem;
-  color: var(--vcv-color-muted);
-  font-size: 0.8125rem;
-  font-style: italic;
-}
-
 /* Expiry timeline: upcoming expirations bucketed by time-to-expiry */
 .vcv-expiry-timeline {
   display: flex;
@@ -305,86 +261,6 @@
   .vcv-expiry-bucket {
     min-width: 8rem;
   }
-}
-
-.vcv-status-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 2.25rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--vcv-color-border);
-  border-radius: 0.75rem;
-  background: var(--vcv-color-surface);
-  color: var(--vcv-color-text-strong);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
-  transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s;
-}
-
-.vcv-status-indicator:hover {
-  background: var(--vcv-color-surface-muted);
-  border-color: var(--vcv-color-border-strong);
-  box-shadow: 0 6px 14px rgb(0 0 0 / 8%);
-  transform: translateY(-1px);
-}
-
-.vcv-status-indicator:focus-visible {
-  outline: 2px solid var(--vcv-color-focus-outline);
-  outline-offset: 1px;
-  box-shadow: 0 0 0 3px var(--vcv-color-primary-soft);
-}
-
-.vcv-status-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.125rem;
-  height: 1.125rem;
-  color: currentcolor;
-}
-
-.vcv-status-label {
-  font-weight: 650;
-  font-size: 0.875rem;
-  letter-spacing: -0.01em;
-}
-
-.vcv-status-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background-color: var(--vcv-color-muted);
-  border: 2px solid var(--vcv-color-surface);
-  box-shadow: 0 0 0 1px var(--vcv-color-border);
-}
-
-.vcv-status-state-ok .vcv-status-dot {
-  background-color: var(--vcv-color-primary);
-  box-shadow: 0 0 0 1px var(--vcv-color-primary-soft);
-}
-
-.vcv-status-indicator.vcv-status-state-neutral {
-  color: var(--vcv-color-muted);
-}
-
-.vcv-status-indicator.vcv-status-state-error {
-  border-color: var(--vcv-color-danger);
-  color: var(--vcv-status-critical-text);
-  background: var(--vcv-color-danger-surface);
-}
-
-.vcv-status-indicator.vcv-status-state-error:hover {
-  border-color: var(--vcv-color-danger-strong);
-  background: var(--vcv-color-danger-surface-soft);
-}
-
-.vcv-status-state-error .vcv-status-dot {
-  background-color: var(--vcv-color-danger);
-  box-shadow: 0 0 0 1px var(--vcv-color-danger-surface);
 }
 
 /* Count and active filter tags share one line, so toggling a filter does not add a row */

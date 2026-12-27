@@ -77,13 +77,12 @@ func GetConfig(cfg config.Config, vaultRegistry *vault.Registry) http.HandlerFun
 		resp.ExpirationThresholds.Warning = cfg.ExpirationThresholds.Warning
 		resp.Metrics.PerCertificate = cfg.Metrics.PerCertificate
 		resp.Metrics.EnhancedMetrics = cfg.Metrics.EnhancedMetrics
-		// Top-level PKIMounts remains the legacy primary snapshot when present.
-		// Otherwise empty (do not invent defaults for the public API).
-		resp.PKIMounts = cfg.Vault.PKIMounts
-		if resp.PKIMounts == nil {
-			resp.PKIMounts = []string{}
-		}
 		resp.Vaults = publicVaultResponses(cfg, vaultRegistry)
+		// Top-level PKIMounts is the legacy view: the mounts of the first enabled vault.
+		resp.PKIMounts = []string{}
+		if len(resp.Vaults) > 0 {
+			resp.PKIMounts = resp.Vaults[0].PKIMounts
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 
@@ -91,11 +90,6 @@ func GetConfig(cfg config.Config, vaultRegistry *vault.Registry) http.HandlerFun
 			logger.HTTPError(r.Method, r.URL.Path, http.StatusInternalServerError, err).
 				Str("request_id", requestID).
 				Msg("failed to encode config response")
-			return
 		}
-
-		logger.HTTPEvent(r.Method, r.URL.Path, http.StatusOK, 0).
-			Str("request_id", requestID).
-			Msg("config retrieved")
 	}
 }

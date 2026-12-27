@@ -50,11 +50,6 @@ export interface CertificatesEnvelope {
   counts: CertStatusCounts
 }
 
-export interface PemResponse {
-  serialNumber: string
-  pem: string
-}
-
 export interface VaultStatusEntry {
   id: string
   display_name: string
@@ -190,11 +185,6 @@ export interface AdminSessionResponse {
 
 export interface AdminDocsResponse {
   html: string
-}
-
-export interface AdminVaultAddedResponse {
-  key: string
-  vault: VaultInstance
 }
 
 /** Public config from GET /api/config (no secrets). */

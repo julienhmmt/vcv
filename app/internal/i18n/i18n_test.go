@@ -3,14 +3,14 @@ package i18n
 import "testing"
 
 func TestMessagesForLanguage(t *testing.T) {
-	if MessagesForLanguage(LanguageEnglish).AppTitle == "" {
+	if MessagesForLanguage(LanguageEnglish).ButtonRefresh == "" {
 		t.Fatalf("expected messages for English")
 	}
-	if MessagesForLanguage(LanguageFrench).AppTitle == "" {
+	if MessagesForLanguage(LanguageFrench).ButtonRefresh == "" {
 		t.Fatalf("expected messages for French")
 	}
 	unknown := MessagesForLanguage(Language("xx"))
-	if unknown.AppTitle != englishMessages.AppTitle {
+	if unknown.ButtonRefresh != englishMessages.ButtonRefresh {
 		t.Fatalf("expected fallback to English")
 	}
 }

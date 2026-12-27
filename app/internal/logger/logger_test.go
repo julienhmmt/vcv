@@ -56,7 +56,7 @@ func TestInit(t *testing.T) {
 
 			// Capture output
 			var buf bytes.Buffer
-			logger.Init(tt.level)
+			logger.InitWithOptions(logger.Options{Level: tt.level})
 			logger.SetOutput(&buf)
 
 			// Log a message at the specified level
@@ -84,7 +84,7 @@ func TestInit(t *testing.T) {
 
 // TestLoggerGet verifies that Get returns a non-nil logger.
 func TestLoggerGet(t *testing.T) {
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 	log := logger.Get()
 	if log == nil {
 		t.Error("Expected Get() to return a non-nil logger")
@@ -93,7 +93,7 @@ func TestLoggerGet(t *testing.T) {
 
 // TestSetOutput verifies that SetOutput changes the log destination.
 func TestSetOutput(t *testing.T) {
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
@@ -114,7 +114,7 @@ func TestJSONFormat(t *testing.T) {
 		unsetEnvHelper(t, "LOG_FORMAT")
 	}()
 
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
@@ -139,7 +139,7 @@ func TestJSONFormat(t *testing.T) {
 
 // TestHTTPEvent verifies that HTTPEvent logs HTTP request events correctly.
 func TestHTTPEvent(t *testing.T) {
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
@@ -163,7 +163,7 @@ func TestHTTPEvent(t *testing.T) {
 
 // TestHTTPError verifies that HTTPError logs HTTP errors correctly.
 func TestHTTPError(t *testing.T) {
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
@@ -188,7 +188,7 @@ func TestHTTPError(t *testing.T) {
 
 // TestPanicEvent verifies that PanicEvent logs panic events correctly.
 func TestPanicEvent(t *testing.T) {
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
@@ -214,7 +214,7 @@ func TestInit_FileOutput_WritesToFile(t *testing.T) {
 		unsetEnvHelper(t, "LOG_FORMAT")
 		unsetEnvHelper(t, "LOG_FILE_PATH")
 	})
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 	logger.Get().Info().Msg("file output test")
 	content, err := os.ReadFile(logFilePath)
 	if err != nil {
@@ -234,7 +234,7 @@ func TestInit_FileOutput_MissingPath_DoesNotPanic(t *testing.T) {
 		unsetEnvHelper(t, "LOG_FILE_PATH")
 		unsetEnvHelper(t, "LOG_FORMAT")
 	})
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 	logger.Get().Info().Msg("fallback output test")
 }
 
@@ -247,7 +247,7 @@ func TestInit_InvalidOutput_FallsBackToStdout(t *testing.T) {
 		unsetEnvHelper(t, "LOG_FILE_PATH")
 		unsetEnvHelper(t, "LOG_FORMAT")
 	})
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 	logger.Get().Info().Msg("invalid output fallback")
 }
 
@@ -260,7 +260,7 @@ func TestInit_BothOutput_InvalidFilePath_DoesNotPanic(t *testing.T) {
 		unsetEnvHelper(t, "LOG_FORMAT")
 		unsetEnvHelper(t, "LOG_FILE_PATH")
 	})
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 	logger.Get().Info().Msg("both output fallback")
 }
 
@@ -271,7 +271,7 @@ func TestInit_DebugLevel_VerboseLogging(t *testing.T) {
 	unsetEnvHelper(t, "LOG_FORMAT")
 
 	var buf bytes.Buffer
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 	logger.SetOutput(&buf)
 
 	// Log at all levels
@@ -296,7 +296,7 @@ func TestInit_InfoLevel_FilteredLogging(t *testing.T) {
 	unsetEnvHelper(t, "LOG_FORMAT")
 
 	var buf bytes.Buffer
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 	logger.SetOutput(&buf)
 
 	// Log at all levels
@@ -325,7 +325,7 @@ func TestInit_GlobalLevelSetting(t *testing.T) {
 	unsetEnvHelper(t, "LOG_FILE_PATH")
 	unsetEnvHelper(t, "LOG_FORMAT")
 
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 	log := logger.Get()
 
 	// Test that we can log at debug level
@@ -345,7 +345,7 @@ func TestInit_LevelAfterInitialization(t *testing.T) {
 	unsetEnvHelper(t, "LOG_FORMAT")
 
 	// Initialize with info level
-	logger.Init("info")
+	logger.InitWithOptions(logger.Options{Level: "info"})
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
 
@@ -357,7 +357,7 @@ func TestInit_LevelAfterInitialization(t *testing.T) {
 
 	// Re-initialize with debug level and reset output
 	buf.Reset()
-	logger.Init("debug")
+	logger.InitWithOptions(logger.Options{Level: "debug"})
 	logger.SetOutput(&buf) // Important: reset output after re-initialization
 	logger.Get().Debug().Msg("debug message")
 

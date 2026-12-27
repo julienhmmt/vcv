@@ -99,29 +99,29 @@ VCV is ideal if you are:
 
 Light mode:
 
-![Main page - light mode](img/VaultCertsViewer-1.10.0-light.png)
+![Main page - light mode](img/VaultCertsViewer-1.12.0-light.png)
 
 Dark mode:
 
-![Main page - dark mode](img/VaultCertsViewer-1.10.0-dark.png)
+![Main page - dark mode](img/VaultCertsViewer-1.12.0-dark.png)
 
 ### Certificate detail & signing authority
 
-![Certificate detail](img/VaultCertsViewer-1.10.0-detail-cert.png)
+![Certificate detail](img/VaultCertsViewer-1.12.0-detail-cert.png)
 
 One click away, the signing authority (intermediate/root CA):
 
-![Signing authority view](img/VaultCertsViewer-1.10.0-detail-cert-ca.png)
+![Signing authority view](img/VaultCertsViewer-1.12.0-detail-cert-ca.png)
 
 ### Choosing your certificate sources
 
-![Certificate sources selector](img/VaultCertsViewer-1.10.0-sources.png)
+![Certificate sources selector](img/VaultCertsViewer-1.12.0-sources.png)
 
 ### Admin login & panel
 
-![Admin login](img/VaultCertsViewer-1.10.0-login.png)
+![Admin login](img/VaultCertsViewer-1.12.0-login.png)
 
-![Admin panel](img/VaultCertsViewer-1.10.0-admin.png)
+![Admin panel](img/VaultCertsViewer-1.12.0-admin.png)
 
 ## Why VCV is intentionally “small”
 

@@ -18,8 +18,16 @@ permissions:
 jobs:
   golangci-lint:
     name: Go lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Only owner pushes and owner PRs from this repository can use ARC.
+    runs-on: &ci-runner >-
+      ${{ github.repository == 'julienhmmt/vcv' &&
+          github.actor == github.repository_owner &&
+          ((github.event_name == 'push' && github.ref_type == 'branch') ||
+           (github.event_name == 'pull_request' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.user.login == github.repository_owner)) &&
+          'glenlivet-vcv' || 'ubuntu-latest' }}
+    timeout-minutes: 20
 
     permissions:
       contents: read
@@ -37,7 +45,7 @@ jobs:
           go-version-file: app/go.mod
 
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           # Pin for reproducible CI; bump deliberately.
           version: v2.15.0
@@ -48,8 +56,8 @@ jobs:
     name: Go build & test
     permissions:
       contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: *ci-runner
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -88,8 +96,8 @@ jobs:
     name: Web check & test
     permissions:
       contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: *ci-runner
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 

@@ -53,13 +53,12 @@ type VaultInstance struct {
 	Enabled         *bool    `json:"enabled,omitempty"`
 }
 
+// normalizeVaultInstances normalizes every vault, disabled ones included, so
+// each gets a client and can be toggled at runtime.
 func normalizeVaultInstances(instances []VaultInstance) ([]VaultInstance, error) {
 	normalized := make([]VaultInstance, 0, len(instances))
 	seen := make(map[string]bool)
 	for index, instance := range instances {
-		if !IsVaultEnabled(instance) {
-			continue
-		}
 		normalizedInstance, normalizeErr := normalizeVaultInstance(instance)
 		if normalizeErr != nil {
 			return nil, fmt.Errorf("vault %d: %w", index, normalizeErr)
@@ -73,23 +72,15 @@ func normalizeVaultInstances(instances []VaultInstance) ([]VaultInstance, error)
 	return normalized, nil
 }
 
-// NormalizeAllVaultInstances normalizes all vault instances including disabled ones.
-// This is used to create clients for every vault so they can be toggled at runtime.
-func NormalizeAllVaultInstances(instances []VaultInstance) ([]VaultInstance, error) {
-	normalized := make([]VaultInstance, 0, len(instances))
-	seen := make(map[string]bool)
-	for index, instance := range instances {
-		normalizedInstance, normalizeErr := normalizeVaultInstance(instance)
-		if normalizeErr != nil {
-			return nil, fmt.Errorf("vault %d: %w", index, normalizeErr)
+// enabledVaultInstances returns the enabled subset of instances.
+func enabledVaultInstances(instances []VaultInstance) []VaultInstance {
+	enabled := make([]VaultInstance, 0, len(instances))
+	for _, instance := range instances {
+		if IsVaultEnabled(instance) {
+			enabled = append(enabled, instance)
 		}
-		if seen[normalizedInstance.ID] {
-			return nil, fmt.Errorf("duplicate vault id: %s", normalizedInstance.ID)
-		}
-		seen[normalizedInstance.ID] = true
-		normalized = append(normalized, normalizedInstance)
 	}
-	return normalized, nil
+	return enabled
 }
 
 func normalizeVaultInstance(instance VaultInstance) (VaultInstance, error) {

@@ -1151,32 +1151,6 @@ func TestRegisterAdminAPIRoutes_SettingsPut_InvertedThresholds(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 }
 
-func TestRegisterAdminAPIRoutes_VaultPost(t *testing.T) {
-	r, _, _, _ := setupAdminAPIRouter(t)
-
-	// Without auth
-	req := httptest.NewRequest(http.MethodPost, "/api/admin/vault", nil)
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
-	assert.Equal(t, http.StatusUnauthorized, w.Code)
-
-	// With auth
-	cookie := loginAdmin(t, r)
-	req = httptest.NewRequest(http.MethodPost, "/api/admin/vault", nil)
-	req.AddCookie(cookie)
-	w = httptest.NewRecorder()
-	r.ServeHTTP(w, req)
-
-	assert.Equal(t, http.StatusOK, w.Code)
-	var resp adminVaultAddedResponse
-	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	assert.NotEmpty(t, resp.Key)
-	assert.Equal(t, "pki", resp.Vault.PKIMount)
-	assert.Equal(t, []string{"pki"}, resp.Vault.PKIMounts)
-	assert.NotNil(t, resp.Vault.Enabled)
-	assert.True(t, *resp.Vault.Enabled)
-}
-
 func TestRegisterAdminAPIRoutes_VaultDelete(t *testing.T) {
 	r, _, _, _ := setupAdminAPIRouter(t)
 	cookie := loginAdmin(t, r)
