@@ -4,18 +4,20 @@ on:
   push:
     branches: ["*"]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches: ["*"]
-
-# Cancel superseded runs on the same ref to save CI minutes.
-concurrency:
-  group: e2e-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
 
+# Closing a PR supersedes its checks without starting jobs on the merge commit.
+concurrency:
+  group: e2e-${{ github.event_name }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   playwright:
+    if: github.event.action != 'closed'
     name: Playwright smoke (e2e stack)
     runs-on: ubuntu-latest
     timeout-minutes: 30
