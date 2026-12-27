@@ -45,6 +45,10 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: app/go.mod
+          # Never let the lint job seed the race-test cache.
+          cache-dependency-path: |
+            app/go.sum
+            .github/workflows/go.yml
 
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
@@ -69,6 +73,7 @@ jobs:
         with:
           go-version-file: app/go.mod
           cache: true
+          cache-dependency-path: app/go.sum
 
       - name: Verify dependencies
         run: go mod verify
@@ -118,7 +123,7 @@ jobs:
           cache-dependency-path: app/web/frontend/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
         working-directory: app/web/frontend
 
       - name: Type-check
