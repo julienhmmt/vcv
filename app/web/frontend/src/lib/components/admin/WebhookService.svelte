@@ -70,7 +70,7 @@
   <Button variant="outline" disabled={!testable || testing} onclick={() => void test()}>
     {testing ? i18n.t('adminWebhookTesting', 'Sending…') : i18n.t('adminWebhookTest', 'Send a test')}
   </Button>
-  <p class="ws-result" class:ws-result--error={shown && !shown.ok} role="status">{shown?.text ?? ''}</p>
+  <p class={['ws-result', shown && !shown.ok && 'ws-result--error']} role="status">{shown?.text ?? ''}</p>
 </div>
 
 <style>

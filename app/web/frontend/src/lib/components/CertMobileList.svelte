@@ -44,7 +44,7 @@
   const i18n = getI18n()
 </script>
 
-<div class="vcv-certs-mobile-cards" class:vcv-cards-stale={refreshing} aria-busy={refreshing}>
+<div class={['vcv-certs-mobile-cards', refreshing && 'vcv-cards-stale']} aria-busy={refreshing}>
   {#if initialLoad && !hasInventory}
     {#each Array(6) as _, i (i)}
       <div class="vcv-cert-card">
@@ -90,7 +90,7 @@
     </div>
   {:else}
     {#each certs as cert (cert.id)}
-      {@const s = certStatus(cert, thresholds)}
+      {const s = $derived(certStatus(cert, thresholds))}
       <CertCard {cert} {showVaultMount} status={s} statusLabel={statusMeta[s].label} onSelect={onSelect} />
     {/each}
   {/if}

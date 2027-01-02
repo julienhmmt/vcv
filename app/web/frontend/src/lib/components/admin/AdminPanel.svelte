@@ -364,7 +364,7 @@
     <div class="adm-body">
       <nav class="adm-sidenav" aria-label={i18n.t('adminTitle', 'VaultCertsViewer Admin')}>
         {#each navItems as item (item.id)}
-          {@const Icon = item.icon}
+          {const Icon = $derived(item.icon)}
           <a
             href="#{item.id}"
             class="adm-sidenav-item"
@@ -415,7 +415,7 @@
           </div>
           <div class="adm-panel">
             {#each thresholdRows as row (row.field)}
-              {@const Icon = statusIcon(row.field)}
+              {const Icon = $derived(statusIcon(row.field))}
               <div class="adm-row">
                 <Label class="adm-row-label" for="adm-threshold-{row.field}">
                   <Icon class="h-4 w-4 adm-tone-{row.field}" aria-hidden="true" />
@@ -471,7 +471,7 @@
                 {/if}
                 {#if webhookStored && webhookInput.trim() === ''}
                   <div class="flex items-center justify-between gap-3">
-                    <p class="adm-hint" class:adm-hint--warn={webhookRemoved} role="status">
+                    <p class={['adm-hint', webhookRemoved && 'adm-hint--warn']} role="status">
                       {webhookRemoved
                         ? i18n.t('adminWebhookWillBeRemoved', 'The stored URL will be removed when you save.')
                         : i18n.t('adminWebhookStored', 'A URL is stored.')}
