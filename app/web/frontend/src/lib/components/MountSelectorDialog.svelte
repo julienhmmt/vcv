@@ -32,7 +32,6 @@
 
   // Group flat "vault|mount" keys under their vault, preserving sort order.
   const groups = $derived.by<VaultGroup[]>(() => {
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local to this derivation, rebuilt on each run
     const byVault = new Map<string, VaultGroup>()
     for (const key of allMounts) {
       const sep = key.indexOf('|')
