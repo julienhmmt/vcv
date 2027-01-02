@@ -211,7 +211,7 @@ col.vcv-col-expiry {
 }
 
 .vcv-row-clickable:focus-visible {
-  outline: 2px solid var(--vcv-color-primary);
+  outline: 2px solid var(--vcv-color-focus-outline);
   outline-offset: -2px;
 }
 
@@ -370,7 +370,7 @@ col.vcv-col-expiry {
 }
 
 .vcv-cn-button:focus-visible {
-  outline: 2px solid var(--vcv-color-primary);
+  outline: 2px solid var(--vcv-color-focus-outline);
   outline-offset: 2px;
 }
 

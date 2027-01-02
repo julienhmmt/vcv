@@ -396,7 +396,7 @@
 }
 
 .vcv-cd-technical-summary:focus-visible {
-  outline: 2px solid var(--vcv-color-primary);
+  outline: 2px solid var(--vcv-color-focus-outline);
   outline-offset: 2px;
   border-radius: 2px;
 }

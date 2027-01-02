@@ -756,7 +756,7 @@
             {#if density.compact}<Rows2 class="h-4 w-4" />{:else}<Rows3 class="h-4 w-4" />{/if}
           </button>
         {/if}
-        {#if isMobile.current}
+        {#if isMobile.current || showVaultMount}
         <div class="vcv-sort-control">
           <span id="vcv-sort-label" class="vcv-sort-control-label">{i18n.t('sortLabel', 'Sort')}</span>
           <Select.Root
