@@ -80,7 +80,7 @@
   padding: 0.875rem 1rem;
   border: 1px solid var(--vcv-color-border);
   border-radius: var(--vcv-radius-lg);
-  background: rgb(255 255 255 / 55%);
+  background: var(--vcv-cd-date-surface);
 }
 
 .vcv-cd-date-stack span {
@@ -308,20 +308,20 @@
 /* CA passport — sidebar accent (slate/indigo tone for authority) */
 .vcv-ca-passport .vcv-cd-passport-sidebar {
   background:
-    radial-gradient(circle at top left, rgb(99 102 241 / 18%), transparent 48%),
+    radial-gradient(circle at top left, var(--vcv-ca-surface), transparent 48%),
     var(--vcv-color-surface-muted);
 }
 
 .vcv-ca-emblem {
-  --emblem: #6366f1;
+  --emblem: var(--vcv-ca-accent);
 }
 
 .vcv-ca-type-badge {
   display: inline-flex;
   align-items: center;
   padding: 0.3rem 0.875rem;
-  background: rgb(99 102 241 / 12%);
-  border: 1px solid rgb(99 102 241 / 25%);
+  background: var(--vcv-ca-surface);
+  border: 1px solid var(--vcv-ca-border);
   border-radius: 0.375rem;
   width: fit-content;
 }
@@ -331,7 +331,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: #6366f1;
+  color: var(--vcv-ca-accent);
 }
 
 @media (640px >= width) {

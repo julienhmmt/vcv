@@ -60,9 +60,9 @@
           {#each status.vaults as vault (vault.id)}
             <li class="vcv-hover-card-row">
               {#if vault.connected}
-                <CircleCheck class="h-4 w-4 text-emerald-500" aria-hidden="true" />
+                <CircleCheck class="h-4 w-4" style="color: var(--vcv-status-valid-text)" aria-hidden="true" />
               {:else}
-                <CircleAlert class="h-4 w-4 text-red-500" aria-hidden="true" />
+                <CircleAlert class="h-4 w-4" style="color: var(--vcv-status-critical-text)" aria-hidden="true" />
               {/if}
               <div class="vcv-hover-card-info">
                 <span class="vcv-hover-card-name">{vault.display_name || vault.id}</span>

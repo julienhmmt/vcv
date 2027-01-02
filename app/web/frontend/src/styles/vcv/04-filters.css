@@ -60,7 +60,6 @@
 }
 
 .vcv-select-compact {
-  height: 1.75rem;
   padding: 0 1.75rem 0 0.625rem;
   font-size: 0.8125rem;
 }
@@ -92,6 +91,10 @@
 .vcv-input.vcv-input-search::placeholder {
   color: var(--vcv-color-muted);
   opacity: 1;
+}
+
+.vcv-input.vcv-input-search::-webkit-search-cancel-button {
+  cursor: pointer;
 }
 
 .vcv-input.vcv-input-search:focus {

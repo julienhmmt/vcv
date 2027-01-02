@@ -53,13 +53,14 @@
     revoked: i18n.t('statusLabelRevoked', 'Revoked'),
   })
 
-  /** Lowercase search haystack per certificate, rebuilt only when the cert list changes (not per keystroke). */
-  const certHaystacks = $derived.by(() =>
-    certs.map((cert) => ({
+  /** Lowercase search haystack per certificate, built lazily only while the palette is open. */
+  const certHaystacks = $derived.by(() => {
+    if (!open) return []
+    return certs.map((cert) => ({
       cert,
       haystack: `${cert.commonName} ${cert.serialNumber} ${cert.sans.join(' ')}`.toLowerCase(),
-    })),
-  )
+    }))
+  })
 
   /** Cert matches when the query appears in its CN, serial, or any SAN. Capped for performance. */
   const matchingCerts = $derived.by(() => {

@@ -80,7 +80,12 @@
   --vcv-color-modal-actions-bg: #f8fafc;
   --vcv-color-modal-close-hover-bg: #f1f5f9;
   --vcv-color-bg-hover: #f1f5f9;
+  --vcv-color-surface-hover: #f1f5f9;
   --vcv-color-surface-elevated: #fff;
+  --vcv-cd-date-surface: rgb(255 255 255 / 55%);
+  --vcv-ca-accent: #4f46e5;
+  --vcv-ca-surface: rgb(79 70 229 / 10%);
+  --vcv-ca-border: rgb(79 70 229 / 25%);
   --vcv-color-border-subtle: rgb(15 23 42 / 8%);
   --vcv-color-focus-ring: rgb(16 185 129 / 35%);
   --vcv-shadow-card:
@@ -147,7 +152,12 @@
   --vcv-color-modal-actions-bg: #020617;
   --vcv-color-modal-close-hover-bg: #1e293b;
   --vcv-color-bg-hover: #26324a;
+  --vcv-color-surface-hover: #26324a;
   --vcv-color-surface-elevated: #1e293b;
+  --vcv-cd-date-surface: rgb(255 255 255 / 5%);
+  --vcv-ca-accent: #818cf8;
+  --vcv-ca-surface: rgb(129 140 248 / 12%);
+  --vcv-ca-border: rgb(129 140 248 / 22%);
   --vcv-color-border-subtle: rgb(255 255 255 / 8%);
   --vcv-color-focus-ring: rgb(16 185 129 / 45%);
   --vcv-shadow-card:
@@ -174,7 +184,6 @@ body {
       transparent
     ),
     var(--vcv-color-bg);
-  background-attachment: fixed;
   min-height: 100vh;
   color: var(--vcv-color-text);
   font-family:

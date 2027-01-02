@@ -98,7 +98,9 @@
       ...(row.originalIndex === undefined ? {} : { original_index: row.originalIndex }),
     }
   }
+  let nextWebhookKey = 0
   let webhookRows = $state<WebhookRow[]>(untrack(() => (settings.notifications?.webhooks ?? []).map(toRow)))
+  let webhookKeys = $state<number[]>(untrack(() => webhookRows.map(() => nextWebhookKey++)))
 
   // Serialized copy of `working` as last loaded or saved; any difference means unsaved edits.
   let baseline = untrack(() => JSON.stringify(working))
@@ -120,6 +122,7 @@
     vaultKeys = working.vaults.map((vault) => keyById.get(vault.id) ?? nextVaultKey++)
     webhookInput = source.notifications?.webhook_url ?? ''
     webhookRows = (source.notifications?.webhooks ?? []).map(toRow)
+    webhookKeys = webhookRows.map(() => nextWebhookKey++)
     removedVault = null
     baseline = JSON.stringify(working)
   }
@@ -213,6 +216,7 @@
   }
 
   function addWebhookRow(): void {
+    webhookKeys = [...webhookKeys, nextWebhookKey++]
     syncWebhookRows([...webhookRows, { url: '', warning: true, critical: true, format: '' }])
   }
 
@@ -221,6 +225,7 @@
   }
 
   function removeWebhookRow(index: number): void {
+    webhookKeys = webhookKeys.filter((_, i) => i !== index)
     syncWebhookRows(webhookRows.filter((_, i) => i !== index))
   }
 
@@ -490,7 +495,7 @@
                 <h3 class="adm-row-label">{i18n.t('adminRoutedWebhooks', 'Routed webhooks')}</h3>
                 <p class="adm-hint">{i18n.t('adminRoutedWebhooksHint', 'Extra endpoints, each with its own warning/critical filter. URLs stay masked like the main one; blank keeps the stored URL.')}</p>
               </div>
-              {#each webhookRows as row, index (index)}
+              {#each webhookRows as row, index (webhookKeys[index])}
                 <div class="adm-webhook-row">
                   <div class="adm-field">
                     <Input

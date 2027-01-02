@@ -43,7 +43,7 @@
   })
 </script>
 
-<button type="button" class="vcv-icon-action" class:vcv-icon-action-done={done} aria-label={accessibleName} title={label} onclick={copy}>
+<button type="button" class="vcv-icon-action" class:vcv-icon-action-done={done} aria-label={accessibleName} title={label} disabled={!value} onclick={copy}>
   {#if done}
     <Check class="h-3.5 w-3.5" aria-hidden="true" />
   {:else if kind === 'serial'}

@@ -124,9 +124,9 @@
   </div>
 
   {#if issues && !expanded}
-    <p class="adm-error ve-collapsed-error">
+    <button type="button" class="adm-error ve-collapsed-error" onclick={() => (expanded = true)}>
       {i18n.t('adminFixErrors', 'Fix {count} highlighted fields to save.', { count: String(Object.keys(issues).length) })}
-    </p>
+    </button>
   {/if}
 
   {#if expanded}
@@ -397,7 +397,18 @@
   }
 
   .ve-collapsed-error {
+    display: block;
+    width: 100%;
     padding: 0 1.25rem 0.75rem 3rem;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ve-collapsed-error:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .ve-body {
