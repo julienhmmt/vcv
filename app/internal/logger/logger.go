@@ -5,6 +5,8 @@ import (
 	"io"
 	"os"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -18,9 +20,21 @@ type Logger = zerolog.Logger
 // consoleTimeFormat is the timestamp layout used by the console (non-JSON) writer.
 const consoleTimeFormat = "2006-01-02 15:04:05"
 
+var (
+	mu      sync.Mutex
+	current atomic.Pointer[zerolog.Logger]
+	logFile *os.File
+)
+
+func init() {
+	zerolog.TimeFieldFormat = time.RFC3339Nano
+	l := log.Logger
+	current.Store(&l)
+}
+
 // newConsoleWriter returns a console writer for the given destination.
-func newConsoleWriter(out io.Writer) zerolog.ConsoleWriter {
-	return zerolog.ConsoleWriter{Out: out, TimeFormat: consoleTimeFormat}
+func newConsoleWriter(out io.Writer, noColor bool) zerolog.ConsoleWriter {
+	return zerolog.ConsoleWriter{Out: out, TimeFormat: consoleTimeFormat, NoColor: noColor}
 }
 
 // appendStdoutWriter appends the stdout writer (JSON or console) to writers.
@@ -28,23 +42,23 @@ func appendStdoutWriter(writers []io.Writer, format string) []io.Writer {
 	if format == "json" {
 		return append(writers, os.Stdout)
 	}
-	return append(writers, newConsoleWriter(os.Stdout))
+	return append(writers, newConsoleWriter(os.Stdout, false))
 }
 
 // appendFileWriter appends the log-file writer (JSON or console) to writers,
 // recording a deferred warning when the file cannot be used.
-func appendFileWriter(writers []io.Writer, deferredWarnings []string, logFilePath string, format string) ([]io.Writer, []string) {
+func appendFileWriter(writers []io.Writer, deferredWarnings []string, logFilePath string, format string) ([]io.Writer, []string, *os.File) {
 	if logFilePath == "" {
-		return writers, append(deferredWarnings, "LOG_OUTPUT requires a file but LOG_FILE_PATH is not set; disabling file logging")
+		return writers, append(deferredWarnings, "LOG_OUTPUT requires a file but LOG_FILE_PATH is not set; disabling file logging"), nil
 	}
-	file, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	file, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o640)
 	if err != nil {
-		return writers, append(deferredWarnings, fmt.Sprintf("Failed to open log file '%s', disabling file logging: %v", logFilePath, err))
+		return writers, append(deferredWarnings, fmt.Sprintf("Failed to open log file '%s', disabling file logging: %v", logFilePath, err)), nil
 	}
 	if format == "json" {
-		return append(writers, file), deferredWarnings
+		return append(writers, file), deferredWarnings, file
 	}
-	return append(writers, newConsoleWriter(file)), deferredWarnings
+	return append(writers, newConsoleWriter(file, true)), deferredWarnings, file
 }
 
 // Options configures the logger. Empty fields fall back to stdout / console.
@@ -65,19 +79,25 @@ func settingOrEnv(envKey, configured string) string {
 }
 
 // InitWithOptions initializes the logger from the application settings.
-// LOG_OUTPUT, LOG_FORMAT and LOG_FILE_PATH take precedence when set.
+// LOG_LEVEL, LOG_OUTPUT, LOG_FORMAT and LOG_FILE_PATH take precedence when set.
 func InitWithOptions(options Options) {
-	level := options.Level
-	// Set time format
-	zerolog.TimeFieldFormat = time.RFC3339Nano
+	level := settingOrEnv("LOG_LEVEL", options.Level)
+	if level == "" {
+		level = "info"
+	}
 
 	outputMode := strings.ToLower(settingOrEnv("LOG_OUTPUT", options.Output))
 	if outputMode == "" {
 		outputMode = "stdout"
 	}
 
+	deferredWarnings := make([]string, 0, 3)
+
 	format := strings.ToLower(settingOrEnv("LOG_FORMAT", options.Format))
 	if format == "" {
+		format = "console"
+	} else if format != "json" && format != "console" {
+		deferredWarnings = append(deferredWarnings, fmt.Sprintf("Invalid log format '%s', defaulting to 'console'", format))
 		format = "console"
 	}
 
@@ -87,7 +107,6 @@ func InitWithOptions(options Options) {
 	fileEnabled := outputMode == "file" || outputMode == "both"
 
 	writers := make([]io.Writer, 0, 2)
-	deferredWarnings := make([]string, 0, 2)
 
 	// Configure stdout writer
 	if stdoutEnabled {
@@ -95,13 +114,18 @@ func InitWithOptions(options Options) {
 	}
 
 	// Configure file writer if requested
+	var newFile *os.File
 	if fileEnabled {
-		writers, deferredWarnings = appendFileWriter(writers, deferredWarnings, logFilePath, format)
+		writers, deferredWarnings, newFile = appendFileWriter(writers, deferredWarnings, logFilePath, format)
+		if newFile == nil {
+			fileEnabled = false
+			logFilePath = ""
+		}
 	}
 
 	// Fallback: if no writers configured, use stdout console
 	if len(writers) == 0 {
-		writers = append(writers, newConsoleWriter(os.Stdout))
+		writers = append(writers, newConsoleWriter(os.Stdout, false))
 		deferredWarnings = append(deferredWarnings, "No valid log output configured, falling back to stdout console")
 		stdoutEnabled = true
 		fileEnabled = false
@@ -116,23 +140,36 @@ func InitWithOptions(options Options) {
 	}
 
 	// Set log level, defaulting to InfoLevel if parsing fails.
-	lvl, err := zerolog.ParseLevel(strings.ToLower(level))
-	if err != nil {
+	lvl, levelErr := zerolog.ParseLevel(strings.ToLower(level))
+	if levelErr != nil {
 		lvl = zerolog.InfoLevel
-		log.Warn().Str("log_level_in", level).Msg("Invalid log level, defaulting to 'info'")
 	}
+
+	newLogger := zerolog.New(zerolog.SyncWriter(output)).With().Timestamp().Logger().Level(lvl)
+
+	mu.Lock()
 	zerolog.SetGlobalLevel(lvl)
+	current.Store(&newLogger)
+	log.Logger = newLogger
+	oldFile := logFile
+	logFile = newFile
+	mu.Unlock()
+
+	if oldFile != nil {
+		_ = oldFile.Close()
+	}
+
+	if levelErr != nil {
+		newLogger.Warn().Str("log_level_in", level).Msg("Invalid log level, defaulting to 'info'")
+	}
 
 	// Log any deferred warnings about configuration
 	for _, msg := range deferredWarnings {
-		log.Warn().Msg(msg)
+		newLogger.Warn().Msg(msg)
 	}
 
-	// Re-create logger with correct level after setting global level
-	log.Logger = log.Output(output).Level(lvl)
-
-	log.Info().
-		Str("level", zerolog.GlobalLevel().String()).
+	newLogger.Info().
+		Str("level", lvl.String()).
 		Str("output_mode", outputMode).
 		Str("format", format).
 		Bool("stdout_enabled", stdoutEnabled).
@@ -141,16 +178,38 @@ func InitWithOptions(options Options) {
 		Msg("Logger initialized")
 }
 
-// Get returns a pointer to the configured logger instance
+// Get returns a pointer to the configured logger instance.
 func Get() *zerolog.Logger {
-	return &log.Logger
+	return current.Load()
+}
+
+// Close closes any open log file handle managed by the logger.
+func Close() error {
+	mu.Lock()
+	f := logFile
+	logFile = nil
+	mu.Unlock()
+	if f == nil {
+		return nil
+	}
+	return f.Close()
 }
 
 // SetOutput changes the destination for log output.
 // This is useful for redirecting logs to a file or a buffer during testing.
 // Writes are serialized: vaults are listed, and logged, concurrently.
 func SetOutput(w io.Writer) {
-	log.Logger = log.Output(zerolog.SyncWriter(w))
+	mu.Lock()
+	defer mu.Unlock()
+	base := current.Load()
+	var l zerolog.Logger
+	if base != nil {
+		l = base.Output(zerolog.SyncWriter(w))
+	} else {
+		l = zerolog.New(zerolog.SyncWriter(w)).With().Timestamp().Logger()
+	}
+	current.Store(&l)
+	log.Logger = l
 }
 
 // Event is an alias for zerolog.Event to allow building log entries without importing zerolog.
@@ -158,7 +217,7 @@ type Event = zerolog.Event
 
 // HTTPEvent logs HTTP request events with standardized fields.
 func HTTPEvent(method, path string, status int, durationMs float64) *zerolog.Event {
-	return log.Info().
+	return Get().Info().
 		Str("event_category", "http").
 		Str("method", method).
 		Str("path", path).
@@ -168,7 +227,7 @@ func HTTPEvent(method, path string, status int, durationMs float64) *zerolog.Eve
 
 // HTTPError logs HTTP error events.
 func HTTPError(method, path string, status int, err error) *zerolog.Event {
-	return log.Error().
+	return Get().Error().
 		Str("event_category", "http").
 		Str("method", method).
 		Str("path", path).
@@ -178,7 +237,7 @@ func HTTPError(method, path string, status int, err error) *zerolog.Event {
 
 // PanicEvent logs panic recovery events.
 func PanicEvent(err any, stack string) *zerolog.Event {
-	return log.Error().
+	return Get().Error().
 		Str("event_category", "panic").
 		Interface("error", err).
 		Str("stack", stack)

@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"vcv/internal/logger"
@@ -326,12 +327,11 @@ func TestInit_GlobalLevelSetting(t *testing.T) {
 	unsetEnvHelper(t, "LOG_FORMAT")
 
 	logger.InitWithOptions(logger.Options{Level: "debug"})
-	log := logger.Get()
 
 	// Test that we can log at debug level
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
-	log.Debug().Msg("test debug")
+	logger.Get().Debug().Msg("test debug")
 
 	if !strings.Contains(buf.String(), "test debug") {
 		t.Errorf("Expected debug message to appear when global level is debug, got: %s", buf.String())
@@ -383,9 +383,253 @@ func TestInitWithOptions_EnvironmentWins(t *testing.T) {
 	logFilePath := filepath.Join(t.TempDir(), "env.log")
 	t.Setenv("LOG_FILE_PATH", logFilePath)
 	logger.InitWithOptions(logger.Options{Level: "info", Format: "json", Output: "file", FilePath: "/nonexistent/app.log"})
+	t.Cleanup(func() { _ = logger.Close() })
 	logger.Get().Info().Msg("env path")
 	content, err := os.ReadFile(logFilePath)
 	if err != nil || !strings.Contains(string(content), "env path") {
 		t.Fatalf("expected the env path to be used, err=%v content=%s", err, content)
 	}
+}
+
+func TestInitWithOptions_EmptyLevelDefaultsToInfo(t *testing.T) {
+	t.Setenv("LOG_LEVEL", "")
+	t.Setenv("LOG_OUTPUT", "file")
+	t.Setenv("LOG_FORMAT", "json")
+	logFilePath := filepath.Join(t.TempDir(), "empty-level.log")
+	t.Setenv("LOG_FILE_PATH", logFilePath)
+	t.Cleanup(func() { _ = logger.Close() })
+
+	logger.InitWithOptions(logger.Options{})
+	logger.Get().Debug().Msg("should not appear")
+	logger.Get().Info().Msg("should appear")
+
+	content, err := os.ReadFile(logFilePath)
+	if err != nil {
+		t.Fatalf("failed to read log file: %v", err)
+	}
+	text := string(content)
+	if strings.Contains(text, "should not appear") {
+		t.Errorf("expected debug message to be filtered at default info level, got: %s", text)
+	}
+	if !strings.Contains(text, "should appear") {
+		t.Errorf("expected info message to appear at default info level, got: %s", text)
+	}
+	if !strings.Contains(text, `"level":"info"`) {
+		t.Errorf("expected initialized level to be info, got: %s", text)
+	}
+}
+
+func TestInitWithOptions_LogLevelEnvOverride(t *testing.T) {
+	t.Setenv("LOG_LEVEL", "debug")
+	t.Setenv("LOG_OUTPUT", "stdout")
+	t.Setenv("LOG_FORMAT", "json")
+
+	logger.InitWithOptions(logger.Options{Level: "error"})
+	var buf bytes.Buffer
+	logger.SetOutput(&buf)
+
+	logger.Get().Debug().Msg("debug via env")
+	if !strings.Contains(buf.String(), "debug via env") {
+		t.Errorf("expected LOG_LEVEL=debug to override Options.Level=error, got: %s", buf.String())
+	}
+}
+
+func TestInitWithOptions_FilePermissions0640(t *testing.T) {
+	logFilePath := filepath.Join(t.TempDir(), "perms.log")
+	t.Cleanup(func() { _ = logger.Close() })
+
+	logger.InitWithOptions(logger.Options{
+		Level:    "info",
+		Format:   "json",
+		Output:   "file",
+		FilePath: logFilePath,
+	})
+	logger.Get().Info().Msg("perms check")
+
+	info, err := os.Stat(logFilePath)
+	if err != nil {
+		t.Fatalf("failed to stat log file: %v", err)
+	}
+	if got := info.Mode().Perm(); got != 0o640 {
+		t.Errorf("expected log file mode 0640, got %04o", got)
+	}
+}
+
+func TestInitWithOptions_ConsoleFileHasNoANSI(t *testing.T) {
+	logFilePath := filepath.Join(t.TempDir(), "console.log")
+	t.Cleanup(func() { _ = logger.Close() })
+
+	logger.InitWithOptions(logger.Options{
+		Level:    "info",
+		Format:   "console",
+		Output:   "file",
+		FilePath: logFilePath,
+	})
+	logger.Get().Info().Str("k", "v").Msg("plain console line")
+
+	content, err := os.ReadFile(logFilePath)
+	if err != nil {
+		t.Fatalf("failed to read log file: %v", err)
+	}
+	if strings.Contains(string(content), "\x1b[") {
+		t.Errorf("expected no ANSI escape sequences in file console output, got: %q", string(content))
+	}
+	if !strings.Contains(string(content), "plain console line") {
+		t.Errorf("expected log message in file, got: %q", string(content))
+	}
+}
+
+func TestClose_ClosesFileAndIsIdempotent(t *testing.T) {
+	logFilePath := filepath.Join(t.TempDir(), "close.log")
+	logger.InitWithOptions(logger.Options{
+		Level:    "info",
+		Format:   "json",
+		Output:   "file",
+		FilePath: logFilePath,
+	})
+	if err := logger.Close(); err != nil {
+		t.Fatalf("first Close() returned error: %v", err)
+	}
+	if err := logger.Close(); err != nil {
+		t.Fatalf("second Close() returned error: %v", err)
+	}
+}
+
+func TestInitWithOptions_WarningsEmittedToConfiguredOutput(t *testing.T) {
+	logFilePath := filepath.Join(t.TempDir(), "warnings.log")
+	t.Cleanup(func() { _ = logger.Close() })
+
+	logger.InitWithOptions(logger.Options{
+		Level:    "not-a-level",
+		Format:   "json",
+		Output:   "file",
+		FilePath: logFilePath,
+	})
+
+	content, err := os.ReadFile(logFilePath)
+	if err != nil {
+		t.Fatalf("failed to read log file: %v", err)
+	}
+	text := string(content)
+	if !strings.Contains(text, "Invalid log level, defaulting to 'info'") {
+		t.Errorf("expected invalid level warning in configured log file, got: %s", text)
+	}
+	if !strings.Contains(text, "Logger initialized") {
+		t.Errorf("expected Logger initialized in configured log file, got: %s", text)
+	}
+}
+
+func TestInitWithOptions_InvalidFormatFallsBackToConsole(t *testing.T) {
+	logFilePath := filepath.Join(t.TempDir(), "invalid-format.log")
+	t.Cleanup(func() { _ = logger.Close() })
+
+	logger.InitWithOptions(logger.Options{
+		Level:    "info",
+		Format:   "xml",
+		Output:   "file",
+		FilePath: logFilePath,
+	})
+
+	content, err := os.ReadFile(logFilePath)
+	if err != nil {
+		t.Fatalf("failed to read log file: %v", err)
+	}
+	text := string(content)
+	if !strings.Contains(text, "Invalid log format 'xml', defaulting to 'console'") {
+		t.Errorf("expected invalid format warning, got: %s", text)
+	}
+	if !strings.Contains(text, "format=console") {
+		t.Errorf("expected normalized format=console in Logger initialized, got: %s", text)
+	}
+}
+
+func TestInitWithOptions_BothModeFileOpenFailureReportsFileDisabled(t *testing.T) {
+	// Redirect os.Stdout to capture the JSON log emitted by InitWithOptions in "both" mode.
+	origStdout := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("failed to create pipe: %v", err)
+	}
+	os.Stdout = w
+	t.Cleanup(func() {
+		os.Stdout = origStdout
+		_ = r.Close()
+		_ = logger.Close()
+	})
+
+	// Passing a directory as FilePath forces os.OpenFile to fail.
+	logger.InitWithOptions(logger.Options{
+		Level:    "info",
+		Format:   "json",
+		Output:   "both",
+		FilePath: t.TempDir(),
+	})
+
+	_ = w.Close()
+	os.Stdout = origStdout
+
+	var buf bytes.Buffer
+	if _, err := buf.ReadFrom(r); err != nil {
+		t.Fatalf("failed to read captured stdout: %v", err)
+	}
+
+	var initEntry map[string]any
+	for _, line := range strings.Split(strings.TrimSpace(buf.String()), "\n") {
+		if line == "" {
+			continue
+		}
+		var entry map[string]any
+		if err := json.Unmarshal([]byte(line), &entry); err != nil {
+			continue
+		}
+		if entry["message"] == "Logger initialized" {
+			initEntry = entry
+		}
+	}
+	if initEntry == nil {
+		t.Fatalf("expected 'Logger initialized' JSON entry, got: %s", buf.String())
+	}
+	if initEntry["file_enabled"] != false {
+		t.Errorf("expected file_enabled=false on open failure, got: %v", initEntry["file_enabled"])
+	}
+	if initEntry["log_file_path"] != "" {
+		t.Errorf("expected log_file_path=\"\" on open failure, got: %v", initEntry["log_file_path"])
+	}
+}
+
+func TestConcurrentLoggingAndReinit(t *testing.T) {
+	logFilePath := filepath.Join(t.TempDir(), "concurrent.log")
+	t.Cleanup(func() { _ = logger.Close() })
+
+	logger.InitWithOptions(logger.Options{
+		Level:    "info",
+		Format:   "json",
+		Output:   "file",
+		FilePath: logFilePath,
+	})
+
+	var wg sync.WaitGroup
+	for i := range 16 {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			for j := range 25 {
+				logger.Get().Info().Int("worker", id).Int("iter", j).Msg("concurrent log")
+				logger.HTTPEvent("GET", "/health", 200, 1.5).Msg("")
+			}
+		}(i)
+	}
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for range 5 {
+			logger.InitWithOptions(logger.Options{
+				Level:    "info",
+				Format:   "json",
+				Output:   "file",
+				FilePath: logFilePath,
+			})
+		}
+	}()
+	wg.Wait()
 }
