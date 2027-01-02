@@ -1,20 +1,9 @@
 /* ============================================
-   VaultCertsViewer styles — split into domain partials.
-   Imported in source order to preserve the original cascade.
+   VaultCertsViewer shared styles (main app + admin).
+   Main-app-only partials live in ./app-main.css.
    Edit the partials under ./vcv/, not this index.
    ============================================ */
 @import "./vcv/01-tokens.css";
-@import "./vcv/02-layout.css";
-@import "./vcv/03-header.css";
-@import "./vcv/04-filters.css";
-@import "./vcv/05-mounts.css";
 @import "./vcv/06-forms.css";
 @import "./vcv/07-buttons.css";
-@import "./vcv/08-table.css";
-@import "./vcv/10-cards.css";
-@import "./vcv/11-feedback.css";
-@import "./vcv/12-modal.css";
-@import "./vcv/13-detail.css";
-@import "./vcv/14-overview.css";
 @import "./vcv/15-dark.css";
-@import "./vcv/17-responsive.css";

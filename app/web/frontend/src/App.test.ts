@@ -371,7 +371,7 @@ describe('App', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: 'Views' }))
     listCertificates.mockClear()
-    await fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+    await fireEvent.click(await screen.findByRole('button', { name: 'Apply' }))
 
     await vi.waitFor(() =>
       expect(listCertificates).toHaveBeenCalledWith(expect.objectContaining({ statuses: ['critical'] })),

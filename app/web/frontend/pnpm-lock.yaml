@@ -26,12 +26,6 @@ importers:
       svelte-sonner:
         specifier: ^1.2.3
         version: 1.2.3(svelte@5.63.0(@typescript-eslint/types@8.77.0))
-      tailwind-merge:
-        specifier: ^3.7.3
-        version: 3.7.3
-      tailwind-variants:
-        specifier: ^4.2.1
-        version: 4.2.1
       tw-animate-css:
         specifier: ^1.5.0
         version: 1.5.0
@@ -1326,13 +1320,6 @@ packages:
 
   tabbable@6.5.3:
     resolution: {integrity: sha512-j4SIctxVKG30ZFqT+NETm1f6NS5fiE6WGCXvwvwnUTKB1GptoRzY1oHbBroG2B7aAalbCOVwXZouUXqgbwnEAQ==}
-
-  tailwind-merge@3.7.3:
-    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
-
-  tailwind-variants@4.2.1:
-    resolution: {integrity: sha512-4U92TtVW/n4xrOdShUWTesdwCGZZjdjL8tuJRs0qGuVpRcgjMuYxv0o+MLhUQO9Tg+UR8PuhpAy9QNtkxUWf0g==}
-    engines: {node: '>=16.9.x', pnpm: '>=7.x'}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -2686,10 +2673,6 @@ snapshots:
       - '@typescript-eslint/types'
 
   tabbable@6.5.3: {}
-
-  tailwind-merge@3.7.3: {}
-
-  tailwind-variants@4.2.1: {}
 
   tailwindcss@4.3.5: {}
 

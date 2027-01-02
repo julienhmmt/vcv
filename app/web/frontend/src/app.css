@@ -113,6 +113,24 @@
 
 /* Extras layered over legacy vcv styles. */
 
+.vcv-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: var(--vcv-radius-md);
+  background: linear-gradient(
+    135deg,
+    var(--vcv-color-primary-fill),
+    var(--vcv-color-primary-fill-hover)
+  );
+  color: var(--vcv-color-on-accent);
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 10%),
+    0 4px 10px -6px rgb(16 24 40 / 30%);
+}
+
 .vcv-vault-status-pill {
   display: inline-flex;
   align-items: center;

@@ -18,7 +18,6 @@
   import HeaderSettings from '$lib/components/HeaderSettings.svelte'
   import ListInput from './ListInput.svelte'
   import VaultEditor from './VaultEditor.svelte'
-  import AdminDocsModal from './AdminDocsModal.svelte'
   import WebhookService from './WebhookService.svelte'
   import ToggleSwitch from './ToggleSwitch.svelte'
   import { getI18n } from '$lib/stores/i18n.svelte'
@@ -645,7 +644,11 @@
   </form>
 </div>
 
-<AdminDocsModal open={docsOpen} onOpenChange={(open) => (docsOpen = open)} />
+{#if docsOpen}
+  {#await import('./AdminDocsModal.svelte') then { default: AdminDocsModal }}
+    <AdminDocsModal open={docsOpen} onOpenChange={(open) => (docsOpen = open)} />
+  {/await}
+{/if}
 
 <style>
   .adm-layout {
