@@ -32,7 +32,9 @@
 </script>
 
 {#if booting}
-  <div class="adm-boot" aria-busy="true"></div>
+  <div class="adm-boot" aria-busy="true">
+    <span class="sr-only">{i18n.t('labelLoading', 'Loading…')}</span>
+  </div>
 {:else if !admin.authenticated}
   <AdminLogin loading={admin.loading} error={admin.error} onSubmit={handleLogin} />
 {:else if admin.settings}
