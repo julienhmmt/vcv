@@ -419,18 +419,26 @@ func TestInitWithOptions_EmptyLevelDefaultsToInfo(t *testing.T) {
 	}
 }
 
-func TestInitWithOptions_LogLevelEnvOverride(t *testing.T) {
+func TestInitWithOptions_LogLevelEnvFallback(t *testing.T) {
 	t.Setenv("LOG_LEVEL", "debug")
 	t.Setenv("LOG_OUTPUT", "stdout")
 	t.Setenv("LOG_FORMAT", "json")
 
-	logger.InitWithOptions(logger.Options{Level: "error"})
+	logger.InitWithOptions(logger.Options{})
 	var buf bytes.Buffer
 	logger.SetOutput(&buf)
 
 	logger.Get().Debug().Msg("debug via env")
 	if !strings.Contains(buf.String(), "debug via env") {
-		t.Errorf("expected LOG_LEVEL=debug to override Options.Level=error, got: %s", buf.String())
+		t.Errorf("expected LOG_LEVEL=debug fallback when Options.Level is empty, got: %s", buf.String())
+	}
+
+	buf.Reset()
+	logger.InitWithOptions(logger.Options{Level: "error"})
+	logger.SetOutput(&buf)
+	logger.Get().Debug().Msg("debug suppressed")
+	if strings.Contains(buf.String(), "debug suppressed") {
+		t.Errorf("expected explicit Options.Level=error to take precedence over LOG_LEVEL, got: %s", buf.String())
 	}
 }
 

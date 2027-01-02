@@ -79,9 +79,13 @@ func settingOrEnv(envKey, configured string) string {
 }
 
 // InitWithOptions initializes the logger from the application settings.
-// LOG_LEVEL, LOG_OUTPUT, LOG_FORMAT and LOG_FILE_PATH take precedence when set.
+// LOG_OUTPUT, LOG_FORMAT and LOG_FILE_PATH take precedence when set;
+// LOG_LEVEL is used as a fallback when options.Level is empty.
 func InitWithOptions(options Options) {
-	level := settingOrEnv("LOG_LEVEL", options.Level)
+	level := strings.TrimSpace(options.Level)
+	if level == "" {
+		level = strings.TrimSpace(os.Getenv("LOG_LEVEL"))
+	}
 	if level == "" {
 		level = "info"
 	}
