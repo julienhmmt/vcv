@@ -55,22 +55,6 @@ func incCounter3(m map[string]map[string]map[string]int, vaultID string, pki str
 	m[vaultID][pki][label]++
 }
 
-// unionKeys returns the sorted union of the key sets of the given maps.
-func unionKeys[V any](maps ...map[string]V) []string {
-	seen := make(map[string]struct{})
-	for _, m := range maps {
-		for key := range m {
-			seen[key] = struct{}{}
-		}
-	}
-	keys := make([]string, 0, len(seen))
-	for key := range seen {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	return keys
-}
-
 // expiryBucketLabel classifies days-until-expiry into an expiry bucket name.
 func expiryBucketLabel(daysRemaining int) string {
 	switch {

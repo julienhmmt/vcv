@@ -107,3 +107,26 @@ func TestEmitPinnedCertificateMetrics_SkipsZeroExpiry(t *testing.T) {
 
 	assert.Empty(t, pinnedMetricCertIDs(t, ch))
 }
+
+func TestEmitPinnedCertificateMetrics_NestedMountSlashWildcard(t *testing.T) {
+	collector := &certificateCollector{pinnedCertificates: []string{"vault-a|team/*:aa*"}}
+	ch := make(chan prometheus.Metric, 8)
+	certificates := []certs.Certificate{
+		{
+			ID:         "vault-a|team/sub/pki:aa:bb",
+			CommonName: "nested.example.com",
+			ExpiresAt:  time.Now().Add(30 * 24 * time.Hour),
+		},
+		{
+			ID:         "vault-a|other/pki:aa:bb",
+			CommonName: "other.example.com",
+			ExpiresAt:  time.Now().Add(30 * 24 * time.Hour),
+		},
+	}
+
+	collector.emitPinnedCertificateMetrics(ch, certificates, time.Now())
+
+	ids := pinnedMetricCertIDs(t, ch)
+	assert.Contains(t, ids, "vault-a|team/sub/pki:aa:bb")
+	assert.NotContains(t, ids, "vault-a|other/pki:aa:bb")
+}
