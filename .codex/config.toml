@@ -1,0 +1,18 @@
+[plugins]
+"documents@openai-primary-runtime".enabled = false
+"pdf@openai-primary-runtime".enabled = false
+"spreadsheets@openai-primary-runtime".enabled = false
+"presentations@openai-primary-runtime".enabled = false
+"template-creator@openai-primary-runtime".enabled = false
+"audiogen@openai-curated-remote".enabled = false
+"video-tool@openai-curated-remote".enabled = false
+"work-pets@openai-curated-remote".enabled = false
+"openai-templates@openai-curated-remote".enabled = false
+"pages@openai-curated-remote".enabled = false
+"sites@openai-curated-remote".enabled = false
+"cloud-environment@openai-curated-remote".enabled = false
+"visualize@openai-curated-remote".enabled = false
+
+# Project skills are referenced directly in AGENTS.md.
+[skills]
+include_instructions = false
