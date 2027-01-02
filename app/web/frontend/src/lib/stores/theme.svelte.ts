@@ -39,6 +39,10 @@ function applyToDocument(theme: Theme): void {
   if (typeof document === 'undefined') return
   document.documentElement.classList.toggle(DARK_CLASS, theme === 'dark')
   document.documentElement.setAttribute(THEME_ATTR, theme)
+  const color = theme === 'dark' ? '#0a0f1c' : '#f4f6f9'
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    meta.content = color
+  })
 }
 
 export function createThemeStore(): ThemeStore {

@@ -169,7 +169,7 @@ col.vcv-col-expiry {
 .vcv-vault-error-banner code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12.5px;
-  background: var(--muted);
+  background: var(--vcv-color-surface-muted);
   padding: 1px 5px;
   border-radius: 4px;
 }

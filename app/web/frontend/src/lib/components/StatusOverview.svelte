@@ -36,13 +36,15 @@
 <section class="vcv-overview" aria-label={regionLabel}>
   <!-- Proportion of the inventory per status; the chips below are the controls. -->
   <div class="vcv-posture" aria-hidden="true">
-    {#each ORDER as key (key)}
-      {#if share(key) > 0}
-        <span class="vcv-posture-seg vcv-stat-{key}" class:vcv-posture-dim={statusFilters.length > 0 && !statusFilters.includes(key)} style:flex-grow={counts[key]}></span>
-      {/if}
-    {:else}
+    {#if unavailable || total === 0}
       <span class="vcv-posture-seg vcv-posture-empty"></span>
-    {/each}
+    {:else}
+      {#each ORDER as key (key)}
+        {#if share(key) > 0}
+          <span class="vcv-posture-seg vcv-stat-{key}" class:vcv-posture-dim={statusFilters.length > 0 && !statusFilters.includes(key)} style:flex-grow={counts[key]}></span>
+        {/if}
+      {/each}
+    {/if}
   </div>
   <div class="vcv-overview-stats" role="group" aria-label={regionLabel}>
     {#each ORDER as key (key)}
