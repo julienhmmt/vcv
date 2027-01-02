@@ -275,6 +275,7 @@ func run(ctx context.Context) error {
 
 	// Initialize structured logger from config
 	logger.InitWithOptions(logger.Options{Level: cfg.LogLevel, Format: cfg.LogFormat, Output: cfg.LogOutput, FilePath: cfg.LogFilePath})
+	defer func() { _ = logger.Close() }()
 	log := logger.Get()
 
 	log.Info().
