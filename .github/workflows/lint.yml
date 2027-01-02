@@ -38,7 +38,7 @@ jobs:
         env:
           DEFAULT_BRANCH: main
           # Vendored third-party skill
-          FILTER_REGEX_EXCLUDE: .*/\.claude/skills/impeccable/.*
+          FILTER_REGEX_EXCLUDE: .*/\.(claude|agents)/skills/impeccable/.*
           # To report GitHub Actions status checks
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VALIDATE_ALL_CODEBASE: false
