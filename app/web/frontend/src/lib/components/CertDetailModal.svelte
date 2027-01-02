@@ -4,6 +4,7 @@
   import Copy from '@lucide/svelte/icons/copy'
   import Download from '@lucide/svelte/icons/download'
   import Link from '@lucide/svelte/icons/link'
+  import LoaderCircle from '@lucide/svelte/icons/loader-circle'
   import ShieldAlert from '@lucide/svelte/icons/shield-alert'
   import ShieldCheck from '@lucide/svelte/icons/shield-check'
   import ShieldX from '@lucide/svelte/icons/shield-x'
@@ -436,7 +437,11 @@
 
             <div class="vcv-cd-actions">
               <button type="button" class="vcv-button vcv-button-secondary" disabled={issuerLoading} onclick={showIssuer}>
-                <Landmark class="h-4 w-4" />
+                {#if issuerLoading}
+                  <LoaderCircle class="h-4 w-4 animate-spin" aria-hidden="true" />
+                {:else}
+                  <Landmark class="h-4 w-4" aria-hidden="true" />
+                {/if}
                 {i18n.t('buttonViewCA', 'View issuer CA')}
               </button>
               <button type="button" class="vcv-button vcv-button-secondary" onclick={copyLink}>
@@ -591,7 +596,11 @@
               <div class="vcv-cd-actions">
                 {#if currentIssuer.caType === 'intermediate'}
                   <button type="button" class="vcv-button vcv-button-secondary" disabled={issuerLoading} onclick={showIssuer}>
-                    <Landmark class="h-4 w-4" />
+                    {#if issuerLoading}
+                      <LoaderCircle class="h-4 w-4 animate-spin" aria-hidden="true" />
+                    {:else}
+                      <Landmark class="h-4 w-4" aria-hidden="true" />
+                    {/if}
                     {i18n.t('buttonViewCA', 'View issuer CA')}
                   </button>
                 {/if}

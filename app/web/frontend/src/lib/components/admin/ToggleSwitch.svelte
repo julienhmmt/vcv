@@ -62,7 +62,7 @@
     width: 1rem;
     height: 1rem;
     margin: 0.125rem;
-    background: #fff;
+    background: var(--vcv-color-on-accent);
     border-radius: 50%;
     box-shadow: var(--vcv-shadow-button);
     transition: transform 0.15s ease-out;

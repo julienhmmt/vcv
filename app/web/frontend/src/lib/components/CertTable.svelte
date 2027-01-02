@@ -1,5 +1,8 @@
 <script lang="ts">
   import { get } from 'svelte/store'
+  import ArrowDown from '@lucide/svelte/icons/arrow-down'
+  import ArrowUp from '@lucide/svelte/icons/arrow-up'
+  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down'
   import CopyAction from '$lib/components/CopyAction.svelte'
   import { createVirtualizer } from '@tanstack/svelte-virtual'
   import { Skeleton } from '$lib/components/ui/skeleton'
@@ -145,11 +148,6 @@
     return sortDir === 'asc' ? 'ascending' : 'descending'
   }
 
-  function sortIcon(key: SortKey): string {
-    if (sortKey !== key) return '↕'
-    return sortDir === 'asc' ? '↑' : '↓'
-  }
-
   function sortLabel(column: string): string {
     return i18n.t('sortByColumn', 'Sort by {column}', { column })
   }
@@ -263,7 +261,15 @@
               onclick={() => onSort('commonName')}
             >
               {i18n.t('columnCommonName', 'Common Name')}
-              <span class="vcv-th-sort-icon" aria-hidden="true">{sortIcon('commonName')}</span>
+              <span class="vcv-th-sort-icon" data-direction={sortKey === 'commonName' ? sortDir : 'none'} aria-hidden="true">
+                {#if sortKey !== 'commonName'}
+                  <ChevronsUpDown class="h-3.5 w-3.5" />
+                {:else if sortDir === 'asc'}
+                  <ArrowUp class="h-3.5 w-3.5" />
+                {:else}
+                  <ArrowDown class="h-3.5 w-3.5" />
+                {/if}
+              </span>
             </button>
           </th>
           <th scope="col" class="vcv-col-expiry-head" aria-sort={ariaSort('expiresAt')}>
@@ -275,7 +281,15 @@
               onclick={() => onSort('expiresAt')}
             >
               {i18n.t('columnExpiresAt', 'Expires')}
-              <span class="vcv-th-sort-icon" aria-hidden="true">{sortIcon('expiresAt')}</span>
+              <span class="vcv-th-sort-icon" data-direction={sortKey === 'expiresAt' ? sortDir : 'none'} aria-hidden="true">
+                {#if sortKey !== 'expiresAt'}
+                  <ChevronsUpDown class="h-3.5 w-3.5" />
+                {:else if sortDir === 'asc'}
+                  <ArrowUp class="h-3.5 w-3.5" />
+                {:else}
+                  <ArrowDown class="h-3.5 w-3.5" />
+                {/if}
+              </span>
             </button>
           </th>
         </tr>

@@ -83,48 +83,48 @@
 {#if hasAny}
   <div class="vcv-active-filters" aria-live="polite">
     {#if search}
-      <button type="button" class="vcv-filter-tag" onclick={onClearSearch}>
+      <button type="button" class="vcv-filter-tag" aria-label="{i18n.t('buttonClear', 'Clear')} {i18n.t('filterChipSearch', 'Search')}: {search}" onclick={onClearSearch}>
         {i18n.t('filterChipSearch', 'Search')}: <strong>{search}</strong>
-        <X class="h-2.5 w-2.5" />
+        <X class="h-2.5 w-2.5" aria-hidden="true" />
       </button>
     {/if}
     {#if issuer}
-      <button type="button" class="vcv-filter-tag" onclick={onClearIssuer}>
-        {i18n.t('filterIssuer', 'Issuer')}: <strong class="max-w-[min(28ch,42vw)] truncate" title={issuer}>{issuer}</strong><X class="h-2.5 w-2.5" />
+      <button type="button" class="vcv-filter-tag" aria-label="{i18n.t('buttonClear', 'Clear')} {i18n.t('filterIssuer', 'Issuer')}: {issuer}" onclick={onClearIssuer}>
+        {i18n.t('filterIssuer', 'Issuer')}: <strong class="max-w-[min(28ch,42vw)] truncate" title={issuer}>{issuer}</strong><X class="h-2.5 w-2.5" aria-hidden="true" />
       </button>
     {/if}
     {#if keyAlgorithm}
-      <button type="button" class="vcv-filter-tag" onclick={onClearKeyAlgorithm}>
-        {i18n.t('filterKeyAlgorithm', 'Key algorithm')}: <strong class="max-w-[min(28ch,42vw)] truncate" title={keyAlgorithm}>{keyAlgorithm}</strong><X class="h-2.5 w-2.5" />
+      <button type="button" class="vcv-filter-tag" aria-label="{i18n.t('buttonClear', 'Clear')} {i18n.t('filterKeyAlgorithm', 'Key algorithm')}: {keyAlgorithm}" onclick={onClearKeyAlgorithm}>
+        {i18n.t('filterKeyAlgorithm', 'Key algorithm')}: <strong class="max-w-[min(28ch,42vw)] truncate" title={keyAlgorithm}>{keyAlgorithm}</strong><X class="h-2.5 w-2.5" aria-hidden="true" />
       </button>
     {/if}
     {#if keySize !== null}
-      <button type="button" class="vcv-filter-tag" onclick={onClearKeySize}>
-        {i18n.t('filterKeySize', 'Key size')}: <strong>{i18n.t('filterKeySizeBits', '{size} bits', { size: keySize })}</strong><X class="h-2.5 w-2.5" />
+      <button type="button" class="vcv-filter-tag" aria-label="{i18n.t('buttonClear', 'Clear')} {i18n.t('filterKeySize', 'Key size')}: {keySize}" onclick={onClearKeySize}>
+        {i18n.t('filterKeySize', 'Key size')}: <strong>{i18n.t('filterKeySizeBits', '{size} bits', { size: keySize })}</strong><X class="h-2.5 w-2.5" aria-hidden="true" />
       </button>
     {/if}
     {#each statusFilters as status (status)}
-      <button type="button" class="vcv-filter-tag vcv-filter-tag-{status}" onclick={() => onRemoveStatus(status)}>
+      <button type="button" class="vcv-filter-tag vcv-filter-tag-{status}" aria-label="{i18n.t('buttonClear', 'Clear')} {statusLabels[status] ?? status}" onclick={() => onRemoveStatus(status)}>
         {statusLabels[status] ?? status}
-        <X class="h-2.5 w-2.5" />
+        <X class="h-2.5 w-2.5" aria-hidden="true" />
       </button>
     {/each}
     {#if certTypeFilter !== 'all'}
-      <button type="button" class="vcv-filter-tag" onclick={onClearCertType}>
+      <button type="button" class="vcv-filter-tag" aria-label="{i18n.t('buttonClear', 'Clear')} {i18n.t('filterChipCertType', 'Type')}: {certTypeLabels[certTypeFilter] ?? certTypeFilter}" onclick={onClearCertType}>
         {i18n.t('filterChipCertType', 'Type')}: <strong>{certTypeLabels[certTypeFilter] ?? certTypeFilter}</strong>
-        <X class="h-2.5 w-2.5" />
+        <X class="h-2.5 w-2.5" aria-hidden="true" />
       </button>
     {/if}
     {#if hasExpiryRange}
-      <button type="button" class="vcv-filter-tag" onclick={onClearExpiry}>
+      <button type="button" class="vcv-filter-tag" aria-label="{i18n.t('buttonClear', 'Clear')} {i18n.t('filterChipExpiry', 'Expiry')}: {expiryLabel}" onclick={onClearExpiry}>
         {i18n.t('filterChipExpiry', 'Expiry')}: <strong>{expiryLabel}</strong>
-        <X class="h-2.5 w-2.5" />
+        <X class="h-2.5 w-2.5" aria-hidden="true" />
       </button>
     {/if}
     {#if hasMountFilter}
-      <button type="button" class="vcv-filter-tag" onclick={onClearMounts}>
+      <button type="button" class="vcv-filter-tag" aria-label="{i18n.t('buttonClear', 'Clear')} {i18n.t('filterChipSources', 'Sources')}" onclick={onClearMounts}>
         {i18n.t('filterChipSources', 'Sources')}: <strong>{mountFilter?.length ?? 0} / {allMountsCount}</strong>
-        <X class="h-2.5 w-2.5" />
+        <X class="h-2.5 w-2.5" aria-hidden="true" />
       </button>
     {/if}
     <button type="button" class="vcv-filter-tag-clear" onclick={onClearAll}>

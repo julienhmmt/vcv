@@ -18,10 +18,6 @@
   }
 }
 
-[data-theme="dark"] .vcv-cd-date-stack div {
-  background: rgb(255 255 255 / 5%);
-}
-
 .vcv-vault-error-banner {
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
@@ -100,15 +96,6 @@
 }
 
 /* MountSelectorDialog styles moved to MountSelectorDialog.svelte */
-
-[data-theme="dark"] .vcv-ca-type-label {
-  color: #818cf8;
-}
-
-[data-theme="dark"] .vcv-ca-type-badge {
-  background: rgb(129 140 248 / 12%);
-  border-color: rgb(129 140 248 / 22%);
-}
 
 /* Certificate detail as a full-screen sheet on phones */
 @media (768px >= width) {

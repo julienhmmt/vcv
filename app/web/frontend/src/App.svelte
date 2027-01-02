@@ -212,9 +212,8 @@
     urlHydrated = true
 
     void (async () => {
-      await i18n.ready
       try {
-        await load('initial')
+        await Promise.all([i18n.ready, load('initial')])
       } catch {
         // Hard cert failure: ErrorBanner shows certs.error; avoid unhandled rejection.
       }

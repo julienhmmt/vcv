@@ -14,13 +14,13 @@
 }
 
 [data-theme="dark"] .vcv-filter-bar {
-  background: var(--vcv-color-bg);
+  background: var(--vcv-color-surface-muted);
   border-top-color: var(--vcv-color-border);
 }
 
 [data-theme="dark"] .vcv-input,
 [data-theme="dark"] .vcv-select {
-  background: var(--vcv-color-bg);
+  background: var(--vcv-color-surface);
   border-color: var(--vcv-color-border);
   color: var(--vcv-color-text);
 }
@@ -34,13 +34,13 @@
 }
 
 [data-theme="dark"] .vcv-table-wrapper {
-  background: var(--vcv-color-bg);
+  background: var(--vcv-color-surface);
   border-color: var(--vcv-color-border);
 }
 
 [data-theme="dark"] .vcv-cert-card,
 [data-theme="dark"] .vcv-certs-mobile-empty {
-  background: var(--vcv-color-bg);
+  background: var(--vcv-color-surface);
   border-color: var(--vcv-color-border);
 }
 
@@ -49,7 +49,7 @@
 }
 
 [data-theme="dark"] .vcv-table th {
-  background: var(--vcv-color-bg);
+  background: var(--vcv-color-surface-muted);
   color: var(--vcv-color-text-subtle);
   border-bottom-color: var(--vcv-color-border);
 }

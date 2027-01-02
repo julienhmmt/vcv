@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ChevronsLeft from '@lucide/svelte/icons/chevrons-left'
+  import ChevronsRight from '@lucide/svelte/icons/chevrons-right'
   import * as Select from '$lib/components/ui/select'
   import { getI18n } from '$lib/stores/i18n.svelte'
 
@@ -53,7 +55,7 @@
       disabled={safePage === 0}
       onclick={onFirst}
     >
-      «
+      <ChevronsLeft class="h-4 w-4" aria-hidden="true" />
     </button>
     <button
       type="button"
@@ -95,7 +97,7 @@
       disabled={safePage >= totalPages - 1}
       onclick={onLast}
     >
-      »
+      <ChevronsRight class="h-4 w-4" aria-hidden="true" />
     </button>
   </div>
 </div>

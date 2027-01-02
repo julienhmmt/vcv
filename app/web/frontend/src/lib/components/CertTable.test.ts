@@ -76,7 +76,8 @@ describe('CertTable', () => {
     const expiresHead = screen.getByRole('columnheader', { name: /expires/i })
     expect(commonNameHead).toHaveAttribute('aria-sort', 'none')
     expect(expiresHead).toHaveAttribute('aria-sort', 'ascending')
-    expect(expiresHead.querySelector('.vcv-th-sort-icon')?.textContent).toBe('↑')
+    expect(expiresHead.querySelector('.vcv-th-sort-icon')).toHaveAttribute('data-direction', 'asc')
+    expect(expiresHead.querySelector('.vcv-th-sort-icon svg')).not.toBeNull()
   })
 
   it('reports the sort key when a column header is clicked', async () => {
@@ -95,7 +96,8 @@ describe('CertTable', () => {
 
     const commonNameHead = screen.getByRole('columnheader', { name: /common name/i })
     expect(commonNameHead).toHaveAttribute('aria-sort', 'descending')
-    expect(commonNameHead.querySelector('.vcv-th-sort-icon')?.textContent).toBe('↓')
+    expect(commonNameHead.querySelector('.vcv-th-sort-icon')).toHaveAttribute('data-direction', 'desc')
+    expect(commonNameHead.querySelector('.vcv-th-sort-icon svg')).not.toBeNull()
   })
 
   it('virtualizes large lists: renders a window, not every row', () => {
