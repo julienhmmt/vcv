@@ -161,8 +161,8 @@
 }
 
 .vcv-stat:focus-visible {
-  outline: 2px solid var(--stat-color);
-  outline-offset: 1px;
+  outline: 2px solid var(--vcv-color-focus-outline);
+  outline-offset: 2px;
 }
 
 /* Expiry timeline: upcoming expirations bucketed by time-to-expiry */
@@ -215,7 +215,7 @@
 }
 
 .vcv-expiry-bucket:focus-visible {
-  outline: 2px solid var(--vcv-color-primary);
+  outline: 2px solid var(--vcv-color-focus-outline);
   outline-offset: 2px;
 }
 

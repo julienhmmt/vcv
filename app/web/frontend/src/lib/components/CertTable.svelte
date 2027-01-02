@@ -77,6 +77,7 @@
   const VIRTUALIZE_AFTER = 100
   /** Initial per-row height guess until rows are measured. */
   const ESTIMATED_ROW_PX = 84
+  const ESTIMATED_COMPACT_ROW_PX = 56
 
   const virtualized = $derived(certs.length > VIRTUALIZE_AFTER)
 
@@ -90,10 +91,11 @@
   })
 
   $effect(() => {
-    // Track list, scroll host, and order inputs; read the store one-shot via
+    // Track list, scroll host, density, and order inputs; read the store one-shot via
     // get() so setOptions cannot re-trigger this effect.
     const count = virtualized ? certs.length : 0
     const host = scrollEl
+    const isCompact = compact
     void sortKey
     void sortDir
     const firstKey = certs[0]?.id
@@ -101,16 +103,22 @@
     instance.setOptions({
       count,
       getScrollElement: () => host ?? null,
-      estimateSize: () => ESTIMATED_ROW_PX,
+      estimateSize: () => (isCompact ? ESTIMATED_COMPACT_ROW_PX : ESTIMATED_ROW_PX),
       overscan: 8,
       getItemKey: (index) => certs[index]?.id ?? index,
     })
+    if (virtualized && prevCompact !== undefined && prevCompact !== isCompact) {
+      // Row padding and SAN visibility changed: clear cached row measurements.
+      instance.measure()
+    }
     if (virtualized && host && firstKey !== prevFirstKey) {
       // New result set (sort/filter/page turn): restart at the top.
       host.scrollTop = 0
     }
+    prevCompact = isCompact
     prevFirstKey = firstKey
   })
+  let prevCompact = $state<boolean | undefined>(undefined)
   let prevFirstKey = $state<string | undefined>(undefined)
 
   const virtualItems = $derived($virtualizer.getVirtualItems())

@@ -118,6 +118,7 @@
     max-width: 100%;
     height: 100dvh;
     transform: none;
+    translate: none;
     border-radius: 0;
     padding: 0;
     gap: 0;
@@ -195,26 +196,71 @@
 
 /* Touch targets: 44px on coarse pointers (WCAG 2.5.8 / platform guidance). */
 @media (pointer: coarse) {
-  .vcv-button {
+  .vcv-button,
+  .vcv-mount-filter,
+  .vcv-input,
+  .vcv-select,
+  .vcv-filter-tag,
+  .vcv-filter-tag-clear,
+  .vcv-cd-chain-step,
+  .vcv-stat,
+  .vcv-expiry-bucket,
+  .vcv-th-sort,
+  .adm-check,
+  .adm-undo,
+  .ws-select,
+  .ve-tls-summary,
+  [data-slot="button"],
+  [data-slot="select-trigger"],
+  [data-slot="input"] {
     min-height: 2.75rem;
   }
 
   .vcv-button-icon,
-  .vcv-select-compact {
+  .vcv-select-compact,
+  .vcv-icon-action,
+  .vcv-cd-copy-btn,
+  .vcv-msd-close,
+  .vcv-msd-search-clear,
+  .vcv-error-banner-close {
     min-height: 2.75rem;
     min-width: 2.75rem;
   }
+
+  .vcv-cert-card .vcv-row-quick-actions {
+    gap: 0.375rem;
+  }
 }
 
-/* Respect users who prefer reduced motion: neutralize non-essential
-   animation/transition while keeping layout and visibility intact. */
+/* Respect users who prefer reduced motion without killing loading indicators. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
     scroll-behavior: auto !important;
+  }
+
+  .vcv-days-critical::before {
+    animation: none !important;
+  }
+
+  [data-slot="dialog-content"],
+  [data-slot="dialog-overlay"],
+  [data-slot="select-content"],
+  [data-slot="hover-card-content"] {
+    animation-duration: 0.01ms !important;
+  }
+
+  .vcv-button,
+  .vcv-button-icon,
+  .vcv-stat,
+  .vcv-row-clickable,
+  .vcv-msd-check,
+  .tgl-track,
+  .tgl-thumb,
+  .ve-chevron {
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate-spin {
+    animation-duration: 2.4s !important;
   }
 }

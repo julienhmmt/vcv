@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as HoverCard from '$lib/components/ui/hover-card'
+  import { Popover } from 'bits-ui'
   import Activity from '@lucide/svelte/icons/activity'
   import CircleAlert from '@lucide/svelte/icons/circle-alert'
   import CircleCheck from '@lucide/svelte/icons/circle-check'
@@ -34,43 +34,48 @@
   })
 </script>
 
-<HoverCard.Root openDelay={150}>
-  <HoverCard.Trigger
+<Popover.Root>
+  <Popover.Trigger
     class="vcv-vault-status-pill {summary.cls}"
-    onclick={onRefresh}
-    aria-label={i18n.t('modalVaultStatusTitle', 'Vault status')}
+    aria-label="{i18n.t('modalVaultStatusTitle', 'Vault status')}: {summary.text}"
   >
-    <Activity class="h-3.5 w-3.5" />
+    <Activity class="h-3.5 w-3.5" aria-hidden="true" />
     <span>{summary.text}</span>
     {#if loading}<span class="vcv-pulse" aria-hidden="true">·</span>{/if}
-  </HoverCard.Trigger>
-  <HoverCard.Content class="w-72 vcv-hover-card">
-    <div class="vcv-hover-card-head">
-      <span class="vcv-hover-card-title">{i18n.t('mountStatsVaults', 'Vaults')}</span>
-      <button type="button" class="vcv-button vcv-button-small vcv-button-ghost" onclick={onRefresh}>
-        {i18n.t('buttonRefresh', 'Refresh')}
-      </button>
-    </div>
-    {#if status?.vaults?.length}
-      <ul class="vcv-hover-card-list">
-        {#each status.vaults as vault (vault.id)}
-          <li class="vcv-hover-card-row">
-            {#if vault.connected}
-              <CircleCheck class="h-4 w-4 text-emerald-500" />
-            {:else}
-              <CircleAlert class="h-4 w-4 text-red-500" />
-            {/if}
-            <div class="vcv-hover-card-info">
-              <span class="vcv-hover-card-name">{vault.display_name || vault.id}</span>
-              {#if !vault.connected && vault.error}
-                <span class="vcv-hover-card-error">{vault.error}</span>
+  </Popover.Trigger>
+  <Popover.Portal>
+    <Popover.Content
+      class="bg-popover text-popover-foreground ring-foreground/10 w-72 rounded-lg shadow-md ring-1 z-50 outline-hidden vcv-hover-card"
+      sideOffset={8}
+      align="end"
+    >
+      <div class="vcv-hover-card-head">
+        <span class="vcv-hover-card-title">{i18n.t('mountStatsVaults', 'Vaults')}</span>
+        <button type="button" class="vcv-button vcv-button-small vcv-button-ghost" onclick={onRefresh}>
+          {i18n.t('buttonRefresh', 'Refresh')}
+        </button>
+      </div>
+      {#if status?.vaults?.length}
+        <ul class="vcv-hover-card-list">
+          {#each status.vaults as vault (vault.id)}
+            <li class="vcv-hover-card-row">
+              {#if vault.connected}
+                <CircleCheck class="h-4 w-4 text-emerald-500" aria-hidden="true" />
+              {:else}
+                <CircleAlert class="h-4 w-4 text-red-500" aria-hidden="true" />
               {/if}
-            </div>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="vcv-hover-card-empty">{i18n.t('statusNoVaultsConfigured', 'No vaults configured.')}</p>
-    {/if}
-  </HoverCard.Content>
-</HoverCard.Root>
+              <div class="vcv-hover-card-info">
+                <span class="vcv-hover-card-name">{vault.display_name || vault.id}</span>
+                {#if !vault.connected && vault.error}
+                  <span class="vcv-hover-card-error">{vault.error}</span>
+                {/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="vcv-hover-card-empty">{i18n.t('statusNoVaultsConfigured', 'No vaults configured.')}</p>
+      {/if}
+    </Popover.Content>
+  </Popover.Portal>
+</Popover.Root>
