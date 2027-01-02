@@ -38,8 +38,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@lucide/svelte": "1.96.0",
-    "@tanstack/svelte-virtual": "3.14.4",
+    "@lucide/svelte": "1.98.0",
+    "@tanstack/svelte-virtual": "3.14.7",
     "bits-ui": "^2.24.5",
     "clsx": "^2.1.1",
     "svelte-sonner": "^1.2.3",

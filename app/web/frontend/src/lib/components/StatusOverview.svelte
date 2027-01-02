@@ -41,18 +41,17 @@
     {:else}
       {#each ORDER as key (key)}
         {#if share(key) > 0}
-          <span class="vcv-posture-seg vcv-stat-{key}" class:vcv-posture-dim={statusFilters.length > 0 && !statusFilters.includes(key)} style:flex-grow={counts[key]}></span>
+          <span class={['vcv-posture-seg', `vcv-stat-${key}`, statusFilters.length > 0 && !statusFilters.includes(key) && 'vcv-posture-dim']} style:flex-grow={counts[key]}></span>
         {/if}
       {/each}
     {/if}
   </div>
   <div class="vcv-overview-stats" role="group" aria-label={regionLabel}>
     {#each ORDER as key (key)}
-      {@const Icon = statusIcon(key as CertStatus)}
+      {const Icon = $derived(statusIcon(key as CertStatus))}
       <button
         type="button"
-        class="vcv-stat vcv-stat-{key}"
-        class:vcv-stat-active={statusFilters.includes(key)}
+        class={['vcv-stat', `vcv-stat-${key}`, statusFilters.includes(key) && 'vcv-stat-active']}
         aria-pressed={statusFilters.includes(key)}
         onclick={() => onSelect(key)}
       >

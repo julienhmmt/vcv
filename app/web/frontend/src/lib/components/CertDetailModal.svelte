@@ -373,8 +373,7 @@
                       <strong title={details.subject}>{details.subject}</strong>
                       <button
                         type="button"
-                        class="vcv-cd-copy-btn"
-                        class:vcv-cd-copy-done={copiedField === 'subject'}
+                        class={['vcv-cd-copy-btn', copiedField === 'subject' && 'vcv-cd-copy-done']}
                         onclick={() => copy('subject', details!.subject)}
                         aria-label={i18n.t('labelCopy', 'Copy')}
                       >
@@ -393,8 +392,7 @@
                     <code class="vcv-cd-serial">{details.serialNumber}</code>
                     <button
                       type="button"
-                      class="vcv-cd-copy-btn"
-                      class:vcv-cd-copy-done={copiedField === 'serial'}
+                      class={['vcv-cd-copy-btn', copiedField === 'serial' && 'vcv-cd-copy-done']}
                       onclick={() => copy('serial', details!.serialNumber)}
                       aria-label={i18n.t('labelCopy', 'Copy')}
                     >
@@ -408,8 +406,7 @@
                     <code class="vcv-cd-fingerprint">{details.fingerprintSHA256}</code>
                     <button
                       type="button"
-                      class="vcv-cd-copy-btn"
-                      class:vcv-cd-copy-done={copiedField === 'sha256'}
+                      class={['vcv-cd-copy-btn', copiedField === 'sha256' && 'vcv-cd-copy-done']}
                       onclick={() => copy('sha256', details!.fingerprintSHA256)}
                       aria-label={i18n.t('labelCopy', 'Copy')}
                     >
@@ -423,8 +420,7 @@
                     <code class="vcv-cd-fingerprint">{details.fingerprintSHA1}</code>
                     <button
                       type="button"
-                      class="vcv-cd-copy-btn"
-                      class:vcv-cd-copy-done={copiedField === 'sha1'}
+                      class={['vcv-cd-copy-btn', copiedField === 'sha1' && 'vcv-cd-copy-done']}
                       onclick={() => copy('sha1', details!.fingerprintSHA1)}
                       aria-label={i18n.t('labelCopy', 'Copy')}
                     >
@@ -459,8 +455,7 @@
                 </button>
                 <button
                   type="button"
-                  class="vcv-button vcv-button-primary"
-                  class:vcv-cd-copy-pem-done={copiedField === 'pem'}
+                  class={['vcv-button vcv-button-primary', copiedField === 'pem' && 'vcv-cd-copy-pem-done']}
                   onclick={() => copy('pem', details!.pem)}
                 >
                   {#if copiedField === 'pem'}
@@ -504,8 +499,7 @@
             <nav class="vcv-cd-chain" aria-label={i18n.t('caChainLabel', 'Certificate chain')}>
               <button
                 type="button"
-                class="vcv-cd-chain-step"
-                class:vcv-cd-chain-step-active={issuerIndex === null}
+                class={['vcv-cd-chain-step', issuerIndex === null && 'vcv-cd-chain-step-active']}
                 onclick={() => goToLevel(null)}
               >
                 {i18n.t('labelCertificate', 'Certificate')}
@@ -514,8 +508,7 @@
                 <span class="vcv-cd-chain-sep" aria-hidden="true">/</span>
                 <button
                   type="button"
-                  class="vcv-cd-chain-step"
-                  class:vcv-cd-chain-step-active={issuerIndex === index}
+                  class={['vcv-cd-chain-step', issuerIndex === index && 'vcv-cd-chain-step-active']}
                   onclick={() => goToLevel(index)}
                 >
                   {entry.commonName || entry.subject || '—'}
@@ -566,8 +559,7 @@
                       <code class="vcv-cd-serial">{currentIssuer.serialNumber}</code>
                       <button
                         type="button"
-                        class="vcv-cd-copy-btn"
-                        class:vcv-cd-copy-done={copiedField === 'ca-serial'}
+                        class={['vcv-cd-copy-btn', copiedField === 'ca-serial' && 'vcv-cd-copy-done']}
                         onclick={() => copy('ca-serial', currentIssuer!.serialNumber)}
                         aria-label={i18n.t('labelCopy', 'Copy')}
                       >
@@ -581,8 +573,7 @@
                       <code class="vcv-cd-fingerprint">{currentIssuer.fingerprintSHA256}</code>
                       <button
                         type="button"
-                        class="vcv-cd-copy-btn"
-                        class:vcv-cd-copy-done={copiedField === 'ca-sha256'}
+                        class={['vcv-cd-copy-btn', copiedField === 'ca-sha256' && 'vcv-cd-copy-done']}
                         onclick={() => copy('ca-sha256', currentIssuer!.fingerprintSHA256)}
                         aria-label={i18n.t('labelCopy', 'Copy')}
                       >
@@ -615,8 +606,7 @@
                   </button>
                   <button
                     type="button"
-                    class="vcv-button vcv-button-primary"
-                    class:vcv-cd-copy-pem-done={copiedField === 'ca-pem'}
+                    class={['vcv-button vcv-button-primary', copiedField === 'ca-pem' && 'vcv-cd-copy-pem-done']}
                     onclick={() => copy('ca-pem', currentIssuer!.pem)}
                   >
                     {#if copiedField === 'ca-pem'}

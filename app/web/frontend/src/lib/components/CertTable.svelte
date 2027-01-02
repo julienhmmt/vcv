@@ -166,14 +166,14 @@
 </script>
 
 {#snippet certRow(cert: Certificate, dataIndex: number | undefined)}
-  {@const s = certStatus(cert, thresholds)}
-  {@const parts = parseCertID(cert.id)}
+  {const s = $derived(certStatus(cert, thresholds))}
+  {const parts = $derived(parseCertID(cert.id))}
   <!-- The name is the real focusable control; the row keeps a mouse-only
        click handler so the whole line stays a large hit target. -->
   <tr
     class="{rowClassForStatus(s)} vcv-row-clickable"
     data-index={dataIndex}
-    use:measureRow
+    {@attach measureRow}
     onclick={() => onSelect(cert)}
   >
     <td class="vcv-col-cert">
@@ -227,9 +227,7 @@
 {/snippet}
 
 <div
-  class="vcv-table-wrapper"
-  class:vcv-table-scroll={virtualized}
-  class:vcv-table-stale={refreshing}
+  class={['vcv-table-wrapper', virtualized && 'vcv-table-scroll', refreshing && 'vcv-table-stale']}
   aria-busy={refreshing}
   bind:this={scrollEl}
 >
@@ -244,7 +242,7 @@
       {/each}
     </div>
   {:else}
-    <table class="vcv-table" class:vcv-table-compact={compact} aria-rowcount={virtualized ? certs.length + 1 : undefined}>
+    <table class={['vcv-table', compact && 'vcv-table-compact']} aria-rowcount={virtualized ? certs.length + 1 : undefined}>
       <caption class="sr-only">{i18n.t('tableCaption', 'Certificates')}</caption>
       <colgroup>
         <col class="vcv-col-cert" />
@@ -255,8 +253,7 @@
           <th scope="col" aria-sort={ariaSort('commonName')}>
             <button
               type="button"
-              class="vcv-th-sort"
-              class:vcv-th-sort-active={sortKey === 'commonName'}
+              class={['vcv-th-sort', sortKey === 'commonName' && 'vcv-th-sort-active']}
               title={sortLabel(i18n.t('columnCommonName', 'Common Name'))}
               onclick={() => onSort('commonName')}
             >
@@ -275,8 +272,7 @@
           <th scope="col" class="vcv-col-expiry-head" aria-sort={ariaSort('expiresAt')}>
             <button
               type="button"
-              class="vcv-th-sort"
-              class:vcv-th-sort-active={sortKey === 'expiresAt'}
+              class={['vcv-th-sort', sortKey === 'expiresAt' && 'vcv-th-sort-active']}
               title={sortLabel(i18n.t('columnExpiresAt', 'Expires'))}
               onclick={() => onSort('expiresAt')}
             >

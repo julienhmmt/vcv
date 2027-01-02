@@ -157,13 +157,12 @@
         </div>
       {:else}
         {#each filteredGroups as group (group.vault)}
-          {@const state = vaultState(group)}
-          {@const sel = group.mounts.filter((m) => selectedSet.has(m.key)).length}
+          {const state = $derived(vaultState(group))}
+          {const sel = $derived(group.mounts.filter((m) => selectedSet.has(m.key)).length)}
           <section class="vcv-msd-group">
             <button
               type="button"
-              class="vcv-msd-vault"
-              class:is-active={state !== 'none'}
+              class={['vcv-msd-vault', state !== 'none' && 'is-active']}
               onclick={() => toggleVault(group)}
             >
               <span class="vcv-msd-check" data-state={state}>
@@ -180,11 +179,10 @@
 
             <div class="vcv-msd-mounts">
               {#each group.mounts as m (m.key)}
-                {@const isSelected = selectedSet.has(m.key)}
+                {const isSelected = $derived(selectedSet.has(m.key))}
                 <button
                   type="button"
-                  class="vcv-msd-mount"
-                  class:is-selected={isSelected}
+                  class={['vcv-msd-mount', isSelected && 'is-selected']}
                   onclick={() => toggle(m.key)}
                 >
                   <span class="vcv-msd-check" data-state={isSelected ? 'all' : 'none'}>

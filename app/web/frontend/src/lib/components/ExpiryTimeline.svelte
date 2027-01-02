@@ -33,7 +33,7 @@
     <span class="vcv-expiry-timeline-title">{i18n.t('expiryTimelineLabel', 'Upcoming expirations')}</span>
     <div class="vcv-expiry-timeline-buckets">
       {#each buckets as bucket (bucket.key)}
-        {@const active = minDays === bucket.from && maxDays === bucket.to}
+        {const active = $derived(minDays === bucket.from && maxDays === bucket.to)}
         <button
           type="button"
           class="vcv-expiry-bucket vcv-expiry-bucket-{bucket.tone}"
