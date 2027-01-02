@@ -10,19 +10,15 @@
   import ArrowDown from '@lucide/svelte/icons/arrow-down'
   import { Toaster } from '$lib/components/ui/sonner'
   import * as Select from '$lib/components/ui/select'
-  import CertDetailModal from '$lib/components/CertDetailModal.svelte'
   import VaultStatusPill from '$lib/components/VaultStatusPill.svelte'
   import ActiveFilters from '$lib/components/ActiveFilters.svelte'
   import ErrorBanner from '$lib/components/ErrorBanner.svelte'
   import FilterBar from '$lib/components/FilterBar.svelte'
-  import MountSelectorDialog from '$lib/components/MountSelectorDialog.svelte'
   import StatusOverview from '$lib/components/StatusOverview.svelte'
   import ExpiryTimeline from '$lib/components/ExpiryTimeline.svelte'
   import CertTable from '$lib/components/CertTable.svelte'
   import CertMobileList from '$lib/components/CertMobileList.svelte'
   import PaginationBar from '$lib/components/PaginationBar.svelte'
-  import CommandPalette from '$lib/components/CommandPalette.svelte'
-  import SavedViewsDialog from '$lib/components/SavedViewsDialog.svelte'
   import { createCertsStore } from '$lib/stores/certs.svelte'
   import { createConfigStore } from '$lib/stores/config.svelte'
   import { createStatusStore } from '$lib/stores/status.svelte'
@@ -879,51 +875,67 @@
   </footer>
 </div>
 
-<CertDetailModal
-  cert={selected}
-  open={certModalOpen}
-  onOpenChange={(value) => {
-    certModalOpen = value
-    if (!value) selected = null
-  }}
-  {thresholds}
-/>
+{#if certModalOpen}
+  {#await import('$lib/components/CertDetailModal.svelte') then { default: CertDetailModal }}
+    <CertDetailModal
+      cert={selected}
+      open={certModalOpen}
+      onOpenChange={(value) => {
+        certModalOpen = value
+        if (!value) selected = null
+      }}
+      {thresholds}
+    />
+  {/await}
+{/if}
 
-<CommandPalette
-  open={commandOpen}
-  onOpenChange={(value) => (commandOpen = value)}
-  certs={certs.inventory}
-  theme={theme.theme}
-  onSelectCert={selectCert}
-  onToggleStatus={toggleStatus}
-  onToggleTheme={theme.toggle}
-  onSetLang={(code) => void i18n.setLang(code)}
-  onRefresh={() => void manualRefresh()}
-  onExport={(format) => exportCerts(format)}
-  onOpenSources={() => (mountModalOpen = true)}
-/>
+{#if commandOpen}
+  {#await import('$lib/components/CommandPalette.svelte') then { default: CommandPalette }}
+    <CommandPalette
+      open={commandOpen}
+      onOpenChange={(value) => (commandOpen = value)}
+      certs={certs.inventory}
+      theme={theme.theme}
+      onSelectCert={selectCert}
+      onToggleStatus={toggleStatus}
+      onToggleTheme={theme.toggle}
+      onSetLang={(code) => void i18n.setLang(code)}
+      onRefresh={() => void manualRefresh()}
+      onExport={(format) => exportCerts(format)}
+      onOpenSources={() => (mountModalOpen = true)}
+    />
+  {/await}
+{/if}
 
-<SavedViewsDialog
-  open={viewsOpen}
-  onOpenChange={(value) => (viewsOpen = value)}
-  views={savedViews.views}
-  current={currentSnapshot()}
-  onSave={(name, snapshot) => {
-    if (savedViews.save(name, snapshot)) {
-      toast.warning(i18n.t('savedViewsEvicted', 'Saved view limit reached: the oldest view was removed.'))
-    }
-  }}
-  onRemove={(id) => savedViews.remove(id)}
-  onApply={applyView}
-/>
+{#if viewsOpen}
+  {#await import('$lib/components/SavedViewsDialog.svelte') then { default: SavedViewsDialog }}
+    <SavedViewsDialog
+      open={viewsOpen}
+      onOpenChange={(value) => (viewsOpen = value)}
+      views={savedViews.views}
+      current={currentSnapshot()}
+      onSave={(name, snapshot) => {
+        if (savedViews.save(name, snapshot)) {
+          toast.warning(i18n.t('savedViewsEvicted', 'Saved view limit reached: the oldest view was removed.'))
+        }
+      }}
+      onRemove={(id) => savedViews.remove(id)}
+      onApply={applyView}
+    />
+  {/await}
+{/if}
 
-<MountSelectorDialog
-  open={mountModalOpen}
-  onOpenChange={(value) => (mountModalOpen = value)}
-  {allMounts}
-  selected={mountFilter}
-  onChange={(next) => {
-    mountFilter = next
-    pageIndex = 0
-  }}
-/>
+{#if mountModalOpen}
+  {#await import('$lib/components/MountSelectorDialog.svelte') then { default: MountSelectorDialog }}
+    <MountSelectorDialog
+      open={mountModalOpen}
+      onOpenChange={(value) => (mountModalOpen = value)}
+      {allMounts}
+      selected={mountFilter}
+      onChange={(next) => {
+        mountFilter = next
+        pageIndex = 0
+      }}
+    />
+  {/await}
+{/if}

@@ -1,0 +1,15 @@
+/* ============================================
+   VaultCertsViewer main-app-only styles.
+   Loaded by src/main.ts so /admin doesn't ship inventory CSS.
+   ============================================ */
+@import "./vcv/02-layout.css";
+@import "./vcv/03-header.css";
+@import "./vcv/04-filters.css";
+@import "./vcv/05-mounts.css";
+@import "./vcv/08-table.css";
+@import "./vcv/10-cards.css";
+@import "./vcv/11-feedback.css";
+@import "./vcv/12-modal.css";
+@import "./vcv/13-detail.css";
+@import "./vcv/14-overview.css";
+@import "./vcv/17-responsive.css";
